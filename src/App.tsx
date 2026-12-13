@@ -465,6 +465,12 @@ export default function App() {
   let monthCakes = 0;
   let monthNotes = 0;
   let monthStamps = 0;
+  const monthNationalHolidays: {
+    day: number;
+    dateKey: string;
+    lunar: LunarDateInfo;
+    holiday: HolidayInfo;
+  }[] = [];
 
   const calendarCells = [];
   for (let i = 0; i < firstDayOfWeek; i++) {
@@ -485,6 +491,9 @@ export default function App() {
     if (marks.includes('cake')) monthCakes += 1;
     if (activeMemos.length > 0) monthNotes += 1;
     if (stamps.length > 0) monthStamps += stamps.length;
+    if (holiday.isNationalHoliday) {
+      monthNationalHolidays.push({ day, dateKey, lunar, holiday });
+    }
 
     calendarCells.push({
       day,
@@ -989,32 +998,44 @@ export default function App() {
                     ? 'bg-[#1D2A54]/70 border-[#F4C95D]/12 hover:bg-[#243466]'
                     : 'bg-white border-[#7A3E22]/12 hover:bg-[#F5EBD9]';
 
-                  if (holiday.isOff) {
+                  if (holiday.isNationalHoliday) {
                     cellBg = isStarry
-                      ? 'bg-[#B83A2D]/20 border-[#E06D53]/35 hover:bg-[#B83A2D]/30'
-                      : 'bg-[#FCEAE6] border-[#B83A2D]/25 hover:bg-[#F9D9D2]';
+                      ? 'bg-[#612124]/85 border-[#F28C7D]/70 hover:bg-[#73282B]'
+                      : 'bg-[#F7D3CC] border-[#B83A2D]/70 hover:bg-[#F2C3B9]';
+                  } else if (holiday.isOff) {
+                    cellBg = isStarry
+                      ? 'bg-[#291C2B]/65 border-[#E06D53]/25 hover:bg-[#352236]'
+                      : 'bg-[#FDF5F3] border-[#B83A2D]/18 hover:bg-[#FCEAE6]';
                   } else if (holiday.badge) {
                     cellBg = isStarry
                       ? 'bg-[#D99B26]/15 border-[#F4C95D]/30 hover:bg-[#D99B26]/25'
                       : 'bg-[#FBF0D9] border-[#D99B26]/30 hover:bg-[#F7E5C0]';
                   }
 
-                  const numberColor = holiday.isOff || isWeekend
+                  const numberColor = holiday.isNationalHoliday
                     ? isStarry
-                      ? 'text-[#F28C7D]'
-                      : 'text-[#B83A2D]'
-                    : isStarry
-                      ? 'text-[#F8F4EC]'
-                      : 'text-[#2B1810]';
+                      ? 'text-[#FFD6CE] font-black'
+                      : 'text-[#8C1D13] font-black'
+                    : holiday.isOff || isWeekend
+                      ? isStarry
+                        ? 'text-[#F28C7D]'
+                        : 'text-[#B83A2D]'
+                      : isStarry
+                        ? 'text-[#F8F4EC]'
+                        : 'text-[#2B1810]';
 
                   const bottomLabel = holiday.solarTerm || lunar.text;
                   const bottomColor = holiday.solarTerm
                     ? isStarry
                       ? 'text-[#86DFB2]'
                       : 'text-[#3D6B52]'
-                    : isStarry
-                      ? 'text-[#B8C4E0]'
-                      : 'text-[#6E4D36]';
+                    : holiday.isNationalHoliday
+                      ? isStarry
+                        ? 'text-[#FFD6CE]/90'
+                        : 'text-[#8C1D13]'
+                      : isStarry
+                        ? 'text-[#B8C4E0]'
+                        : 'text-[#6E4D36]';
 
                   const visibleStamps = stamps.slice(0, 4);
                   const extraStampCount = stamps.length - visibleStamps.length;
@@ -1046,20 +1067,26 @@ export default function App() {
                         <span className={`text-xs sm:text-sm font-bold tabular-nums leading-none ${numberColor}`}>
                           {day}
                         </span>
-                        {holiday.badge && (
+                        {holiday.isNationalHoliday ? (
                           <span
-                            className={`text-[9px] sm:text-[10px] font-bold truncate max-w-[62%] leading-none ${
-                              holiday.isOff
-                                ? isStarry
-                                  ? 'text-[#F28C7D]'
-                                  : 'text-[#B83A2D]'
-                                : isStarry
-                                  ? 'text-[#F4C95D]'
-                                  : 'text-[#A66A12]'
+                            className={`text-[9px] sm:text-[10px] font-black px-1 py-0.5 rounded truncate max-w-[68%] leading-none ${
+                              isStarry
+                                ? 'bg-[#E05347] text-[#FFFBF4]'
+                                : 'bg-[#B83A2D] text-[#FFFBF4]'
                             }`}
                           >
-                            {holiday.badge}
+                            休·{holiday.badge || '國假'}
                           </span>
+                        ) : (
+                          holiday.badge && (
+                            <span
+                              className={`text-[9px] sm:text-[10px] font-bold truncate max-w-[62%] leading-none ${
+                                isStarry ? 'text-[#F4C95D]' : 'text-[#A66A12]'
+                              }`}
+                            >
+                              {holiday.badge}
+                            </span>
+                          )
                         )}
                       </div>
 
@@ -1087,11 +1114,60 @@ export default function App() {
                 })}
               </div>
 
+              {/* Monthly National Holidays Quick Strip */}
+              {monthNationalHolidays.length > 0 && (
+                <div
+                  className={`mt-3 p-2.5 rounded-2xl border text-xs flex flex-wrap items-center gap-x-2 gap-y-1 ${
+                    isStarry
+                      ? 'bg-[#612124]/45 border-[#F28C7D]/35 text-[#FFD6CE]'
+                      : 'bg-[#FCEAE6] border-[#B83A2D]/30 text-[#7A1B12]'
+                  }`}
+                >
+                  <span className="font-black whitespace-nowrap">
+                    本月國定假（{monthNationalHolidays.length}天）：
+                  </span>
+                  {monthNationalHolidays.map((item, idx) => (
+                    <React.Fragment key={item.dateKey}>
+                      {idx > 0 && (
+                        <span aria-hidden="true" className="opacity-50">
+                          ·
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playCuteSound(soundEnabled, 'pop');
+                          setSelectedDayInfo({
+                            year: currentYear,
+                            month: currentMonth + 1,
+                            day: item.day,
+                            dateKey: item.dateKey,
+                            lunar: item.lunar,
+                            holiday: item.holiday,
+                          });
+                        }}
+                        className="font-bold hover:underline tabular-nums cursor-pointer"
+                      >
+                        {currentMonth + 1}/{item.day} {item.holiday.badge || item.holiday.name}
+                      </button>
+                    </React.Fragment>
+                  ))}
+                </div>
+              )}
+
               {/* Clean Unboxed Footer Metadata */}
               <div className="mt-3 pt-3 border-t border-current/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2 opacity-80">
+                <div className="flex flex-wrap items-center gap-2 opacity-85">
+                  <span
+                    className={`px-1.5 py-0.5 rounded text-[10px] font-black ${
+                      isStarry ? 'bg-[#E05347] text-[#FFFBF4]' : 'bg-[#B83A2D] text-[#FFFBF4]'
+                    }`}
+                  >
+                    國定假日
+                  </span>
+                  <span aria-hidden="true">·</span>
                   <span className={isStarry ? 'text-[#F28C7D] font-bold' : 'text-[#B83A2D] font-bold'}>
-                    紅字：休假
+                    紅字：例假日
                   </span>
                   <span aria-hidden="true">·</span>
                   <span className={isStarry ? 'text-[#F4C95D] font-bold' : 'text-[#A66A12] font-bold'}>
@@ -1103,7 +1179,7 @@ export default function App() {
                   </span>
                 </div>
                 <div className="font-bold tabular-nums opacity-85">
-                  重要 {monthStars} · 生日 {monthCakes} · 印章 {monthStamps} · 備忘 {monthNotes}
+                  國定假 {monthNationalHolidays.length} · 重要 {monthStars} · 生日 {monthCakes} · 印章 {monthStamps} · 備忘 {monthNotes}
                 </div>
               </div>
             </div>

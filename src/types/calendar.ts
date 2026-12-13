@@ -39,6 +39,7 @@ export interface HolidayEntry {
 
 export interface HolidayInfo {
   isOff: boolean;
+  isNationalHoliday: boolean;
   name: string;
   badge: string;
   solarTerm: string;

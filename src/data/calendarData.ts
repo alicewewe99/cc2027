@@ -309,6 +309,7 @@ export function getHolidayInfo(
   const mmdd = `${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   const result: HolidayInfo = {
     isOff: false,
+    isNationalHoliday: false,
     name: '',
     badge: '',
     solarTerm: SOLAR_TERMS[dateKey] || '',
@@ -317,6 +318,7 @@ export function getHolidayInfo(
   if (TAIWAN_HOLIDAYS[dateKey]) {
     const h = TAIWAN_HOLIDAYS[dateKey];
     result.isOff = h.isOff;
+    result.isNationalHoliday = true;
     result.name = h.name;
     result.badge = h.badge;
     return result;

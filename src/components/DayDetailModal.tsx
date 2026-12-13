@@ -147,17 +147,27 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
           {/* Holiday / Day Status */}
           <div
             className={`p-3 rounded-2xl border text-xs ${
-              holiday.isOff
+              holiday.isNationalHoliday
                 ? isStarry
-                  ? 'bg-[#B83A2D]/20 border-[#E06D53]/40 text-[#FFD9D2]'
-                  : 'bg-[#FCEAE6] border-[#B83A2D]/25 text-[#8E251A]'
-                : isStarry
-                  ? 'bg-[#1D2A54] border-[#F4C95D]/15 text-[#D8DEC8]'
-                  : 'bg-[#F5EBD9] border-[#7A3E22]/15 text-[#5C3A1E]'
+                  ? 'bg-[#612124] border-[#F28C7D]/60 text-[#FFE8E3]'
+                  : 'bg-[#F7D3CC] border-[#B83A2D]/60 text-[#6E140B]'
+                : holiday.isOff
+                  ? isStarry
+                    ? 'bg-[#B83A2D]/20 border-[#E06D53]/40 text-[#FFD9D2]'
+                    : 'bg-[#FCEAE6] border-[#B83A2D]/25 text-[#8E251A]'
+                  : isStarry
+                    ? 'bg-[#1D2A54] border-[#F4C95D]/15 text-[#D8DEC8]'
+                    : 'bg-[#F5EBD9] border-[#7A3E22]/15 text-[#5C3A1E]'
             }`}
           >
             <span className="font-bold">
-              {holiday.isOff ? '休假日' : holiday.name ? '紀念日' : '一般工作日'}
+              {holiday.isNationalHoliday
+                ? '國定假日／公告放假'
+                : holiday.isOff
+                  ? '週末例假日'
+                  : holiday.name
+                    ? '紀念日'
+                    : '一般工作日'}
             </span>
             <span aria-hidden="true" className="mx-1.5">
               ·
