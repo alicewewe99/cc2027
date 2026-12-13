@@ -1,0 +1,404 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Cake, Check, Copy, Send, Star, Trash2, X } from 'lucide-react';
+import type { CustomEventMark, HolidayInfo, LunarDateInfo, MemoCategory, MemoItem, ThemeMode } from '../types/calendar';
+import { STAMP_LIST } from '../types/calendar';
+import { formatCopyDateText } from '../data/calendarData';
+
+interface DayDetailModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  theme: ThemeMode;
+  dateInfo: {
+    year: number;
+    month: number;
+    day: number;
+    dateKey: string;
+    lunar: LunarDateInfo;
+    holiday: HolidayInfo;
+  } | null;
+  marks: CustomEventMark[];
+  stamps: string[];
+  memos: MemoItem[];
+  onToggleMark: (dateKey: string, mark: CustomEventMark) => void;
+  onToggleStamp: (dateKey: string, stamp: string) => void;
+  onClearStamps: (dateKey: string) => void;
+  onAddMemo: (dateKey: string, text: string, category: MemoCategory) => void;
+  onUpdateMemo: (dateKey: string, id: string, text: string) => void;
+  onRecallMemo: (dateKey: string, id: string) => void;
+  onDeleteMemo: (dateKey: string, id: string) => void;
+  onClearAllMemos: (dateKey: string) => void;
+  onCopyDate: (text: string) => void;
+}
+
+const WEEK_NAMES = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+
+export const DayDetailModal: React.FC<DayDetailModalProps> = ({
+  isOpen,
+  onClose,
+  theme,
+  dateInfo,
+  marks,
+  stamps,
+  memos,
+  onToggleMark,
+  onToggleStamp,
+  onClearStamps,
+  onAddMemo,
+  onUpdateMemo,
+  onRecallMemo,
+  onDeleteMemo,
+  onClearAllMemos,
+  onCopyDate,
+}) => {
+  const [inputText, setInputText] = useState('');
+  const [category, setCategory] = useState<MemoCategory>('idea');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setEditingId(null);
+    setInputText('');
+  }, [dateInfo?.dateKey, isOpen]);
+
+  useEffect(() => {
+    if (listRef.current && !editingId) {
+      listRef.current.scrollTop = listRef.current.scrollHeight;
+    }
+  }, [memos.length, editingId]);
+
+  if (!isOpen || !dateInfo) return null;
+
+  const { year, month, day, dateKey, lunar, holiday } = dateInfo;
+  const dayOfWeek = new Date(year, month - 1, day).getDay();
+  const rocYear = year - 1911;
+  const isStarry = theme === 'starry';
+
+  const handleCopy = () => {
+    const copyStr = formatCopyDateText(year, month, day);
+    onCopyDate(copyStr);
+  };
+
+  const handleSend = () => {
+    const trimmed = inputText.trim();
+    if (!trimmed) return;
+    if (editingId) {
+      onUpdateMemo(dateKey, editingId, trimmed);
+      setEditingId(null);
+      setInputText('');
+      return;
+    }
+    onAddMemo(dateKey, trimmed, category);
+    setInputText('');
+  };
+
+  const hasStar = marks.includes('star');
+  const hasCake = marks.includes('cake');
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm p-4"
+      onClick={onClose}
+    >
+      <div
+        className={`w-full max-w-md rounded-3xl border shadow-2xl p-5 max-h-[90dvh] flex flex-col ${
+          isStarry
+            ? 'bg-[#172247] border-[#F4C95D]/30 text-[#F8F4EC]'
+            : 'bg-[#FFFBF4] border-[#7A3E22]/25 text-[#2B1810]'
+        }`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-start justify-between pb-3 border-b border-current/10 shrink-0">
+          <div>
+            <h3 className="font-display text-lg font-bold tracking-tight">
+              {year}年{month}月{day}日 · {WEEK_NAMES[dayOfWeek]}
+            </h3>
+            <p className={`text-xs mt-0.5 tabular-nums ${isStarry ? 'text-[#B8C4E0]' : 'text-[#6E4D36]'}`}>
+              民國 {rocYear} 年 · {lunar.fullText}
+              {holiday.solarTerm ? ` · 節氣 ${holiday.solarTerm}` : ''}
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleCopy}
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                isStarry
+                  ? 'border-[#F4C95D]/30 text-[#F4C95D] hover:bg-[#233368]'
+                  : 'border-[#7A3E22]/20 text-[#7A3E22] hover:bg-[#EFE3D0]'
+              }`}
+            >
+              <Copy className="w-3.5 h-3.5" />
+              <span>複製</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="關閉視窗"
+              className="p-2 rounded-xl hover:bg-black/5 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="py-3.5 space-y-4 overflow-y-auto flex-1 min-h-0">
+          {/* Holiday / Day Status */}
+          <div
+            className={`p-3 rounded-2xl border text-xs ${
+              holiday.isOff
+                ? isStarry
+                  ? 'bg-[#B83A2D]/20 border-[#E06D53]/40 text-[#FFD9D2]'
+                  : 'bg-[#FCEAE6] border-[#B83A2D]/25 text-[#8E251A]'
+                : isStarry
+                  ? 'bg-[#1D2A54] border-[#F4C95D]/15 text-[#D8DEC8]'
+                  : 'bg-[#F5EBD9] border-[#7A3E22]/15 text-[#5C3A1E]'
+            }`}
+          >
+            <span className="font-bold">
+              {holiday.isOff ? '休假日' : holiday.name ? '紀念日' : '一般工作日'}
+            </span>
+            <span aria-hidden="true" className="mx-1.5">
+              ·
+            </span>
+            <span>{holiday.name || '平常日，適合推進曼谷冒險計畫'}</span>
+          </div>
+
+          {/* Special Marks */}
+          <div>
+            <p className="text-xs font-bold mb-2">標記特殊日子</p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => onToggleMark(dateKey, 'star')}
+                className={`py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  hasStar
+                    ? 'bg-[#D99B26] border-[#B87D14] text-[#FFFBF4]'
+                    : isStarry
+                      ? 'bg-[#1D2A54] border-[#F4C95D]/20 text-[#F8F4EC] hover:bg-[#253568]'
+                      : 'bg-white border-[#7A3E22]/20 text-[#2B1810] hover:bg-[#F5EBD9]'
+                }`}
+              >
+                <Star className="w-3.5 h-3.5" />
+                <span>重要日子</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onToggleMark(dateKey, 'cake')}
+                className={`py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  hasCake
+                    ? 'bg-[#B83A2D] border-[#962C21] text-[#FFFBF4]'
+                    : isStarry
+                      ? 'bg-[#1D2A54] border-[#F4C95D]/20 text-[#F8F4EC] hover:bg-[#253568]'
+                      : 'bg-white border-[#7A3E22]/20 text-[#2B1810] hover:bg-[#F5EBD9]'
+                }`}
+              >
+                <Cake className="w-3.5 h-3.5" />
+                <span>生日慶祝</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 12-Emoji Stamp Notes */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs font-bold">印章筆記</p>
+              {stamps.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => onClearStamps(dateKey)}
+                  className="text-[11px] font-bold opacity-75 hover:text-red-500 cursor-pointer"
+                >
+                  清除印章
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-6 gap-1.5">
+              {STAMP_LIST.map(({ emoji, label }) => {
+                const active = stamps.includes(emoji);
+                return (
+                  <button
+                    key={emoji}
+                    type="button"
+                    aria-label={`${label}印章`}
+                    aria-pressed={active}
+                    title={label}
+                    onClick={() => onToggleStamp(dateKey, emoji)}
+                    className={`h-11 rounded-xl border text-lg flex items-center justify-center transition-transform active:scale-90 cursor-pointer ${
+                      active
+                        ? isStarry
+                          ? 'bg-[#F4C95D]/25 border-[#F4C95D] ring-1 ring-[#F4C95D]'
+                          : 'bg-[#FCEAE6] border-[#B83A2D] ring-1 ring-[#B83A2D]'
+                        : isStarry
+                          ? 'bg-[#1D2A54] border-[#F4C95D]/15 hover:bg-[#253568]'
+                          : 'bg-white border-[#7A3E22]/15 hover:bg-[#F5EBD9]'
+                    }`}
+                  >
+                    <span>{emoji}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Daily Chat Memos */}
+          <div className="flex flex-col">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-bold">當日即時備忘錄</span>
+              {memos.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => onClearAllMemos(dateKey)}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold opacity-75 hover:text-red-500 cursor-pointer"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  <span>清空全部</span>
+                </button>
+              )}
+            </div>
+
+            <div
+              ref={listRef}
+              className={`rounded-2xl border p-3 h-44 overflow-y-auto space-y-2.5 flex flex-col ${
+                isStarry
+                  ? 'bg-[#121B3A] border-[#F4C95D]/15'
+                  : 'bg-[#F5EBD9]/75 border-[#7A3E22]/15'
+              }`}
+            >
+              {memos.length === 0 ? (
+                <div className="m-auto text-center text-xs opacity-65 py-6">
+                  還沒有任何即時備忘，在下方輸入並送出吧。
+                </div>
+              ) : (
+                memos.map((item) => {
+                  if (item.recalled) {
+                    return (
+                      <div key={item.id} className="flex items-center justify-center gap-2 text-[11px] opacity-70">
+                        <span>已收回一則訊息 · {item.time}</span>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteMemo(dateKey, item.id)}
+                          className="underline cursor-pointer"
+                        >
+                          移除
+                        </button>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div key={item.id} className="flex flex-col items-end">
+                      <div
+                        className={`max-w-[88%] rounded-2xl px-3 py-2 text-xs leading-snug break-words ${
+                          isStarry
+                            ? 'bg-[#F4C95D] text-[#111936] font-medium'
+                            : 'bg-[#7A3E22] text-[#FFFBF4]'
+                        }`}
+                      >
+                        {item.text}
+                      </div>
+                      <div className="flex items-center gap-2 mt-1 text-[10px] opacity-75 tabular-nums">
+                        {item.edited && <span>已編輯</span>}
+                        <span>{item.time}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingId(item.id);
+                            setInputText(item.text);
+                          }}
+                          className="font-bold hover:underline cursor-pointer"
+                        >
+                          編輯
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onRecallMemo(dateKey, item.id)}
+                          className="font-bold hover:underline cursor-pointer"
+                        >
+                          收回
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteMemo(dateKey, item.id)}
+                          className="font-bold hover:text-red-500 hover:underline cursor-pointer"
+                        >
+                          刪除
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {editingId && (
+              <div className="mt-2 px-3 py-1.5 rounded-xl bg-amber-500/15 flex items-center justify-between text-xs font-bold">
+                <span>正在編輯訊息...</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingId(null);
+                    setInputText('');
+                  }}
+                  className="underline cursor-pointer"
+                >
+                  取消
+                </button>
+              </div>
+            )}
+
+            <div className="mt-2.5 flex items-center gap-1.5">
+              <select
+                aria-label="備忘錄分類"
+                value={category}
+                onChange={(e) => setCategory(e.target.value as MemoCategory)}
+                className={`h-10 px-2 rounded-xl border text-xs font-bold focus:outline-none cursor-pointer ${
+                  isStarry
+                    ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F8F4EC]'
+                    : 'bg-white border-[#7A3E22]/20 text-[#2B1810]'
+                }`}
+              >
+                <option value="idea">點子</option>
+                <option value="work">工作</option>
+                <option value="todo">待辦</option>
+                <option value="none">未分類</option>
+              </select>
+
+              <input
+                type="text"
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    handleSend();
+                  }
+                }}
+                placeholder="輸入當日備忘事項..."
+                className={`flex-1 h-10 px-3 rounded-xl border text-xs focus:outline-none ${
+                  isStarry
+                    ? 'bg-[#121B3A] border-[#F4C95D]/25 text-[#F8F4EC] placeholder:text-[#8E9DC4]'
+                    : 'bg-white border-[#7A3E22]/20 text-[#2B1810] placeholder:text-[#9A7B63]'
+                }`}
+              />
+
+              <button
+                type="button"
+                onClick={handleSend}
+                aria-label="送出"
+                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 cursor-pointer transition-transform active:scale-95 ${
+                  isStarry
+                    ? 'bg-[#F4C95D] text-[#111936]'
+                    : 'bg-[#B83A2D] text-[#FFFBF4]'
+                }`}
+              >
+                {editingId ? <Check className="w-4 h-4" /> : <Send className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

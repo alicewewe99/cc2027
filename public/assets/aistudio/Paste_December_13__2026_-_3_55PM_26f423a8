@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>可愛花栗鼠 iPhone 月曆 (115-116年台灣行政院辦公日曆表)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js for gentle cute sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts for cute rounded typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Fredoka', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        input, textarea {
+            user-select: text;
+        }
+
+        body {
+            background-color: #f3eae1;
+            background-image: radial-gradient(#d2b48c 0.75px, transparent 0.75px);
+            background-size: 16px 16px;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            width: 100vw;
+            min-height: 100dvh;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d2b48c;
+            border-radius: 10px;
+        }
+
+        /* 直式手機螢幕比例 */
+        .iphone-frame {
+            width: 100%;
+            max-width: 390px;
+            height: 100dvh;
+            max-height: 850px;
+            box-shadow: 0 25px 50px -12px rgba(92, 58, 30, 0.3), 0 0 0 8px #3E2723;
+            border-radius: 40px;
+            overflow: hidden;
+            position: relative;
+            background: #FFFDF9;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        @media (max-width: 640px) {
+            .iphone-frame {
+                border-radius: 0;
+                box-shadow: none;
+                max-width: 100vw;
+                width: 100vw;
+                height: 100dvh;
+                max-height: 100dvh;
+            }
+        }
+
+        .day-cell {
+            transition: transform 0.15s ease, background-color 0.15s ease;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 0;
+            overflow: hidden;
+        }
+        .day-cell:active {
+            transform: scale(0.92);
+        }
+        .day-cell.is-today {
+            border: 2px solid #E87A5D;
+            box-shadow: 0 0 8px rgba(232, 122, 93, 0.45);
+        }
+
+        @keyframes bounce-subtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .animate-bounce-subtle {
+            animation: bounce-subtle 2s infinite ease-in-out;
+        }
+
+        @keyframes pop-in {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-card {
+            animation: pop-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-backdrop {
+            background-color: rgba(62, 39, 35, 0.55);
+            backdrop-filter: blur(5px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="iphone-frame flex flex-col justify-between select-none">
+        
+        <!-- iPhone Dynamic Island & Header -->
+        <div class="relative pt-4 sm:pt-6 pb-1.5 px-3 bg-gradient-to-b from-[#FCECDD] to-[#FFFDF9] border-b border-[#F5E1CE] shrink-0">
+            <!-- Dynamic Island -->
+            <div class="w-24 h-4 bg-black rounded-full mx-auto mb-1.5 flex items-center justify-between px-2.5">
+                <span id="sound-indicator" onclick="toggleSound()" class="text-[8px] text-amber-300 cursor-pointer" title="切換音效">🔊</span>
+                <div class="w-2 h-2 rounded-full bg-[#1a1a2e]"></div>
+            </div>
+
+            <!-- Header Row -->
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <!-- Chipmunk Avatar SVG -->
+                    <div onclick="showChipmunkQuote()" class="w-9 h-9 bg-amber-200 rounded-2xl p-1 border-2 border-amber-800 shadow-xs flex items-center justify-center animate-bounce-subtle shrink-0 cursor-pointer">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <ellipse cx="25" cy="25" rx="14" ry="18" fill="#8B5A2B"/>
+                            <ellipse cx="25" cy="25" rx="8" ry="11" fill="#FFB6C1"/>
+                            <ellipse cx="75" cy="25" rx="14" ry="18" fill="#8B5A2B"/>
+                            <ellipse cx="75" cy="25" rx="8" ry="11" fill="#FFB6C1"/>
+                            <ellipse cx="50" cy="55" rx="38" ry="34" fill="#A0522D"/>
+                            <ellipse cx="32" cy="62" rx="18" ry="14" fill="#F5DEB3"/>
+                            <ellipse cx="68" cy="62" rx="18" ry="14" fill="#F5DEB3"/>
+                            <path d="M 50 22 Q 50 40 50 48" stroke="#3E2723" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M 40 25 Q 42 38 42 45" stroke="#3E2723" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M 60 25 Q 58 38 58 45" stroke="#3E2723" stroke-width="3" stroke-linecap="round"/>
+                            <circle cx="36" cy="50" r="5" fill="#1A0C00"/>
+                            <circle cx="34" cy="48" r="1.8" fill="#FFFFFF"/>
+                            <circle cx="64" cy="50" r="5" fill="#1A0C00"/>
+                            <circle cx="62" cy="48" r="1.8" fill="#FFFFFF"/>
+                            <ellipse cx="26" cy="58" rx="5" ry="3" fill="#FF6B6B" opacity="0.6"/>
+                            <ellipse cx="74" cy="58" rx="5" ry="3" fill="#FF6B6B" opacity="0.6"/>
+                            <polygon points="50,56 46,52 54,52" fill="#3E2723"/>
+                            <rect x="48" y="58" width="4" height="5" rx="1" fill="#FFFFFF" stroke="#3E2723" stroke-width="0.5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xs sm:text-sm font-black text-amber-950 tracking-tight leading-tight flex items-center gap-1">
+                            栗栗日曆 <span class="text-[9px] bg-amber-800 text-amber-100 px-1.5 py-0.5 rounded-full font-bold">115-118年</span>
+                        </h1>
+                        <p class="text-[9px] text-amber-800 font-medium">行政院辦公日曆 ‧ 節氣農曆 🌰</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1">
+                    <button id="today-btn" onclick="goToToday()" class="text-[9px] bg-amber-800 hover:bg-amber-900 text-white font-bold px-2 py-1 rounded-xl shadow-xs transition active:scale-95 flex items-center gap-1">
+                        <i class="fa-solid fa-calendar-day text-[9px]"></i> 今天
+                    </button>
+                    <button onclick="openHolidayListModal()" class="text-[9px] text-amber-950 bg-amber-100 border border-amber-300 font-bold px-2 py-1 rounded-xl flex items-center gap-1 hover:bg-amber-200 active:scale-95 transition">
+                        <i class="fa-solid fa-list-check text-[9px] text-red-500"></i> 放假
+                    </button>
+                </div>
+            </div>
+
+            <!-- View Switcher Tabs (日曆 / 即時備忘錄) -->
+            <div class="mt-1.5 grid grid-cols-2 gap-1 bg-amber-200/60 p-0.5 rounded-xl border border-amber-300/70">
+                <button id="tab-btn-calendar" onclick="switchMainView('calendar')" class="py-1 rounded-lg bg-white text-amber-950 font-black text-[10px] shadow-2xs flex items-center justify-center gap-1 transition">
+                    <i class="fa-solid fa-calendar-days text-amber-700"></i> 月曆總覽
+                </button>
+                <button id="tab-btn-chat" onclick="switchMainView('chat')" class="py-1 rounded-lg text-amber-800 hover:text-amber-950 font-bold text-[10px] flex items-center justify-center gap-1 transition">
+                    <i class="fa-solid fa-comments text-emerald-700"></i> 即時備忘錄
+                </button>
+            </div>
+
+            <!-- Month Selector Bar -->
+            <div id="month-selector-bar" class="mt-1.5 flex items-center justify-between bg-amber-100/90 p-1 rounded-2xl border border-amber-200">
+                <button onclick="changeMonth(-1)" class="w-7 h-6 rounded-xl bg-white text-amber-900 flex items-center justify-center font-bold shadow-xs active:scale-90 transition hover:bg-amber-50">
+                    <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                </button>
+
+                <div class="flex items-center gap-1 text-xs font-black text-amber-950">
+                    <select id="year-select" onchange="onDateSelectChange()" class="bg-white border border-amber-300 rounded-lg px-1.5 py-0.5 font-extrabold focus:outline-none text-xs cursor-pointer">
+                        <option value="2026">115年 (2026)</option>
+                        <option value="2027">116年 (2027)</option>
+                        <option value="2028">117年 (2028)</option>
+                        <option value="2029">118年 (2029)</option>
+                    </select>
+                    <select id="month-select" onchange="onDateSelectChange()" class="bg-white border border-amber-300 rounded-lg px-1.5 py-0.5 font-extrabold focus:outline-none text-xs cursor-pointer">
+                        <option value="0">1月</option>
+                        <option value="1">2月</option>
+                        <option value="2">3月</option>
+                        <option value="3">4月</option>
+                        <option value="4">5月</option>
+                        <option value="5">6月</option>
+                        <option value="6">7月</option>
+                        <option value="7">8月</option>
+                        <option value="8">9月</option>
+                        <option value="9">10月</option>
+                        <option value="10">11月</option>
+                        <option value="11">12月</option>
+                    </select>
+                </div>
+
+                <button onclick="changeMonth(1)" class="w-7 h-6 rounded-xl bg-white text-amber-900 flex items-center justify-center font-bold shadow-xs active:scale-90 transition hover:bg-amber-50">
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Calendar Main Area (Supports Touch Swipe) -->
+        <div id="calendar-touch-area" class="flex-1 px-2 py-1 flex flex-col justify-between overflow-hidden bg-[#FFFDF9] min-h-0">
+            <!-- Days of Week Header -->
+            <div class="grid grid-cols-7 gap-1 text-center font-bold text-xs mb-1 shrink-0">
+                <div class="py-0.5 text-red-500 bg-red-50 rounded-lg">日</div>
+                <div class="py-0.5 text-amber-950">一</div>
+                <div class="py-0.5 text-amber-950">二</div>
+                <div class="py-0.5 text-amber-950">三</div>
+                <div class="py-0.5 text-amber-950">四</div>
+                <div class="py-0.5 text-amber-950">五</div>
+                <div class="py-0.5 text-red-500 bg-red-50 rounded-lg">六</div>
+            </div>
+
+            <!-- Calendar Grid Container -->
+            <div id="calendar-grid" class="grid grid-cols-7 gap-1 flex-1 min-h-0">
+            </div>
+
+            <!-- Quick Summary Bar -->
+            <div class="mt-1 pt-1 border-t border-amber-100 flex items-center justify-between text-[10px] text-amber-900 font-medium px-1 shrink-0">
+                <div class="flex items-center gap-1.5">
+                    <span class="flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-red-500 inline-block"></span> 放假</span>
+                    <span class="flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> 節日</span>
+                    <span class="flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> 節氣</span>
+                </div>
+                <div id="month-summary" class="text-amber-950 font-bold">
+                    ⭐ <span id="star-count">0</span> | 🎂 <span id="cake-count">0</span> | 📝 <span id="note-count">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Global Chat-Style Memo View (Inspired by Reference Image) -->
+        <div id="global-chat-view" class="hidden flex-1 flex flex-col justify-between overflow-hidden bg-[#F2F3EE] min-h-0">
+            <!-- Timeline Messages Container -->
+            <div id="global-chat-messages" class="flex-1 px-3 py-2.5 overflow-y-auto space-y-2.5 flex flex-col min-h-0">
+            </div>
+
+            <!-- Editing Banner (Global Chat) -->
+            <div id="global-edit-banner" class="hidden mx-2.5 mb-1 px-3 py-1 bg-emerald-100 border border-emerald-300 rounded-xl flex items-center justify-between text-[10px] text-emerald-950 font-bold shrink-0">
+                <span>✏️ 正在編輯備忘錄...</span>
+                <button onclick="cancelGlobalEdit()" class="text-red-600 hover:underline">取消</button>
+            </div>
+
+            <!-- Category Filter Pills & Input Dock -->
+            <div class="bg-[#F8F8F4] border-t border-[#E3E5DC] px-2.5 pt-2 pb-2 shrink-0">
+                <!-- Category Filter Bar -->
+                <div id="global-category-bar" class="flex items-center gap-1.5 overflow-x-auto pb-2 no-scrollbar">
+                    <button onclick="setGlobalCategory('all')" data-cat="all" class="global-cat-pill px-2.5 py-1 rounded-full text-[10px] font-bold border border-[#1B5E3A] bg-[#E8F3EC] text-[#1B5E3A] flex items-center gap-1 shrink-0 transition">
+                        <i class="fa-solid fa-list-ul text-[9px]"></i> 全部
+                    </button>
+                    <button onclick="setGlobalCategory('work')" data-cat="work" class="global-cat-pill px-2.5 py-1 rounded-full text-[10px] font-bold border border-transparent bg-[#EAECE6] text-stone-700 flex items-center gap-1 shrink-0 transition">
+                        <i class="fa-solid fa-briefcase text-sky-500 text-[9px]"></i> 工作
+                    </button>
+                    <button onclick="setGlobalCategory('idea')" data-cat="idea" class="global-cat-pill px-2.5 py-1 rounded-full text-[10px] font-bold border border-transparent bg-[#EAECE6] text-stone-700 flex items-center gap-1 shrink-0 transition">
+                        <i class="fa-solid fa-lightbulb text-emerald-500 text-[9px]"></i> 點子
+                    </button>
+                    <button onclick="setGlobalCategory('todo')" data-cat="todo" class="global-cat-pill px-2.5 py-1 rounded-full text-[10px] font-bold border border-transparent bg-[#EAECE6] text-stone-700 flex items-center gap-1 shrink-0 transition">
+                        <i class="fa-solid fa-circle-check text-rose-400 text-[9px]"></i> 待辦
+                    </button>
+                    <button onclick="setGlobalCategory('none')" data-cat="none" class="global-cat-pill px-2.5 py-1 rounded-full text-[10px] font-bold border border-transparent bg-[#EAECE6] text-stone-700 flex items-center gap-1 shrink-0 transition">
+                        <i class="fa-solid fa-tag text-stone-400 text-[9px]"></i> 未分類
+                    </button>
+                </div>
+
+                <!-- Input Row (+ button, rounded input, dark green send circle) -->
+                <div class="flex items-center gap-1.5">
+                    <button onclick="cycleGlobalInputCategory()" id="global-cat-quick-btn" title="切換訊息分類標籤" class="w-8 h-8 rounded-full bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 flex items-center justify-center shrink-0 active:scale-90 transition">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                    </button>
+                    <div class="flex-1 relative flex items-center">
+                        <input id="global-chat-input" type="text" placeholder="輸入備忘錄..." onkeydown="handleGlobalChatKeydown(event)" class="w-full pl-3.5 pr-8 py-2 text-xs text-stone-800 bg-white border border-stone-300 rounded-full focus:outline-none focus:border-[#1B5E3A]">
+                        <span id="global-input-tag-badge" class="hidden absolute right-2.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 pointer-events-none"></span>
+                    </div>
+                    <button id="global-chat-send-btn" onclick="sendOrSaveGlobalMemo()" class="w-8 h-8 rounded-full bg-[#1B5E3A] hover:bg-[#14472C] text-white flex items-center justify-center shadow-xs shrink-0 active:scale-90 transition">
+                        <i class="fa-solid fa-arrow-up text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Oracle & Tools Dock -->
+        <div id="bottom-tools-dock" class="p-2 bg-gradient-to-t from-[#FCECDD] to-[#FFFDF9] border-t border-[#F5E1CE] shrink-0">
+            <div class="grid grid-cols-3 gap-1 mb-1">
+                <button onclick="openRainbowCardModal()" class="py-1.5 px-0.5 bg-gradient-to-r from-pink-400 via-purple-400 to-indigo-400 hover:opacity-95 text-white font-black text-[9px] rounded-xl shadow-xs flex items-center justify-center gap-0.5 active:scale-95 transition">
+                    🌈 彩虹指引
+                </button>
+                <button onclick="openZhenhaiTempleModal()" class="py-1.5 px-0.5 bg-gradient-to-r from-amber-600 to-red-600 hover:opacity-95 text-white font-black text-[9px] rounded-xl shadow-xs flex items-center justify-center gap-0.5 active:scale-95 transition">
+                    🏮 鎮海靈籤
+                </button>
+                <button onclick="openRomanceAngelModal()" class="py-1.5 px-0.5 bg-gradient-to-r from-rose-400 to-pink-500 hover:opacity-95 text-white font-black text-[9px] rounded-xl shadow-xs flex items-center justify-center gap-0.5 active:scale-95 transition">
+                    💘 浪漫天使
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-1 mb-1">
+                <button onclick="openLoveYesNoModal()" class="py-1.5 px-1 bg-gradient-to-r from-red-400 to-pink-600 hover:opacity-95 text-white font-black text-[9px] rounded-xl shadow-xs flex items-center justify-center gap-1 active:scale-95 transition">
+                    💖 愛情 YES/NO
+                </button>
+                <button onclick="openBookOfLoveModal()" class="py-1.5 px-1 bg-gradient-to-r from-purple-500 to-indigo-600 hover:opacity-95 text-white font-black text-[9px] rounded-xl shadow-xs flex items-center justify-center gap-1 active:scale-95 transition">
+                    📖 愛的解答之書
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-1">
+                <button onclick="openIcsExportModal()" class="flex-1 py-1 px-2 bg-amber-800 hover:bg-amber-900 text-white font-bold text-[9px] rounded-xl shadow-xs flex items-center justify-center gap-1 active:scale-95 transition">
+                    <i class="fa-solid fa-file-export text-[9px]"></i> 匯出/匯入
+                </button>
+                <button onclick="showChipmunkQuote()" class="py-1 px-2.5 bg-amber-200 hover:bg-amber-300 text-amber-950 font-extrabold text-[9px] rounded-xl shadow-xs flex items-center justify-center gap-1 active:scale-95 transition">
+                    🌰 栗栗語錄
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Day Detail Modal -->
+    <div id="day-detail-modal" class="fixed inset-0 modal-backdrop hidden z-50 flex items-center justify-center p-3">
+        <div class="modal-card bg-[#FFFDF9] rounded-3xl border-4 border-amber-800 p-4 w-full max-w-xs shadow-2xl relative max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between pb-2 border-b border-amber-200 shrink-0">
+                <h3 id="modal-date-title" class="text-xs sm:text-sm font-black text-amber-950"></h3>
+                <div class="flex items-center gap-1">
+                    <button onclick="copyCurrentDateText()" class="px-2 py-0.5 bg-amber-100 hover:bg-amber-200 border border-amber-400 text-amber-900 text-[10px] font-bold rounded-lg flex items-center gap-1 active:scale-90 transition" title="複製完整日期">
+                        <i class="fa-solid fa-copy"></i> 複製
+                    </button>
+                    <button onclick="closeModal('day-detail-modal')" class="text-amber-900 hover:text-amber-600 font-bold text-lg px-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="py-2.5 space-y-2 overflow-y-auto flex-1">
+                <div class="bg-amber-50 p-2 rounded-2xl border border-amber-200">
+                    <div class="text-xs text-amber-900 font-bold flex items-center justify-between">
+                        <span>國曆：<strong id="modal-gregorian-date" class="text-amber-950"></strong></span>
+                        <span id="modal-holiday-badge" class="text-[9px] px-1.5 py-0.5 rounded-full font-black"></span>
+                    </div>
+                    <div class="text-xs text-amber-800 font-medium mt-0.5 flex items-center justify-between">
+                        <span>農曆：<span id="modal-lunar-date" class="font-bold text-amber-950"></span></span>
+                        <span id="modal-solar-term" class="text-[10px] font-black text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded-md hidden"></span>
+                    </div>
+                </div>
+
+                <div id="modal-holiday-info-box" class="p-2 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-800 font-medium hidden">
+                    <i class="fa-solid fa-circle-info text-red-500"></i> <span id="modal-holiday-desc"></span>
+                </div>
+
+                <!-- Custom Events (Star / Cake) -->
+                <div>
+                    <label class="text-[11px] font-black text-amber-950 block mb-1">標記特殊日子：</label>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-toggle-star" onclick="toggleCustomEvent('star')" class="flex-1 py-1 bg-white border-2 border-amber-300 rounded-xl text-xs font-bold text-amber-900 flex items-center justify-center gap-1 hover:bg-amber-50 active:scale-95 transition">
+                            ⭐ 重要日子
+                        </button>
+                        <button id="btn-toggle-cake" onclick="toggleCustomEvent('cake')" class="flex-1 py-1 bg-white border-2 border-amber-300 rounded-xl text-xs font-bold text-amber-900 flex items-center justify-center gap-1 hover:bg-amber-50 active:scale-95 transition">
+                            🎂 生日慶祝
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat-style Memo / Daily Notes -->
+                <div class="flex flex-col">
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-[11px] font-black text-amber-950">💬 栗栗即時備忘錄：</label>
+                        <button onclick="clearAllDayNotes()" class="text-[10px] text-amber-700 hover:text-red-600 font-bold">清空全部</button>
+                    </div>
+
+                    <!-- Chat Message List -->
+                    <div id="chat-memo-list" class="bg-[#F6EFE6] border-2 border-amber-200 rounded-2xl p-2 h-36 overflow-y-auto space-y-2 flex flex-col">
+                    </div>
+
+                    <!-- Editing Indicator Banner -->
+                    <div id="chat-edit-banner" class="hidden mt-1.5 px-2.5 py-1 bg-amber-200/80 rounded-xl flex items-center justify-between text-[10px] text-amber-950 font-bold">
+                        <span>✏️ 正在編輯訊息...</span>
+                        <button onclick="cancelEditChatMemo()" class="text-red-600 hover:underline">取消</button>
+                    </div>
+
+                    <!-- Chat Input Bar -->
+                    <div class="mt-1.5 flex items-center gap-1.5">
+                        <input id="chat-memo-input" type="text" placeholder="輸入即時備忘事項..." onkeydown="handleChatInputKeydown(event)" class="flex-1 px-2.5 py-1.5 text-xs text-amber-950 bg-white border-2 border-amber-300 rounded-xl focus:outline-none focus:border-amber-600">
+                        <button id="chat-send-btn" onclick="sendOrSaveChatMemo()" class="px-3 py-1.5 bg-amber-800 hover:bg-amber-900 text-white font-bold text-xs rounded-xl shadow-xs active:scale-95 transition shrink-0 flex items-center gap-1">
+                            <i class="fa-solid fa-paper-plane text-[10px]"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="closeModal('day-detail-modal')" class="w-full mt-2 py-1.5 bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 font-bold text-xs rounded-2xl transition shrink-0">
+                關閉視窗
+            </button>
+        </div>
+    </div>
+
+    <!-- Holiday List Modal -->
+    <div id="holiday-list-modal" class="fixed inset-0 modal-backdrop hidden z-50 flex items-center justify-center p-3">
+        <div class="modal-card bg-[#FFFDF9] rounded-3xl border-4 border-amber-800 p-4 w-full max-w-xs shadow-2xl max-h-[80vh] flex flex-col">
+            <div class="flex items-center justify-between pb-2 border-b border-amber-200 shrink-0">
+                <h3 class="text-sm font-black text-amber-950 flex items-center gap-1">
+                    <i class="fa-solid fa-calendar-check text-red-500"></i> <span id="holiday-modal-year">115年</span> 國定放假日一覽
+                </h3>
+                <button onclick="closeModal('holiday-list-modal')" class="text-amber-900 hover:text-amber-600 font-bold text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="holiday-list-container" class="py-2 overflow-y-auto space-y-2 flex-1 text-xs text-amber-950">
+            </div>
+        </div>
+    </div>
+
+    <!-- Rainbow Guidance Cards Modal -->
+    <div id="rainbow-modal" class="fixed inset-0 modal-backdrop hidden z-50 flex items-center justify-center p-3">
+        <div class="modal-card bg-[#FFFDF9] rounded-3xl border-4 border-amber-800 p-4 w-full max-w-xs shadow-2xl relative text-center">
+            <div class="flex items-center justify-between pb-2 border-b border-amber-200">
+                <h3 class="text-xs font-black text-amber-950 flex items-center gap-1">
+                    🌈 七脈輪彩虹指引卡
+                </h3>
+                <button onclick="closeModal('rainbow-modal')" class="text-amber-900 hover:text-amber-600 font-bold text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="rainbow-card-box" class="my-3 p-4 rounded-2xl shadow-inner text-white font-bold transition-all duration-300">
+                <div id="rainbow-chakra" class="text-[10px] uppercase tracking-widest opacity-90 mb-1"></div>
+                <div id="rainbow-affirmation" class="text-sm leading-snug my-2"></div>
+                <div id="rainbow-desc" class="text-[10px] opacity-90 mt-2"></div>
+            </div>
+            <button onclick="drawRainbowCard(true)" class="w-full py-2 bg-gradient-to-r from-pink-500 to-indigo-500 text-white font-black text-xs rounded-2xl shadow-md active:scale-95 transition">
+                ✨ 再抽一張彩虹卡
+            </button>
+        </div>
+    </div>
+
+    <!-- Donggang Zhenhai Temple Fortune Stick Modal -->
+    <div id="zhenhai-modal" class="fixed inset-0 modal-backdrop hidden z-50 flex items-center justify-center p-3">
+        <div class="modal-card bg-[#FFFDF9] rounded-3xl border-4 border-red-800 p-4 w-full max-w-xs shadow-2xl relative text-amber-950 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-2 border-b border-red-200 shrink-0">
+                <h3 class="text-xs font-black text-red-900 flex items-center gap-1">
+                    🏮 東港鎮海宮六十甲子靈籤
+                </h3>
+                <div class="flex items-center gap-1">
+                    <button onclick="copyZhenhaiStick()" class="px-2 py-0.5 bg-red-100 hover:bg-red-200 border border-red-400 text-red-900 text-[10px] font-bold rounded-lg flex items-center gap-1 active:scale-90 transition">
+                        <i class="fa-solid fa-copy"></i> 複製籤詩
+                    </button>
+                    <button onclick="closeModal('zhenhai-modal')" class="text-amber-900 hover:text-amber-600 font-bold text-lg px-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="zhenhai-content" class="my-2 overflow-y-auto space-y-2 text-left text-xs flex-1">
+            </div>
+            <button onclick="drawZhenhaiStick(true)" class="w-full py-2 bg-gradient-to-r from-amber-600 to-red-600 text-white font-black text-xs rounded-2xl shadow-md active:scale-95 transition shrink-0">
+                🙏 誠心再求一籤
+            </button>
+        </div>
+    </div>
+
+    <!-- Romance Angels Oracle Card Modal -->
+    <div id="romance-modal" class="fixed inset-0 modal-backdrop hidden z-50 flex items-center justify-center p-3">
+        <div class="modal-card bg-[#FFFDF9] rounded-3xl border-4 border-rose-800 p-4 w-full max-w-xs shadow-2xl relative text-amber-950 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-2 border-b border-rose-200 shrink-0">
+                <h3 class="text-xs font-black text-rose-900 flex items-center gap-1">
+                    💘 浪漫天使指引卡
+                </h3>
+                <button onclick="closeModal('romance-modal')" class="text-amber-900 hover:text-amber-600 font-bold text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="romance-card-content" class="my-2 overflow-y-auto space-y-2 text-center text-xs flex-1">
+            </div>
+            <button onclick="drawRomanceCard(true)" class="w-full py-2 bg-gradient-to-r from-rose-400 to-pink-500 text-white font-black text-xs rounded-2xl shadow-md active:scale-95 transition shrink-0">
+                💖 抽一張浪漫指引
+            </button>
+        </div>
+    </div>
+
+    <!-- Love YES/NO Oracle Modal -->
+    <div id="love-yesno-modal" class="fixed inset-0 modal-backdrop hidden z-50 flex items-center justify-center p-3">
+        <div class="modal-card bg-[#FFFDF9] rounded-3xl border-4 border-pink-700 p-4 w-full max-w-xs shadow-2xl relative text-amber-950 text-center">
+            <div class="flex items-center justify-between pb-2 border-b border-pink-200">
+                <h3 class="text-xs font-black text-pink-900 flex items-center gap-1">
+                    💖 愛情 YES / NO 指引
+                </h3>
+                <button onclick="closeModal('love-yesno-modal')" class="text-amber-900 hover:text-amber-600 font-bold text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-[10px] text-pink-800 font-medium my-2">請在心中專心想著一個愛情的疑問，然後按下下方按鈕獲取宇宙的解答...</p>
+            <div id="love-yesno-content" class="my-3 p-4 rounded-2xl bg-gradient-to-br from-pink-100 to-rose-50 border border-pink-300 shadow-inner">
+            </div>
+            <button onclick="drawLoveYesNo(true)" class="w-full py-2 bg-gradient-to-r from-red-400 to-pink-600 text-white font-black text-xs rounded-2xl shadow-md active:scale-95 transition">
+                🔮 默念問題，獲取解答
+            </button>
+        </div>
+    </div>
+
+    <!-- Book of Love Answers Modal (Carol Bolt) -->
+    <div id="book-love-modal" class="fixed inset-0 modal-backdrop hidden z-50 flex items-center justify-center p-3">
+        <div class="modal-card bg-[#FFFDF9] rounded-3xl border-4 border-indigo-900 p-4 w-full max-w-xs shadow-2xl relative text-amber-950 text-center flex flex-col max-h-[85vh]">
+            <div class="flex items-center justify-between pb-2 border-b border-indigo-200 shrink-0">
+                <div>
+                    <h3 class="text-xs font-black text-indigo-950 flex items-center gap-1">
+                        📖 愛的解答之書
+                    </h3>
+                    <p class="text-[8px] text-indigo-700 text-left font-bold">卡羅‧波特（Carol Bolt）《專屬於愛的答案》</p>
+                </div>
+                <button onclick="closeModal('book-love-modal')" class="text-amber-900 hover:text-amber-600 font-bold text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="my-2 overflow-y-auto space-y-2 text-center flex-1">
+                <p class="text-[10px] text-indigo-900 font-medium leading-relaxed">
+                    閉上雙眼，靜心 5 秒鐘，在心中誠摯默念關於愛的疑問，隨後翻開這頁專屬於你的愛情解答...
+                </p>
+                <div id="book-love-content" class="p-5 rounded-2xl bg-gradient-to-b from-indigo-900 via-purple-900 to-slate-900 text-amber-100 shadow-xl border-2 border-amber-300 font-bold my-2">
+                </div>
+            </div>
+            <button onclick="drawBookOfLoveAnswer(true)" class="w-full py-2 bg-gradient-to-r from-purple-600 to-indigo-700 text-white font-black text-xs rounded-2xl shadow-md active:scale-95 transition shrink-0">
+                ✨ 翻開專屬於愛的答案
+            </button>
+        </div>
+    </div>
+
+    <!-- Export/Import ICS & JSON Modal -->
+    <div id="ics-modal" class="fixed inset-0 modal-backdrop hidden z-50 flex items-center justify-center p-3">
+        <div class="modal-card bg-[#FFFDF9] rounded-3xl border-4 border-amber-800 p-4 w-full max-w-xs shadow-2xl relative">
+            <div class="flex items-center justify-between pb-2 border-b border-amber-200">
+                <h3 class="text-xs font-black text-amber-950">匯出 / 匯入 日曆資料</h3>
+                <button onclick="closeModal('ics-modal')" class="text-amber-900 hover:text-amber-600 font-bold text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="py-3 space-y-2.5 text-xs text-amber-950">
+                <p class="leading-relaxed text-[11px] text-amber-900">匯出放假日與記事至 iOS 內建日曆 (.ics)，或備份/還原您的標記與記事本。</p>
+                <div class="space-y-2">
+                    <button onclick="exportICS()" class="w-full py-2 bg-amber-800 text-white font-bold rounded-xl shadow-xs hover:bg-amber-900 flex items-center justify-center gap-1.5 active:scale-95 transition">
+                        <i class="fa-solid fa-calendar-plus"></i> 下載 .ics 行事曆檔
+                    </button>
+                    <button onclick="exportJSON()" class="w-full py-2 bg-amber-100 border border-amber-300 text-amber-950 font-bold rounded-xl hover:bg-amber-200 flex items-center justify-center gap-1.5 active:scale-95 transition">
+                        <i class="fa-solid fa-download"></i> 匯出備份 JSON 檔
+                    </button>
+                    <label class="w-full py-2 bg-emerald-100 border border-emerald-300 text-emerald-950 font-bold rounded-xl hover:bg-emerald-200 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
+                        <i class="fa-solid fa-upload"></i> 匯入還原 JSON 檔
+                        <input type="file" id="json-import-input" accept=".json" onchange="importJSON(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-14 left-1/2 -translate-x-1/2 bg-amber-950 text-amber-100 text-xs px-3.5 py-1.5 rounded-full shadow-lg pointer-events-none transition-opacity duration-300 opacity-0 z-50 whitespace-nowrap"></div>
+
+    <script>
+        // --- Sound Effects (Tone.js) ---
+        let soundEnabled = true;
+        let synth = null;
+
+        function playCuteSound(type = 'pop') {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.01, decay: 0.1, sustain: 0.05, release: 0.2 }
+                    }).toDestination();
+                    synth.volume.value = -14;
+                }
+                if (type === 'pop') {
+                    synth.triggerAttackRelease("C6", "32n");
+                } else if (type === 'chime') {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("E5", "16n", now);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.07);
+                    synth.triggerAttackRelease("C6", "8n", now + 0.14);
+                } else if (type === 'flip') {
+                    synth.triggerAttackRelease("G5", "32n");
+                }
+            } catch (e) {
+                // Ignore audio context errors if user hasn't interacted yet
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-indicator').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playCuteSound('pop');
+            showToast(soundEnabled ? "已開啟栗栗音效 🔊" : "已靜音 🔇");
+        }
+
+        // --- Date & State Initialization ---
+        const today = new Date();
+        let currentYear = today.getFullYear();
+        let currentMonth = today.getMonth();
+        
+        if (currentYear < 2026) currentYear = 2026;
+        if (currentYear > 2029) currentYear = 2029;
+
+        let selectedDateKey = "";
+        let currentStickText = "";
+        let editingMemoId = null;
+        let currentMainView = 'calendar';
+        let globalFilterCategory = 'all';
+        let globalEditingTarget = null; // { dateKey, id }
+        let customEvents = JSON.parse(localStorage.getItem('chipmunk_custom_events') || '{}');
+        let customNotes = JSON.parse(localStorage.getItem('chipmunk_custom_notes') || '{}');
+
+        // 相容舊版純字串記事格式，自動轉為聊天室訊息陣列
+        function getDayMemos(dateKey) {
+            const raw = customNotes[dateKey];
+            if (!raw) return [];
+            if (Array.isArray(raw)) return raw;
+            if (typeof raw === 'string' && raw.trim()) {
+                const converted = [{
+                    id: 'legacy_' + Date.now(),
+                    text: raw.trim(),
+                    time: '下午12:00',
+                    category: 'none',
+                    recalled: false,
+                    edited: false
+                }];
+                customNotes[dateKey] = converted;
+                localStorage.setItem('chipmunk_custom_notes', JSON.stringify(customNotes));
+                return converted;
+            }
+            return [];
+        }
+
+        function formatAmPmTime(dateObj = new Date()) {
+            const h = dateObj.getHours();
+            const m = String(dateObj.getMinutes()).padStart(2, '0');
+            const period = h < 12 ? '上午' : '下午';
+            const hour12 = h % 12 === 0 ? 12 : h % 12;
+            return `${period}${hour12}:${m}`;
+        }
+
+        function formatDatePillLabel(dateKey) {
+            const [y, m, d] = dateKey.split('-').map(Number);
+            const weekShort = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
+            const dow = new Date(y, m - 1, d).getDay();
+            const yearPrefix = (y !== today.getFullYear()) ? `${y}年` : '';
+            return `${yearPrefix}${m}月${d}日 (${weekShort[dow]})`;
+        }
+
+        const CATEGORY_META = {
+            work: { label: '工作', bubbleBg: 'bg-[#DCEAD7] text-stone-800', badgeBg: 'bg-sky-100 text-sky-700' },
+            idea: { label: '點子', bubbleBg: 'bg-[#DCEAD7] text-stone-800', badgeBg: 'bg-emerald-100 text-emerald-700' },
+            todo: { label: '待辦', bubbleBg: 'bg-[#FBE6E4] text-stone-800', badgeBg: 'bg-rose-100 text-rose-700' },
+            none: { label: '未分類', bubbleBg: 'bg-[#E5E6E1] text-stone-800', badgeBg: 'bg-stone-200 text-stone-600' }
+        };
+
+        function switchMainView(view) {
+            playCuteSound('flip');
+            currentMainView = view;
+            const calArea = document.getElementById('calendar-touch-area');
+            const monthBar = document.getElementById('month-selector-bar');
+            const toolsDock = document.getElementById('bottom-tools-dock');
+            const chatView = document.getElementById('global-chat-view');
+            const tabCal = document.getElementById('tab-btn-calendar');
+            const tabChat = document.getElementById('tab-btn-chat');
+
+            if (view === 'chat') {
+                calArea.classList.add('hidden');
+                monthBar.classList.add('hidden');
+                toolsDock.classList.add('hidden');
+                chatView.classList.remove('hidden');
+
+                tabChat.className = "py-1 rounded-lg bg-white text-emerald-900 font-black text-[10px] shadow-2xs flex items-center justify-center gap-1 transition";
+                tabCal.className = "py-1 rounded-lg text-amber-800 hover:text-amber-950 font-bold text-[10px] flex items-center justify-center gap-1 transition";
+                renderGlobalChatMemos();
+            } else {
+                chatView.classList.add('hidden');
+                calArea.classList.remove('hidden');
+                monthBar.classList.remove('hidden');
+                toolsDock.classList.remove('hidden');
+
+                tabCal.className = "py-1 rounded-lg bg-white text-amber-950 font-black text-[10px] shadow-2xs flex items-center justify-center gap-1 transition";
+                tabChat.className = "py-1 rounded-lg text-amber-800 hover:text-amber-950 font-bold text-[10px] flex items-center justify-center gap-1 transition";
+                renderCalendar();
+            }
+        }
+
+        function setGlobalCategory(cat) {
+            playCuteSound('pop');
+            globalFilterCategory = cat;
+            document.querySelectorAll('.global-cat-pill').forEach(btn => {
+                const isSelected = btn.getAttribute('data-cat') === cat;
+                if (isSelected) {
+                    btn.className = "global-cat-pill px-2.5 py-1 rounded-full text-[10px] font-bold border border-[#1B5E3A] bg-[#E8F3EC] text-[#1B5E3A] flex items-center gap-1 shrink-0 transition";
+                } else {
+                    btn.className = "global-cat-pill px-2.5 py-1 rounded-full text-[10px] font-bold border border-transparent bg-[#EAECE6] text-stone-700 flex items-center gap-1 shrink-0 transition";
+                }
+            });
+
+            const badge = document.getElementById('global-input-tag-badge');
+            if (cat !== 'all' && CATEGORY_META[cat]) {
+                badge.textContent = CATEGORY_META[cat].label;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            renderGlobalChatMemos();
+        }
+
+        function cycleGlobalInputCategory() {
+            const order = ['all', 'work', 'idea', 'todo', 'none'];
+            const nextIdx = (order.indexOf(globalFilterCategory) + 1) % order.length;
+            setGlobalCategory(order[nextIdx]);
+        }
+
+        function renderGlobalChatMemos() {
+            const container = document.getElementById('global-chat-messages');
+            if (!container) return;
+
+            const allDates = Object.keys(customNotes).sort();
+            let renderedCount = 0;
+            container.innerHTML = '';
+
+            allDates.forEach(dateKey => {
+                const memos = getDayMemos(dateKey).filter(m => {
+                    if (globalFilterCategory === 'all') return true;
+                    const itemCat = m.category || 'none';
+                    return itemCat === globalFilterCategory;
+                });
+
+                if (memos.length === 0) return;
+
+                // Date Pill Header (e.g., 12月5日 (週六))
+                const dateHeader = document.createElement('div');
+                dateHeader.className = "flex justify-center my-1";
+                dateHeader.innerHTML = `
+                    <span class="px-3 py-0.5 rounded-full bg-[#E5E6E1] text-stone-600 text-[10px] font-bold tracking-wide">
+                        ${formatDatePillLabel(dateKey)}
+                    </span>
+                `;
+                container.appendChild(dateHeader);
+
+                memos.forEach(item => {
+                    renderedCount++;
+                    if (item.recalled) {
+                        const sysRow = document.createElement('div');
+                        sysRow.className = "flex items-center justify-center gap-1.5 my-0.5";
+                        sysRow.innerHTML = `
+                            <span class="text-[9px] bg-stone-200/80 text-stone-600 px-2.5 py-0.5 rounded-full font-medium">
+                                已收回一則訊息 (${item.time})
+                            </span>
+                            <button onclick="deleteGlobalMemo('${dateKey}', '${item.id}')" class="text-[9px] text-stone-500 hover:text-red-600 underline">移除</button>
+                        `;
+                        container.appendChild(sysRow);
+                        return;
+                    }
+
+                    const catInfo = CATEGORY_META[item.category || 'none'] || CATEGORY_META.none;
+                    const editedTag = item.edited ? ' (已編輯)' : '';
+                    const catTagHtml = (item.category && item.category !== 'none')
+                        ? `<span class="inline-block text-[8px] font-bold px-1.5 py-0.2 rounded-full mb-1 ${catInfo.badgeBg}">#${catInfo.label}</span><br>`
+                        : '';
+
+                    const msgRow = document.createElement('div');
+                    msgRow.className = "group flex flex-col items-start w-full";
+                    msgRow.innerHTML = `
+                        <div class="flex items-end gap-1.5 max-w-[92%]">
+                            <div class="${catInfo.bubbleBg} px-3.5 py-2 rounded-2xl rounded-tl-xs shadow-2xs text-xs leading-relaxed break-words whitespace-pre-line">
+                                ${catTagHtml}${escapeHtml(item.text)}
+                            </div>
+                            <span class="text-[9px] text-stone-500 shrink-0 pb-0.5">${item.time}${editedTag}</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-0.5 ml-1 text-[9px] text-stone-500">
+                            <button onclick="startGlobalEdit('${dateKey}', '${item.id}')" class="hover:text-emerald-800 font-bold">編輯</button>
+                            <span>·</span>
+                            <button onclick="recallGlobalMemo('${dateKey}', '${item.id}')" class="hover:text-amber-700 font-bold">收回</button>
+                            <span>·</span>
+                            <button onclick="deleteGlobalMemo('${dateKey}', '${item.id}')" class="hover:text-red-600 font-bold">刪除</button>
+                        </div>
+                    `;
+                    container.appendChild(msgRow);
+                });
+            });
+
+            if (renderedCount === 0) {
+                container.innerHTML = `
+                    <div class="m-auto text-center text-stone-500 py-10 px-4">
+                        <div class="text-2xl mb-1.5">💬</div>
+                        <div class="text-xs font-bold text-stone-700">尚無即時備忘錄</div>
+                        <div class="text-[10px] mt-1">在下方輸入文字並送出，會自動記錄日期與時間！</div>
+                    </div>
+                `;
+            } else {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        function handleGlobalChatKeydown(e) {
+            if (e.key === 'Enter' && !e.isComposing) {
+                e.preventDefault();
+                sendOrSaveGlobalMemo();
+            }
+        }
+
+        function sendOrSaveGlobalMemo() {
+            const inputEl = document.getElementById('global-chat-input');
+            const text = inputEl.value.trim();
+            if (!text) return;
+
+            if (globalEditingTarget) {
+                const { dateKey, id } = globalEditingTarget;
+                const memos = getDayMemos(dateKey);
+                const idx = memos.findIndex(m => m.id === id);
+                if (idx !== -1) {
+                    memos[idx].text = text;
+                    memos[idx].edited = true;
+                    if (globalFilterCategory !== 'all') {
+                        memos[idx].category = globalFilterCategory;
+                    }
+                    customNotes[dateKey] = memos;
+                    localStorage.setItem('chipmunk_custom_notes', JSON.stringify(customNotes));
+                }
+                cancelGlobalEdit();
+                playCuteSound('pop');
+                renderGlobalChatMemos();
+                renderCalendar();
+                showToast("已更新備忘錄 ✏️");
+                return;
+            }
+
+            const now = new Date();
+            const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const memos = getDayMemos(todayKey);
+            const assignedCat = (globalFilterCategory === 'all') ? 'idea' : globalFilterCategory;
+
+            memos.push({
+                id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                text: text,
+                time: formatAmPmTime(now),
+                category: assignedCat,
+                recalled: false,
+                edited: false
+            });
+
+            customNotes[todayKey] = memos;
+            localStorage.setItem('chipmunk_custom_notes', JSON.stringify(customNotes));
+            inputEl.value = '';
+            playCuteSound('pop');
+            renderGlobalChatMemos();
+            renderCalendar();
+        }
+
+        function startGlobalEdit(dateKey, id) {
+            const memos = getDayMemos(dateKey);
+            const target = memos.find(m => m.id === id);
+            if (!target || target.recalled) return;
+
+            globalEditingTarget = { dateKey, id };
+            const inputEl = document.getElementById('global-chat-input');
+            inputEl.value = target.text;
+            inputEl.focus();
+
+            document.getElementById('global-edit-banner').classList.remove('hidden');
+            document.getElementById('global-chat-send-btn').innerHTML = `<i class="fa-solid fa-check text-xs"></i>`;
+        }
+
+        function cancelGlobalEdit() {
+            globalEditingTarget = null;
+            const inputEl = document.getElementById('global-chat-input');
+            if (inputEl) inputEl.value = '';
+            const banner = document.getElementById('global-edit-banner');
+            if (banner) banner.classList.add('hidden');
+            const btn = document.getElementById('global-chat-send-btn');
+            if (btn) btn.innerHTML = `<i class="fa-solid fa-arrow-up text-xs"></i>`;
+        }
+
+        function recallGlobalMemo(dateKey, id) {
+            const memos = getDayMemos(dateKey);
+            const target = memos.find(m => m.id === id);
+            if (!target) return;
+
+            if (globalEditingTarget && globalEditingTarget.id === id) cancelGlobalEdit();
+            target.recalled = true;
+            target.text = "";
+
+            customNotes[dateKey] = memos;
+            localStorage.setItem('chipmunk_custom_notes', JSON.stringify(customNotes));
+            playCuteSound('flip');
+            renderGlobalChatMemos();
+            renderCalendar();
+            showToast("已收回一則訊息");
+        }
+
+        function deleteGlobalMemo(dateKey, id) {
+            let memos = getDayMemos(dateKey);
+            if (globalEditingTarget && globalEditingTarget.id === id) cancelGlobalEdit();
+            memos = memos.filter(m => m.id !== id);
+
+            if (memos.length === 0) {
+                delete customNotes[dateKey];
+            } else {
+                customNotes[dateKey] = memos;
+            }
+            localStorage.setItem('chipmunk_custom_notes', JSON.stringify(customNotes));
+            playCuteSound('pop');
+            renderGlobalChatMemos();
+            renderCalendar();
+            showToast("已刪除訊息");
+        }
+
+        // --- Calendar Data (Taiwan Holidays, Memorial Days, Solar Terms, Lunar) ---
+        const TAIWAN_HOLIDAYS = {
+            "2026-01-01": { isOff: true, name: "中華民國開國紀念日", badge: "元旦" },
+            "2026-01-02": { isOff: true, name: "元旦調整放假", badge: "連假" },
+            "2026-01-03": { isOff: true, name: "例假日", badge: "連假" },
+            "2026-01-04": { isOff: true, name: "例假日", badge: "連假" },
+            "2026-02-15": { isOff: true, name: "農曆除夕前一日(小年夜)", badge: "春節" },
+            "2026-02-16": { isOff: true, name: "農曆除夕", badge: "除夕" },
+            "2026-02-17": { isOff: true, name: "春節(正月初一)", badge: "春節" },
+            "2026-02-18": { isOff: true, name: "春節(初二)", badge: "春節" },
+            "2026-02-19": { isOff: true, name: "春節(初三)", badge: "春節" },
+            "2026-02-20": { isOff: true, name: "春節補假", badge: "春節" },
+            "2026-02-21": { isOff: true, name: "例假日", badge: "春節" },
+            "2026-02-22": { isOff: true, name: "例假日", badge: "春節" },
+            "2026-02-27": { isOff: true, name: "和平紀念日補假", badge: "228" },
+            "2026-02-28": { isOff: true, name: "和平紀念日", badge: "228" },
+            "2026-03-01": { isOff: true, name: "例假日", badge: "228" },
+            "2026-04-03": { isOff: true, name: "兒童節補假", badge: "兒童節" },
+            "2026-04-04": { isOff: true, name: "兒童節", badge: "兒童節" },
+            "2026-04-05": { isOff: true, name: "清明節", badge: "清明節" },
+            "2026-04-06": { isOff: true, name: "清明節補假", badge: "清明連假" },
+            "2026-05-01": { isOff: true, name: "勞動節", badge: "勞動節" },
+            "2026-05-02": { isOff: true, name: "例假日", badge: "連假" },
+            "2026-05-03": { isOff: true, name: "例假日", badge: "連假" },
+            "2026-06-19": { isOff: true, name: "端午節", badge: "端午節" },
+            "2026-06-20": { isOff: true, name: "例假日", badge: "端午連假" },
+            "2026-06-21": { isOff: true, name: "例假日", badge: "端午連假" },
+            "2026-09-25": { isOff: true, name: "中秋節", badge: "中秋節" },
+            "2026-09-26": { isOff: true, name: "例假日", badge: "中秋連假" },
+            "2026-09-27": { isOff: true, name: "例假日", badge: "中秋連假" },
+            "2026-09-28": { isOff: true, name: "教師節/孔子誕辰紀念日", badge: "教師節" },
+            "2026-10-09": { isOff: true, name: "國慶日補假", badge: "國慶連假" },
+            "2026-10-10": { isOff: true, name: "國慶日", badge: "國慶日" },
+            "2026-10-11": { isOff: true, name: "例假日", badge: "國慶連假" },
+            "2026-10-24": { isOff: true, name: "例假日", badge: "光復連假" },
+            "2026-10-25": { isOff: true, name: "臺灣光復紀念日", badge: "光復節" },
+            "2026-10-26": { isOff: true, name: "臺灣光復紀念日補假", badge: "光復連假" },
+            "2026-12-25": { isOff: true, name: "行憲紀念日", badge: "行憲日" },
+            "2026-12-26": { isOff: true, name: "例假日", badge: "連假" },
+            "2026-12-27": { isOff: true, name: "例假日", badge: "連假" },
+
+            // --- 116年 (2027年) 依圖片粉紅放假日精準校對 ---
+            "2027-01-01": { isOff: true, name: "中華民國開國紀念日", badge: "元旦" },
+            "2027-02-04": { isOff: true, name: "農曆除夕前一日(小年夜)", badge: "小年夜" },
+            "2027-02-05": { isOff: true, name: "農曆除夕", badge: "除夕" },
+            "2027-02-06": { isOff: true, name: "春節(正月初一)", badge: "春節" },
+            "2027-02-07": { isOff: true, name: "春節(初二)", badge: "春節" },
+            "2027-02-08": { isOff: true, name: "春節(初三)", badge: "春節" },
+            "2027-02-09": { isOff: true, name: "春節補假", badge: "春節" },
+            "2027-02-10": { isOff: true, name: "春節補假", badge: "春節" },
+            "2027-02-28": { isOff: true, name: "和平紀念日", badge: "228" },
+            "2027-04-04": { isOff: true, name: "兒童節", badge: "兒童節" },
+            "2027-04-05": { isOff: true, name: "清明節", badge: "清明節" },
+            "2027-04-06": { isOff: true, name: "兒童節補假", badge: "補假" },
+            "2027-05-01": { isOff: true, name: "勞動節", badge: "勞動節" },
+            "2027-06-09": { isOff: true, name: "端午節", badge: "端午節" },
+            "2027-09-15": { isOff: true, name: "中秋節", badge: "中秋節" },
+            "2027-09-28": { isOff: true, name: "教師節/孔子誕辰紀念日", badge: "教師節" },
+            "2027-10-10": { isOff: true, name: "國慶日", badge: "國慶日" },
+            "2027-10-11": { isOff: true, name: "國慶日補假", badge: "補假" },
+            "2027-10-25": { isOff: true, name: "臺灣光復紀念日", badge: "光復節" },
+            "2027-12-25": { isOff: true, name: "行憲紀念日 / 聖誕節", badge: "行憲日" },
+
+            // --- 117年 (2028年) 依圖片粉紅放假日精準校對 ---
+            "2028-01-01": { isOff: true, name: "中華民國開國紀念日", badge: "元旦" },
+            "2028-01-24": { isOff: true, name: "農曆除夕前一日(小年夜)", badge: "小年夜" },
+            "2028-01-25": { isOff: true, name: "農曆除夕", badge: "除夕" },
+            "2028-01-26": { isOff: true, name: "春節(正月初一)", badge: "春節" },
+            "2028-01-27": { isOff: true, name: "春節(初二)", badge: "春節" },
+            "2028-01-28": { isOff: true, name: "春節(初三)", badge: "春節" },
+            "2028-01-29": { isOff: true, name: "春節補假", badge: "春節" },
+            "2028-02-28": { isOff: true, name: "和平紀念日", badge: "228" },
+            "2028-04-03": { isOff: true, name: "兒童節補假", badge: "補假" },
+            "2028-04-04": { isOff: true, name: "清明節 / 兒童節", badge: "清明兒童" },
+            "2028-05-01": { isOff: true, name: "勞動節", badge: "勞動節" },
+            "2028-05-28": { isOff: true, name: "端午節", badge: "端午節" },
+            "2028-05-29": { isOff: true, name: "端午節補假", badge: "補假" },
+            "2028-09-28": { isOff: true, name: "教師節/孔子誕辰紀念日", badge: "教師節" },
+            "2028-10-03": { isOff: true, name: "中秋節", badge: "中秋節" },
+            "2028-10-10": { isOff: true, name: "國慶日", badge: "國慶日" },
+            "2028-10-25": { isOff: true, name: "臺灣光復紀念日", badge: "光復節" },
+            "2028-12-25": { isOff: true, name: "行憲紀念日 / 聖誕節", badge: "行憲日" },
+
+            // --- 118年 (2029年) 依圖片粉紅放假日精準校對 ---
+            "2029-01-01": { isOff: true, name: "中華民國開國紀念日", badge: "元旦" },
+            "2029-02-11": { isOff: true, name: "農曆除夕前一日(小年夜)", badge: "小年夜" },
+            "2029-02-12": { isOff: true, name: "農曆除夕", badge: "除夕" },
+            "2029-02-13": { isOff: true, name: "春節(正月初一)", badge: "春節" },
+            "2029-02-14": { isOff: true, name: "春節(初二)", badge: "春節" },
+            "2029-02-15": { isOff: true, name: "春節(初三)", badge: "春節" },
+            "2029-02-16": { isOff: true, name: "春節補假", badge: "春節" },
+            "2029-02-17": { isOff: true, name: "春節補假", badge: "春節" },
+            "2029-02-28": { isOff: true, name: "和平紀念日", badge: "228" },
+            "2029-04-03": { isOff: true, name: "兒童節補假", badge: "補假" },
+            "2029-04-04": { isOff: true, name: "清明節 / 兒童節", badge: "清明兒童" },
+            "2029-05-01": { isOff: true, name: "勞動節", badge: "勞動節" },
+            "2029-06-15": { isOff: true, name: "端午節補假", badge: "補假" },
+            "2029-06-16": { isOff: true, name: "端午節", badge: "端午節" },
+            "2029-09-21": { isOff: true, name: "中秋節調整放假", badge: "連假" },
+            "2029-09-22": { isOff: true, name: "中秋節", badge: "中秋節" },
+            "2029-09-28": { isOff: true, name: "教師節/孔子誕辰紀念日", badge: "教師節" },
+            "2029-10-10": { isOff: true, name: "國慶日", badge: "國慶日" },
+            "2029-10-25": { isOff: true, name: "臺灣光復紀念日", badge: "光復節" },
+            "2029-12-25": { isOff: true, name: "行憲紀念日 / 聖誕節", badge: "行憲日" }
+        };
+
+        const MEMORIAL_DAYS = {
+            "01-19": "消防節", "01-23": "自由日", "02-14": "西洋情人節", "03-08": "婦女節",
+            "03-12": "植樹節", "03-14": "白色情人節", "03-29": "青年節", "04-01": "愚人節",
+            "04-07": "言論自由日", "05-12": "護理師節", "06-05": "環境日", "06-15": "警察節",
+            "08-01": "原住民族日", "08-08": "父親節", "08-23": "八二三紀念日",
+            "09-03": "軍人節", "09-21": "防災日", "10-31": "萬聖節",
+            "11-12": "國父誕辰", "12-24": "平安夜", "12-25": "聖誕節"
+        };
+
+        // 浮動星期紀念日 (母親節: 5月第2個週日、感恩節: 11月第4個週四、黑色星期五: 感恩節隔日)
+        const FLOATING_DAYS = {
+            "2026-05-10": "母親節", "2026-11-26": "感恩節", "2026-11-27": "黑色星期五",
+            "2027-05-09": "母親節", "2027-11-25": "感恩節", "2027-11-26": "黑色星期五",
+            "2028-05-14": "母親節", "2028-11-23": "感恩節", "2028-11-24": "黑色星期五",
+            "2029-05-13": "母親節", "2029-11-22": "感恩節", "2029-11-23": "黑色星期五"
+        };
+
+        const SOLAR_TERMS = {
+            "2026-01-05": "小寒", "2026-01-20": "大寒", "2026-02-04": "立春", "2026-02-18": "雨水",
+            "2026-03-05": "驚蟄", "2026-03-20": "春分", "2026-04-05": "清明", "2026-04-20": "穀雨",
+            "2026-05-05": "立夏", "2026-05-21": "小滿", "2026-06-05": "芒種", "2026-06-21": "夏至",
+            "2026-07-07": "小暑", "2026-07-23": "大暑", "2026-08-07": "立秋", "2026-08-23": "處暑",
+            "2026-09-07": "白露", "2026-09-23": "秋分", "2026-10-08": "寒露", "2026-10-23": "霜降",
+            "2026-11-07": "立冬", "2026-11-22": "小雪", "2026-12-07": "大雪", "2026-12-22": "冬至",
+
+            "2027-01-05": "小寒", "2027-01-20": "大寒", "2027-02-05": "立春", "2027-02-19": "雨水",
+            "2027-03-06": "驚蟄", "2027-03-21": "春分", "2027-04-05": "清明", "2027-04-20": "穀雨",
+            "2027-05-06": "立夏", "2027-05-21": "小滿", "2027-06-06": "芒種", "2027-06-21": "夏至",
+            "2027-07-07": "小暑", "2027-07-23": "大暑", "2027-08-08": "立秋", "2027-08-23": "處暑",
+            "2027-09-08": "白露", "2027-09-23": "秋分", "2027-10-08": "寒露", "2027-10-23": "霜降",
+            "2027-11-07": "立冬", "2027-11-22": "小雪", "2027-12-07": "大雪", "2027-12-22": "冬至",
+
+            "2028-01-06": "小寒", "2028-01-20": "大寒", "2028-02-04": "立春", "2028-02-19": "雨水",
+            "2028-03-05": "驚蟄", "2028-03-20": "春分", "2028-04-04": "清明", "2028-04-19": "穀雨",
+            "2028-05-05": "立夏", "2028-05-20": "小滿", "2028-06-05": "芒種", "2028-06-21": "夏至",
+            "2028-07-06": "小暑", "2028-07-22": "大暑", "2028-08-07": "立秋", "2028-08-22": "處暑",
+            "2028-09-07": "白露", "2028-09-22": "秋分", "2028-10-08": "寒露", "2028-10-23": "霜降",
+            "2028-11-07": "立冬", "2028-11-22": "小雪", "2028-12-06": "大雪", "2028-12-21": "冬至",
+
+            "2029-01-05": "小寒", "2029-01-20": "大寒", "2029-02-03": "立春", "2029-02-18": "雨水",
+            "2029-03-05": "驚蟄", "2029-03-20": "春分", "2029-04-04": "清明", "2029-04-20": "穀雨",
+            "2029-05-05": "立夏", "2029-05-21": "小滿", "2029-06-05": "芒種", "2029-06-21": "夏至",
+            "2029-07-07": "小暑", "2029-07-22": "大暑", "2029-08-07": "立秋", "2029-08-23": "處暑",
+            "2029-09-07": "白露", "2029-09-23": "秋分", "2029-10-08": "寒露", "2029-10-23": "霜降",
+            "2029-11-07": "立冬", "2029-11-22": "小雪", "2029-12-07": "大雪", "2029-12-21": "冬至"
+        };
+
+        const LUNAR_MONTH_STARTS = {
+            "2026-01-01": { month: 11, day: 13 },
+            "2026-01-19": { month: 12, day: 1, name: "臘月" },
+            "2026-02-17": { month: 1, day: 1, name: "正月" },
+            "2026-03-19": { month: 2, day: 1, name: "二月" },
+            "2026-04-17": { month: 3, day: 1, name: "三月" },
+            "2026-05-17": { month: 4, day: 1, name: "四月" },
+            "2026-06-15": { month: 5, day: 1, name: "五月" },
+            "2026-07-14": { month: 6, day: 1, name: "六月" },
+            "2026-08-13": { month: 7, day: 1, name: "七月" },
+            "2026-09-11": { month: 8, day: 1, name: "八月" },
+            "2026-10-10": { month: 9, day: 1, name: "九月" },
+            "2026-11-09": { month: 10, day: 1, name: "十月" },
+            "2026-12-08": { month: 11, day: 1, name: "十一月" },
+
+            "2027-01-08": { month: 12, day: 1, name: "臘月" },
+            "2027-02-06": { month: 1, day: 1, name: "正月" },
+            "2027-03-08": { month: 2, day: 1, name: "二月" },
+            "2027-04-07": { month: 3, day: 1, name: "三月" },
+            "2027-05-06": { month: 4, day: 1, name: "四月" },
+            "2027-06-05": { month: 5, day: 1, name: "五月" },
+            "2027-07-04": { month: 6, day: 1, name: "六月" },
+            "2027-08-02": { month: 7, day: 1, name: "七月" },
+            "2027-09-01": { month: 8, day: 1, name: "八月" },
+            "2027-09-30": { month: 9, day: 1, name: "九月" },
+            "2027-10-29": { month: 10, day: 1, name: "十月" },
+            "2027-11-28": { month: 11, day: 1, name: "十一月" },
+            "2027-12-28": { month: 12, day: 1, name: "臘月" },
+
+            // 2028年 (117年) 含閏五月
+            "2028-01-26": { month: 1, day: 1, name: "正月" },
+            "2028-02-25": { month: 2, day: 1, name: "二月" },
+            "2028-03-26": { month: 3, day: 1, name: "三月" },
+            "2028-04-25": { month: 4, day: 1, name: "四月" },
+            "2028-05-24": { month: 5, day: 1, name: "五月" },
+            "2028-06-23": { month: 5, day: 1, name: "閏五月", isLeap: true },
+            "2028-07-22": { month: 6, day: 1, name: "六月" },
+            "2028-08-20": { month: 7, day: 1, name: "七月" },
+            "2028-09-19": { month: 8, day: 1, name: "八月" },
+            "2028-10-18": { month: 9, day: 1, name: "九月" },
+            "2028-11-16": { month: 10, day: 1, name: "十月" },
+            "2028-12-16": { month: 11, day: 1, name: "十一月" },
+
+            // 2029年 (118年)
+            "2029-01-15": { month: 12, day: 1, name: "臘月" },
+            "2029-02-13": { month: 1, day: 1, name: "正月" },
+            "2029-03-15": { month: 2, day: 1, name: "二月" },
+            "2029-04-14": { month: 3, day: 1, name: "三月" },
+            "2029-05-13": { month: 4, day: 1, name: "四月" },
+            "2029-06-12": { month: 5, day: 1, name: "五月" },
+            "2029-07-12": { month: 6, day: 1, name: "六月" },
+            "2029-08-10": { month: 7, day: 1, name: "七月" },
+            "2029-09-08": { month: 8, day: 1, name: "八月" },
+            "2029-10-08": { month: 9, day: 1, name: "九月" },
+            "2029-11-06": { month: 10, day: 1, name: "十月" },
+            "2029-12-05": { month: 11, day: 1, name: "十一月" }
+        };
+
+        const LUNAR_DAY_NAMES = [
+            "", "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+            "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+            "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"
+        ];
+
+        function getLunarDateInfo(y, m, d) {
+            const currentStr = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            let refDateStr = "2026-01-01";
+            let refInfo = LUNAR_MONTH_STARTS[refDateStr];
+
+            const sortedKeys = Object.keys(LUNAR_MONTH_STARTS).sort();
+            for (let key of sortedKeys) {
+                if (key <= currentStr) {
+                    refDateStr = key;
+                    refInfo = LUNAR_MONTH_STARTS[key];
+                } else {
+                    break;
+                }
+            }
+
+            const refDate = new Date(refDateStr + "T00:00:00");
+            const curDate = new Date(currentStr + "T00:00:00");
+            const diffDays = Math.round((curDate - refDate) / (1000 * 60 * 60 * 24));
+
+            let lMonth = refInfo.month;
+            let lDay = refInfo.day + diffDays;
+            const isLeap = !!refInfo.isLeap;
+            const lunarMonthNames = ["", "正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "臘月"];
+            let displayStr = LUNAR_DAY_NAMES[lDay] || `${lDay}日`;
+
+            if (lDay === 1 && refInfo.name) displayStr = refInfo.name;
+            if (!isLeap) {
+                if (lMonth === 1 && lDay === 1) displayStr = "春節";
+                if (lMonth === 1 && lDay === 15) displayStr = "元宵節";
+                if (lMonth === 4 && lDay === 8) displayStr = "佛誕節";
+                if (lMonth === 5 && lDay === 5) displayStr = "端午節";
+                if (lMonth === 7 && lDay === 7) displayStr = "七夕";
+                if (lMonth === 7 && lDay === 15) displayStr = "中元節";
+                if (lMonth === 8 && lDay === 15) displayStr = "中秋節";
+                if (lMonth === 9 && lDay === 9) displayStr = "重陽節";
+                if (lMonth === 12 && (lDay === 29 || lDay === 30)) {
+                    const tomorrow = new Date(curDate);
+                    tomorrow.setDate(tomorrow.getDate() + 1);
+                    const tStr = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
+                    if (LUNAR_MONTH_STARTS[tStr] && LUNAR_MONTH_STARTS[tStr].month === 1) {
+                        displayStr = "除夕";
+                    }
+                }
+            }
+
+            const monthTitle = isLeap ? `閏${lunarMonthNames[lMonth]}` : (lunarMonthNames[lMonth] || '');
+            return {
+                month: lMonth,
+                day: lDay,
+                text: displayStr,
+                fullText: `農曆${monthTitle}${LUNAR_DAY_NAMES[lDay] || (lDay + '日')}`
+            };
+        }
+
+        function getHolidayInfo(y, m, d, dayOfWeek, dateKey) {
+            const mmdd = `${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            let result = { isOff: false, name: "", badge: "", solarTerm: SOLAR_TERMS[dateKey] || "" };
+
+            if (TAIWAN_HOLIDAYS[dateKey]) {
+                const h = TAIWAN_HOLIDAYS[dateKey];
+                result.isOff = h.isOff;
+                result.name = h.name;
+                result.badge = h.badge;
+                return result;
+            }
+
+            if (FLOATING_DAYS[dateKey]) {
+                result.name = FLOATING_DAYS[dateKey];
+                result.badge = FLOATING_DAYS[dateKey];
+            } else if (MEMORIAL_DAYS[mmdd]) {
+                result.name = MEMORIAL_DAYS[mmdd];
+                result.badge = MEMORIAL_DAYS[mmdd];
+            }
+
+            if (dayOfWeek === 0 || dayOfWeek === 6) {
+                result.isOff = true;
+                if (!result.name) result.name = (dayOfWeek === 0) ? "星期日 (例假日)" : "星期六 (例假日)";
+            }
+
+            return result;
+        }
+
+        function renderCalendar() {
+            const gridEl = document.getElementById('calendar-grid');
+            if (!gridEl) return;
+            gridEl.innerHTML = '';
+
+            const firstDayOfWeek = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const totalCells = daysInMonth + firstDayOfWeek;
+            const totalRows = Math.ceil(totalCells / 7);
+            gridEl.style.gridTemplateRows = `repeat(${totalRows}, minmax(0, 1fr))`;
+
+            for (let i = 0; i < firstDayOfWeek; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'p-1 rounded-xl bg-amber-50/20 border border-transparent opacity-20 pointer-events-none min-h-0';
+                gridEl.appendChild(emptyCell);
+            }
+
+            let monthStars = 0;
+            let monthCakes = 0;
+            let monthNotes = 0;
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayOfWeek = (firstDayOfWeek + day - 1) % 7;
+
+                const lunarInfo = getLunarDateInfo(currentYear, currentMonth + 1, day);
+                const holidayInfo = getHolidayInfo(currentYear, currentMonth + 1, day, dayOfWeek, dateKey);
+
+                const dayCell = document.createElement('div');
+                let bgStyle = "bg-white hover:bg-amber-50 border-amber-100/80";
+                let textStyle = "text-amber-950 font-bold";
+                let badgeHtml = "";
+
+                if (holidayInfo.isOff) {
+                    bgStyle = "bg-red-50/90 hover:bg-red-100 border-red-200";
+                    textStyle = "text-red-600 font-black";
+                    if (holidayInfo.badge) {
+                        badgeHtml = `<span class="text-[7px] sm:text-[8px] bg-red-500 text-white px-0.5 py-0.2 rounded font-bold truncate max-w-[55%] leading-none text-center shrink-0">${holidayInfo.badge}</span>`;
+                    }
+                } else if (holidayInfo.badge) {
+                    bgStyle = "bg-amber-50 hover:bg-amber-100 border-amber-200";
+                    badgeHtml = `<span class="text-[7px] sm:text-[8px] bg-amber-500 text-white px-0.5 py-0.2 rounded font-bold truncate max-w-[55%] leading-none text-center shrink-0">${holidayInfo.badge}</span>`;
+                } else if (dayOfWeek === 0 || dayOfWeek === 6) {
+                    textStyle = "text-red-500 font-black";
+                }
+
+                const isToday = (currentYear === today.getFullYear() && currentMonth === today.getMonth() && day === today.getDate());
+                const marks = customEvents[dateKey] || [];
+                const activeMemos = getDayMemos(dateKey).filter(m => !m.recalled && m.text);
+                const hasNote = activeMemos.length > 0;
+
+                let marksHtml = "";
+                if (marks.length > 0 || hasNote) {
+                    marksHtml = `<div class="flex items-center gap-0.5 justify-center my-0.2 shrink-0">`;
+                    marks.forEach(m => {
+                        if (m === 'star') { marksHtml += `<span class="text-[8px]">⭐</span>`; monthStars++; }
+                        if (m === 'cake') { marksHtml += `<span class="text-[8px]">🎂</span>`; monthCakes++; }
+                    });
+                    if (hasNote) {
+                        marksHtml += `<span class="text-[8px]" title="${activeMemos.length}則備忘">📝</span>`;
+                        monthNotes++;
+                    }
+                    marksHtml += `</div>`;
+                }
+
+                const bottomLabel = holidayInfo.solarTerm ? holidayInfo.solarTerm : lunarInfo.text;
+                const bottomColor = holidayInfo.solarTerm ? "text-emerald-700" : "text-amber-950";
+
+                dayCell.className = `day-cell p-0.5 sm:p-1 rounded-xl border shadow-2xs ${bgStyle} ${isToday ? 'is-today' : ''} flex flex-col justify-between overflow-hidden`;
+                dayCell.onclick = () => openDayDetailModal(currentYear, currentMonth + 1, day, dateKey, lunarInfo, holidayInfo);
+
+                dayCell.innerHTML = `
+                    <div class="flex items-start justify-between w-full leading-none shrink-0 gap-0.5">
+                        <span class="text-[10px] sm:text-xs ${textStyle} leading-none">${day}</span>
+                        ${badgeHtml}
+                    </div>
+                    ${marksHtml}
+                    <div class="text-[8px] sm:text-[9px] ${bottomColor} font-black truncate text-right leading-none shrink-0 w-full mt-auto pt-0.5">
+                        ${bottomLabel}
+                    </div>
+                `;
+                gridEl.appendChild(dayCell);
+            }
+
+            const starEl = document.getElementById('star-count');
+            const cakeEl = document.getElementById('cake-count');
+            const noteEl = document.getElementById('note-count');
+            if (starEl) starEl.textContent = monthStars;
+            if (cakeEl) cakeEl.textContent = monthCakes;
+            if (noteEl) noteEl.textContent = monthNotes;
+        }
+
+        function openDayDetailModal(y, m, d, dateKey, lunarInfo, holidayInfo) {
+            playCuteSound('pop');
+            selectedDateKey = dateKey;
+            editingMemoId = null;
+            const weekNames = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+            const dayOfWeek = new Date(y, m - 1, d).getDay();
+
+            document.getElementById('modal-date-title').textContent = `${y}年${m}月${d}日 ${weekNames[dayOfWeek]}`;
+            document.getElementById('modal-gregorian-date').textContent = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            document.getElementById('modal-lunar-date').textContent = lunarInfo.fullText;
+
+            const solarEl = document.getElementById('modal-solar-term');
+            if (holidayInfo.solarTerm) {
+                solarEl.textContent = `🌿 節氣：${holidayInfo.solarTerm}`;
+                solarEl.classList.remove('hidden');
+            } else {
+                solarEl.classList.add('hidden');
+            }
+
+            const badgeEl = document.getElementById('modal-holiday-badge');
+            const descBox = document.getElementById('modal-holiday-info-box');
+            const descEl = document.getElementById('modal-holiday-desc');
+
+            if (holidayInfo.isOff) {
+                badgeEl.textContent = holidayInfo.badge || "放假日";
+                badgeEl.className = "text-[9px] bg-red-500 text-white px-1.5 py-0.5 rounded-full font-black";
+                descBox.classList.remove('hidden');
+                descEl.textContent = holidayInfo.name || "國定假日放假一天";
+            } else if (holidayInfo.name) {
+                badgeEl.textContent = holidayInfo.badge || "紀念日";
+                badgeEl.className = "text-[9px] bg-amber-500 text-white px-1.5 py-0.5 rounded-full font-black";
+                descBox.classList.remove('hidden');
+                descEl.textContent = holidayInfo.name;
+            } else {
+                badgeEl.textContent = "工作日";
+                badgeEl.className = "text-[9px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full font-black";
+                descBox.classList.add('hidden');
+            }
+
+            cancelEditChatMemo();
+            renderChatMemos();
+            updateCustomEventButtons();
+            openModal('day-detail-modal');
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function renderChatMemos() {
+            const listEl = document.getElementById('chat-memo-list');
+            if (!listEl || !selectedDateKey) return;
+            const memos = getDayMemos(selectedDateKey);
+
+            if (memos.length === 0) {
+                listEl.innerHTML = `<div class="m-auto text-center text-[11px] text-amber-700/70 font-medium py-4">還沒有任何即時備忘喔～<br>在下方輸入訊息按發送吧！🌰</div>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            memos.forEach(item => {
+                const row = document.createElement('div');
+                if (item.recalled) {
+                    row.className = "flex items-center justify-center gap-1.5 my-0.5";
+                    row.innerHTML = `
+                        <span class="text-[9px] bg-amber-200/70 text-amber-800 px-2.5 py-0.5 rounded-full font-medium">已收回一則訊息 (${item.time})</span>
+                        <button onclick="deleteChatMemo('${item.id}')" class="text-[9px] text-amber-700 hover:text-red-600 underline">移除</button>
+                    `;
+                } else {
+                    row.className = "flex flex-col items-end";
+                    const editedTag = item.edited ? `<span class="text-[8px] text-amber-700/80 mr-1">(已編輯)</span>` : '';
+                    row.innerHTML = `
+                        <div class="max-w-[88%] bg-amber-800 text-amber-50 px-3 py-1.5 rounded-2xl rounded-tr-xs shadow-2xs text-xs leading-snug break-words">
+                            ${escapeHtml(item.text)}
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-0.5 text-[9px] text-amber-800">
+                            ${editedTag}<span>${item.time}</span>
+                            <button onclick="startEditChatMemo('${item.id}')" class="hover:text-amber-600 font-bold">編輯</button>
+                            <button onclick="recallChatMemo('${item.id}')" class="hover:text-orange-600 font-bold">收回</button>
+                            <button onclick="deleteChatMemo('${item.id}')" class="hover:text-red-600 font-bold">刪除</button>
+                        </div>
+                    `;
+                }
+                listEl.appendChild(row);
+            });
+            listEl.scrollTop = listEl.scrollHeight;
+        }
+
+        function handleChatInputKeydown(e) {
+            if (e.key === 'Enter' && !e.isComposing) {
+                e.preventDefault();
+                sendOrSaveChatMemo();
+            }
+        }
+
+        function sendOrSaveChatMemo() {
+            if (!selectedDateKey) return;
+            const inputEl = document.getElementById('chat-memo-input');
+            const text = inputEl.value.trim();
+            if (!text) return;
+
+            const memos = getDayMemos(selectedDateKey);
+            if (editingMemoId) {
+                const idx = memos.findIndex(m => m.id === editingMemoId);
+                if (idx !== -1) {
+                    memos[idx].text = text;
+                    memos[idx].edited = true;
+                }
+                cancelEditChatMemo();
+                showToast("已更新備忘內容 ✏️");
+            } else {
+                memos.push({
+                    id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    text: text,
+                    time: formatAmPmTime(new Date()),
+                    category: 'idea',
+                    recalled: false,
+                    edited: false
+                });
+                inputEl.value = '';
+            }
+
+            customNotes[selectedDateKey] = memos;
+            localStorage.setItem('chipmunk_custom_notes', JSON.stringify(customNotes));
+            playCuteSound('pop');
+            renderChatMemos();
+            renderCalendar();
+        }
+
+        function startEditChatMemo(id) {
+            if (!selectedDateKey) return;
+            const target = getDayMemos(selectedDateKey).find(m => m.id === id);
+            if (!target || target.recalled) return;
+            editingMemoId = id;
+            const inputEl = document.getElementById('chat-memo-input');
+            inputEl.value = target.text;
+            inputEl.focus();
+            document.getElementById('chat-edit-banner').classList.remove('hidden');
+            document.getElementById('chat-send-btn').innerHTML = `<i class="fa-solid fa-check text-[10px]"></i>`;
+        }
+
+        function cancelEditChatMemo() {
+            editingMemoId = null;
+            const inputEl = document.getElementById('chat-memo-input');
+            if (inputEl) inputEl.value = '';
+            const banner = document.getElementById('chat-edit-banner');
+            if (banner) banner.classList.add('hidden');
+            const btn = document.getElementById('chat-send-btn');
+            if (btn) btn.innerHTML = `<i class="fa-solid fa-paper-plane text-[10px]"></i>`;
+        }
+
+        function recallChatMemo(id) {
+            if (!selectedDateKey) return;
+            const memos = getDayMemos(selectedDateKey);
+            const target = memos.find(m => m.id === id);
+            if (!target) return;
+            if (editingMemoId === id) cancelEditChatMemo();
+            target.recalled = true;
+            target.text = "";
+            customNotes[selectedDateKey] = memos;
+            localStorage.setItem('chipmunk_custom_notes', JSON.stringify(customNotes));
+            playCuteSound('flip');
+            renderChatMemos();
+            renderCalendar();
+            showToast("已收回一則訊息");
+        }
+
+        function deleteChatMemo(id) {
+            if (!selectedDateKey) return;
+            if (editingMemoId === id) cancelEditChatMemo();
+            const memos = getDayMemos(selectedDateKey).filter(m => m.id !== id);
+            if (memos.length === 0) delete customNotes[selectedDateKey];
+            else customNotes[selectedDateKey] = memos;
+            localStorage.setItem('chipmunk_custom_notes', JSON.stringify(customNotes));
+            playCuteSound('pop');
+            renderChatMemos();
+            if (currentMainView === 'chat') renderGlobalChatMemos();
+            renderCalendar();
+            showToast("已刪除訊息");
+        }
+
+        function clearAllDayNotes() {
+            if (!selectedDateKey) return;
+            cancelEditChatMemo();
+            delete customNotes[selectedDateKey];
+            localStorage.setItem('chipmunk_custom_notes', JSON.stringify(customNotes));
+            playCuteSound('flip');
+            renderChatMemos();
+            if (currentMainView === 'chat') renderGlobalChatMemos();
+            renderCalendar();
+            showToast("已清空當日所有備忘");
+        }
+
+        function copyCurrentDateText() {
+            if (!selectedDateKey) return;
+            const [y, m, d] = selectedDateKey.split('-').map(Number);
+            const weekNames = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+            const dayOfWeek = new Date(y, m - 1, d).getDay();
+            const lunarInfo = getLunarDateInfo(y, m, d);
+            const copyText = `${y}年${m}月${d}日 ${lunarInfo.fullText} ${weekNames[dayOfWeek]}`;
+
+            const textArea = document.createElement("textarea");
+            textArea.value = copyText;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                playCuteSound('pop');
+                showToast(`已複製：${copyText}`);
+            } catch (err) {
+                showToast("複製失敗，請手動複製");
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function toggleCustomEvent(type) {
+            if (!selectedDateKey) return;
+            let marks = customEvents[selectedDateKey] || [];
+            if (marks.includes(type)) {
+                marks = marks.filter(m => m !== type);
+            } else {
+                marks.push(type);
+            }
+            if (marks.length === 0) {
+                delete customEvents[selectedDateKey];
+            } else {
+                customEvents[selectedDateKey] = marks;
+            }
+            localStorage.setItem('chipmunk_custom_events', JSON.stringify(customEvents));
+            updateCustomEventButtons();
+            renderCalendar();
+            playCuteSound('pop');
+            showToast("已更新標記！");
+        }
+
+        function updateCustomEventButtons() {
+            const marks = customEvents[selectedDateKey] || [];
+            const starBtn = document.getElementById('btn-toggle-star');
+            const cakeBtn = document.getElementById('btn-toggle-cake');
+
+            if (marks.includes('star')) {
+                starBtn.className = "flex-1 py-1.5 bg-amber-500 border-2 border-amber-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1 shadow-xs transition";
+            } else {
+                starBtn.className = "flex-1 py-1.5 bg-white border-2 border-amber-300 rounded-xl text-xs font-bold text-amber-900 flex items-center justify-center gap-1 hover:bg-amber-50 transition";
+            }
+
+            if (marks.includes('cake')) {
+                cakeBtn.className = "flex-1 py-1.5 bg-pink-500 border-2 border-pink-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1 shadow-xs transition";
+            } else {
+                cakeBtn.className = "flex-1 py-1.5 bg-white border-2 border-amber-300 rounded-xl text-xs font-bold text-amber-900 flex items-center justify-center gap-1 hover:bg-amber-50 transition";
+            }
+        }
+
+        // --- Rainbow Guidance Cards ---
+        const RAINBOW_CARDS = [
+            { chakra: "海底輪 (Red)", bg: "bg-red-500", text: "我被宇宙深深愛著與支持著，生命給予我無限的安全感。", desc: "代表豐富的生命力、活力與熱情" },
+            { chakra: "臍輪 (Orange)", bg: "bg-orange-500", text: "我敞開心扉迎接生活中的每一份喜悅與熱情。", desc: "代表喜悅與感情的敞開" },
+            { chakra: "太陽神經叢 (Yellow)", bg: "bg-amber-500", text: "我有充沛的智慧與行動力，堅定地實現自己的理想。", desc: "代表智慧、決斷力與行動力" },
+            { chakra: "心輪 (Green)", bg: "bg-emerald-500", text: "無條件地愛自己與他人，慈悲充盈我的每一天。", desc: "代表愛、接受與慈悲" },
+            { chakra: "喉輪 (Blue)", bg: "bg-blue-500", text: "我用愛與真誠表達內心真實的聲音，世界靜靜傾聽。", desc: "代表樂觀、創造力和平和" },
+            { chakra: "眉心輪 (Indigo)", bg: "bg-indigo-600", text: "我相信自己的直覺與覺知，我的生命充滿明晰的指引。", desc: "代表覺知、直覺與清晰" },
+            { chakra: "頂輪 (Purple)", bg: "bg-purple-600", text: "我是宇宙神聖智慧的一部份，內心時刻保持平靜與靜心。", desc: "代表平衡、合一與靜心" }
+        ];
+
+        function openRainbowCardModal() {
+            drawRainbowCard(true);
+            openModal('rainbow-modal');
+        }
+
+        function drawRainbowCard(sound = false) {
+            if (sound) playCuteSound('chime');
+            const card = RAINBOW_CARDS[Math.floor(Math.random() * RAINBOW_CARDS.length)];
+            const box = document.getElementById('rainbow-card-box');
+            box.className = `my-3 p-4 rounded-2xl shadow-lg text-white font-bold transition-all duration-300 ${card.bg}`;
+            document.getElementById('rainbow-chakra').textContent = card.chakra;
+            document.getElementById('rainbow-affirmation').textContent = `「${card.text}」`;
+            document.getElementById('rainbow-desc').textContent = card.desc;
+        }
+
+        // --- Donggang Zhenhai Temple Fortune Sticks ---
+        const ZHENHAI_STICKS = [
+            {
+                num: "第一籤 甲子",
+                poem: "日出便見風雲散，光明清淨照世間；一毫任意何須動，作事生輝自主權。",
+                story: "包公請雷驚仁宗",
+                explanation: "太陽一出來，風雲自然消散，天下朗朗光明。不需盲動焦慮，安心守正，自能漸入佳境。",
+                analysis: { 功名: "大吉，金榜題名", 求財: "利達，漸入佳境", 婚姻: "和合，天作之合", 疾病: "漸安，平安痊癒", 家運: "昌隆，滿堂和氣", 遠行: "平安，平順吉祥" }
+            },
+            {
+                num: "第六籤 甲戌",
+                poem: "風雲致雨落洋洋，天災時氣必有傷；命內此事難和合，更逢一足出外鄉。",
+                story: "鳥精亂宋朝",
+                explanation: "目前時運尚有波折，強求恐有阻礙。建議先沉潛修身、退一步海闊天空，切勿衝動行事。",
+                analysis: { 功名: "尚需努力", 求財: "守成為上", 婚姻: "宜再觀察", 疾病: "耐心調養", 家運: "祈福平安", 遠行: "不宜遠行" }
+            },
+            {
+                num: "第十五籤 丙寅",
+                poem: "八十原來是太公，看看晚景鳳凰樓；平生志氣今朝吉，大器晚成在後頭。",
+                story: "薑太公釣魚",
+                explanation: "薑太公八十歲遇文王。積累底蘊，時機成熟時必定能大展鴻圖，大器晚成。",
+                analysis: { 功名: "晚成，終獲大任", 求財: "先難後易，漸增", 婚姻: "吉，晚婚美滿", 疾病: "得遇名醫", 家運: "後福無量", 遠行: "宜順勢而行" }
+            },
+            {
+                num: "第二十四籤 丁亥",
+                poem: "月出光輝本清吉，浮雲總是蔽陰色；戶內清吉可平安，風雲靜罷月重明。",
+                story: "楊管醉煮金釵",
+                explanation: "明月本來清亮，只是暫被浮雲遮蔽。只要內部持守正道，風雲散盡後便會撥雲見日。",
+                analysis: { 功名: "須待時機", 求財: "守舊為宜", 婚姻: "多溝通可合", 疾病: "作福祈安", 家運: "平順安康", 遠行: "暫緩為佳" }
+            },
+            {
+                num: "第三十六籤 己亥",
+                poem: "福如東海壽如山，君爾何須嘆苦難；命內自然逢大吉，祈保平安自泰然。",
+                story: "薛仁貴救駕",
+                explanation: "福祿壽考本已具備，無須過度憂慮。順應天時，誠心待人，逢凶化吉自然泰然。",
+                analysis: { 功名: "吉星高照", 求財: "財源滾滾", 婚姻: "幸福圓滿", 疾病: "安泰無虞", 家運: "富貴平安", 遠行: "大吉大利" }
+            },
+            {
+                num: "第四十八籤 辛亥",
+                poem: "陽世作事未和同，雲遮月色正朦朧；心中意欲前途去，只恐命內運未通。",
+                story: "蜻蜓誤入蜘蛛網",
+                explanation: "眼前局勢尚未明朗，如同雲遮月色。切記三思而後行，多聽取貴人建議，不可貿然投入。",
+                analysis: { 功名: "時運未至", 求財: "防範風險", 婚姻: "緣分未熟", 疾病: "細心照料", 家運: "和氣生財", 遠行: "宜守不宜動" }
+            },
+            {
+                num: "第六十籤 癸亥",
+                poem: "月出光輝四海明，前途祿位見太平；浮雲掃退終無事，可保禍患不臨身。",
+                story: "薛剛踢死太子驚崩聖駕",
+                explanation: "明月高照四海光明，過去的陰霾已經一掃而空。前途平順安泰，福星高照萬事亨通。",
+                analysis: { 功名: "功成名就", 求財: "亨通大吉", 婚姻: "百年好合", 疾病: "迅速康復", 家運: "吉祥如意", 遠行: "一路順風" }
+            }
+        ];
+
+        function openZhenhaiTempleModal() {
+            drawZhenhaiStick(true);
+            openModal('zhenhai-modal');
+        }
+
+        function drawZhenhaiStick(sound = false) {
+            if (sound) playCuteSound('chime');
+            const stick = ZHENHAI_STICKS[Math.floor(Math.random() * ZHENHAI_STICKS.length)];
+            
+            currentStickText = `【東港鎮海宮靈籤 - ${stick.num}】\n典故：${stick.story}\n籤詩：${stick.poem}\n解說：${stick.explanation}\n分析：功名-${stick.analysis.功名} | 求財-${stick.analysis.求財} | 婚姻-${stick.analysis.婚姻} | 疾病-${stick.analysis.疾病}`;
+
+            const content = document.getElementById('zhenhai-content');
+            content.innerHTML = `
+                <div class="bg-red-50 p-3 rounded-2xl border border-red-200">
+                    <div class="font-black text-red-900 text-sm mb-0.5">${stick.num}</div>
+                    <div class="text-[10px] text-amber-800 font-bold">典故：${stick.story}</div>
+                </div>
+                <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200 leading-relaxed font-bold text-amber-900 text-[11px]">
+                    ${stick.poem}
+                </div>
+                <div class="bg-white p-2.5 rounded-2xl border border-amber-200 text-[10px] text-amber-950">
+                    <strong class="text-red-700 block mb-1">【籤詩解說】</strong>
+                    ${stick.explanation}
+                </div>
+                <div class="bg-amber-50/60 p-2.5 rounded-2xl border border-amber-200 text-[10px] text-amber-950">
+                    <strong class="text-amber-900 block mb-1">【各項分析】</strong>
+                    <div class="grid grid-cols-2 gap-1 font-medium">
+                        <div>🎓 功名：${stick.analysis.功名}</div>
+                        <div>💰 求財：${stick.analysis.求財}</div>
+                        <div>💍 婚姻：${stick.analysis.婚姻}</div>
+                        <div>🏥 疾病：${stick.analysis.疾病}</div>
+                        <div>🏠 家運：${stick.analysis.家運}</div>
+                        <div>✈️ 遠行：${stick.analysis.遠行}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function copyZhenhaiStick() {
+            if (!currentStickText) return;
+            const textArea = document.createElement("textarea");
+            textArea.value = currentStickText;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                playCuteSound('pop');
+                showToast("已複製籤詩完整內容！");
+            } catch (err) {
+                showToast("複製失敗，請手動選取");
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // --- Romance Angels Oracle Cards ---
+        const ROMANCE_CARDS = [
+            { title: "SOULMATE", zh: "靈魂伴侶", msg: "是的，這是你的靈魂伴侶。天使正引導你體驗深層的愛與心靈連結。" },
+            { title: "ATTRACTION", zh: "吸引力", msg: "透過充分享受當下的快樂，你正吸引最浪漫的愛情進入生命中。" },
+            { title: "KEEP AN OPEN MIND", zh: "保持開放的心", msg: "你的靈魂伴侶可能與你預期或想像中的類型有所不同。" },
+            { title: "VERY SOON", zh: "指日可待", msg: "明確決定你所想要的，如此它現在就會來到你身邊。" },
+            { title: "LOVE YOURSELF FIRST", zh: "先愛你自己", msg: "你對自己的自尊重視，會讓你變得更具吸引力。" },
+            { title: "TRUE LOVE", zh: "真愛", msg: "這是一生難得遇見的摯愛！天使祝福並指引你們攜手前行。" },
+            { title: "PLAYFULNESS", zh: "玩心與幽默", msg: "重新找回戀愛中的輕鬆與歡笑，讓彼此的關係在快樂中升溫。" },
+            { title: "HEART-TO-HEART CONVERSATIONS", zh: "真心交談", msg: "誠實地與對方分享彼此內心深處的感受，這將帶來深層的療癒。" }
+        ];
+
+        function openRomanceAngelModal() {
+            drawRomanceCard(true);
+            openModal('romance-modal');
+        }
+
+        function drawRomanceCard(sound = false) {
+            if (sound) playCuteSound('chime');
+            const card = ROMANCE_CARDS[Math.floor(Math.random() * ROMANCE_CARDS.length)];
+            const content = document.getElementById('romance-card-content');
+            content.innerHTML = `
+                <div class="bg-gradient-to-b from-rose-100 to-pink-50 p-4 rounded-2xl border-2 border-rose-300 text-center shadow-xs">
+                    <div class="text-[10px] font-black text-rose-400 tracking-widest uppercase">${card.title}</div>
+                    <div class="text-base font-black text-rose-900 my-1">${card.zh}</div>
+                    <div class="text-xs font-bold text-rose-800 my-2 leading-relaxed">「${card.msg}」</div>
+                </div>
+            `;
+        }
+
+        // --- Love YES/NO Oracle ---
+        const LOVE_YES_NO_DATA = [
+            { result: "YES！", badge: "bg-emerald-500", title: "毫無疑問！", msg: "宇宙給予你最肯定的愛的祝福，勇敢順從內心的聲音。" },
+            { result: "YES！", badge: "bg-emerald-500", title: "勇敢前行！", msg: "這是一個充滿熱情與契機的時刻，主動踏出第一步吧。" },
+            { result: "PROBABLY", badge: "bg-amber-500", title: "極有可能是的", msg: "發展方向非常正面，但請給對方一些消化與沉澱的時間。" },
+            { result: "MAYBE", badge: "bg-indigo-500", title: "保持開放的心", msg: "答案隨著你們的互動漸漸清晰，試著放下預設立場。" },
+            { result: "NOT NOW", badge: "bg-rose-500", title: "現在還不是時候", msg: "先好好寵愛並照顧自己，時機成熟時愛自然會到來。" },
+            { result: "NO", badge: "bg-gray-600", title: "轉身擁抱更適合你的", msg: "現階段請將焦點放回個人成長，更好的緣分在未來等著你。" },
+            { result: "ABSOLUTELY YES！", badge: "bg-pink-600", title: "天作之合！", msg: "這份連結深厚而神聖，相信這份真摯的感情。" }
+        ];
+
+        function openLoveYesNoModal() {
+            drawLoveYesNo(true);
+            openModal('love-yesno-modal');
+        }
+
+        function drawLoveYesNo(sound = false) {
+            if (sound) playCuteSound('chime');
+            const item = LOVE_YES_NO_DATA[Math.floor(Math.random() * LOVE_YES_NO_DATA.length)];
+            const content = document.getElementById('love-yesno-content');
+            content.innerHTML = `
+                <span class="inline-block px-3 py-1 text-white text-xs font-black rounded-full mb-2 ${item.badge}">${item.result}</span>
+                <div class="text-sm font-black text-pink-950 mb-1">${item.title}</div>
+                <div class="text-xs font-bold text-pink-800 leading-relaxed">「${item.msg}」</div>
+            `;
+        }
+
+        // --- Book of Love Answers (Carol Bolt) ---
+        const BOOK_OF_LOVE_DATA = [
+            "給對方一些時間與空間，真愛需要耐心沉澱。",
+            "勇敢表達你真實的感受，真誠是最好的鑰匙。",
+            "放下過去的傷痛與執著，你值得擁有一份全新的幸福。",
+            "答案早已在你的心中，順從內心的召喚吧。",
+            "當你開始無條件愛自己時，世界也會以愛回應你。",
+            "這是一個值得期待的轉折點，保持樂觀與希望。",
+            "用包容取代要求，愛會在理解中發芽茁壯。",
+            "別害怕受傷，正是這份熱情讓你的生命充滿色彩。",
+            "傾聽直覺的聲音，它比任何邏輯都更懂得愛。",
+            "暫時退後一步，從全景的角度重新看待這份關係。",
+            "信任是愛情的基石，試著放下過度的猜忌與焦慮。",
+            "幸福就在眼前，勇敢地伸出你的雙手去擁抱它。",
+            "每一次相遇都是靈魂的約定，感謝這份緣分帶給你的成長。",
+            "坦承你的脆弱，反而能讓彼此的心拉得更近。",
+            "時間會證明一切，順其自然是最好的安排。"
+        ];
+
+        function openBookOfLoveModal() {
+            drawBookOfLoveAnswer(true);
+            openModal('book-love-modal');
+        }
+
+        function drawBookOfLoveAnswer(sound = false) {
+            if (sound) playCuteSound('chime');
+            const text = BOOK_OF_LOVE_DATA[Math.floor(Math.random() * BOOK_OF_LOVE_DATA.length)];
+            const content = document.getElementById('book-love-content');
+            content.innerHTML = `
+                <div class="text-[10px] text-amber-300 uppercase tracking-widest mb-2 font-black">【愛的解答之書】</div>
+                <div class="text-sm sm:text-base leading-relaxed text-amber-100 font-extrabold my-2">「${text}」</div>
+                <div class="text-[9px] text-amber-200/80 mt-3 font-normal">—— 卡羅‧波特（Carol Bolt）《專屬於愛的答案》</div>
+            `;
+        }
+
+        // --- Export / Import ---
+        function exportICS() {
+            let ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Cute Chipmunk Calendar//TW\n";
+            for (let [dateStr, h] of Object.entries(TAIWAN_HOLIDAYS)) {
+                if (h.isOff) {
+                    const cleanDate = dateStr.replace(/-/g, '');
+                    ics += `BEGIN:VEVENT\nSUMMARY:【放假】${h.name}\nDTSTART;VALUE=DATE:${cleanDate}\nEND:VEVENT\n`;
+                }
+            }
+            for (let dateStr of Object.keys(customNotes)) {
+                const activeMemos = getDayMemos(dateStr).filter(m => !m.recalled && m.text);
+                if (activeMemos.length > 0) {
+                    const cleanDate = dateStr.replace(/-/g, '');
+                    const summaryText = activeMemos.map(m => `${m.time} ${m.text}`).join(' | ');
+                    ics += `BEGIN:VEVENT\nSUMMARY:💬 ${summaryText}\nDTSTART;VALUE=DATE:${cleanDate}\nEND:VEVENT\n`;
+                }
+            }
+            ics += "END:VCALENDAR";
+            const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Chipmunk_Calendar_${currentYear}.ics`;
+            link.click();
+            playCuteSound('pop');
+            showToast("已下載 .ics 日曆檔案");
+        }
+
+        function exportJSON() {
+            const payload = {
+                version: 2,
+                events: customEvents,
+                notes: customNotes
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `chipmunk_calendar_backup.json`;
+            link.click();
+            playCuteSound('pop');
+            showToast("已下載 JSON 備份檔");
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.version === 2 && data.events) {
+                        customEvents = data.events;
+                        customNotes = data.notes || {};
+                    } else {
+                        // Legacy format support
+                        customEvents = data;
+                    }
+                    localStorage.setItem('chipmunk_custom_events', JSON.stringify(customEvents));
+                    localStorage.setItem('chipmunk_custom_notes', JSON.stringify(customNotes));
+                    renderCalendar();
+                    closeModal('ics-modal');
+                    playCuteSound('chime');
+                    showToast("成功匯入還原日曆資料！🎉");
+                } catch (err) {
+                    showToast("JSON 檔案格式錯誤 ❌");
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function openIcsExportModal() {
+            playCuteSound('pop');
+            openModal('ics-modal');
+        }
+
+        function openHolidayListModal() {
+            playCuteSound('pop');
+            const rocYear = currentYear - 1911;
+            document.getElementById('holiday-modal-year').textContent = `${rocYear}年 (${currentYear})`;
+            const container = document.getElementById('holiday-list-container');
+            container.innerHTML = '';
+            const list = Object.entries(TAIWAN_HOLIDAYS)
+                .filter(([k]) => k.startsWith(String(currentYear)))
+                .sort();
+
+            list.forEach(([dateKey, h]) => {
+                const div = document.createElement('div');
+                div.className = "p-2 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between cursor-pointer hover:bg-amber-100 transition";
+                div.onclick = () => {
+                    const [y, m] = dateKey.split('-').map(Number);
+                    currentYear = y;
+                    currentMonth = m - 1;
+                    updateSelects();
+                    renderCalendar();
+                    closeModal('holiday-list-modal');
+                    playCuteSound('flip');
+                };
+                div.innerHTML = `
+                    <div>
+                        <strong class="text-amber-950">${dateKey}</strong>
+                        <div class="text-[10px] text-amber-800 font-medium">${h.name}</div>
+                    </div>
+                    <span class="text-[9px] bg-red-500 text-white px-2 py-0.5 rounded-full font-bold">${h.badge || '放假'}</span>
+                `;
+                container.appendChild(div);
+            });
+            openModal('holiday-list-modal');
+        }
+
+        function showChipmunkQuote() {
+            playCuteSound('pop');
+            const quotes = [
+                "栗栗提示：今天記得吃飽飽、心情美美噠！🌰",
+                "生活就像松果，儲存越多快樂，冬天越溫暖！✨",
+                "今天也是充滿希望的一天，加油哦！🌰",
+                "遇到困難先抱抱自己，栗栗一直在身邊！🥜",
+                "左右滑動月曆也可以輕鬆切換月份喔！👆"
+            ];
+            showToast(quotes[Math.floor(Math.random() * quotes.length)]);
+        }
+
+        function goToToday() {
+            playCuteSound('flip');
+            currentYear = today.getFullYear();
+            currentMonth = today.getMonth();
+            if (currentYear < 2026) currentYear = 2026;
+            if (currentYear > 2029) currentYear = 2029;
+            updateSelects();
+            renderCalendar();
+            showToast("已回到今天！");
+        }
+
+        function changeMonth(delta) {
+            playCuteSound('flip');
+            currentMonth += delta;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            } else if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            if (currentYear < 2026) {
+                currentYear = 2026;
+                currentMonth = 0;
+                showToast("已達最早年份 (115年1月)");
+            }
+            if (currentYear > 2029) {
+                currentYear = 2029;
+                currentMonth = 11;
+                showToast("已達最後年份 (118年12月)");
+            }
+            updateSelects();
+            renderCalendar();
+        }
+
+        function onDateSelectChange() {
+            playCuteSound('flip');
+            currentYear = parseInt(document.getElementById('year-select').value);
+            currentMonth = parseInt(document.getElementById('month-select').value);
+            renderCalendar();
+        }
+
+        function updateSelects() {
+            document.getElementById('year-select').value = currentYear;
+            document.getElementById('month-select').value = currentMonth;
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2500);
+        }
+
+        // --- Touch Swipe Support for Calendar Grid ---
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        function initSwipeGestures() {
+            const touchArea = document.getElementById('calendar-touch-area');
+            if (!touchArea) return;
+
+            touchArea.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            touchArea.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                const diff = touchEndX - touchStartX;
+                if (Math.abs(diff) > 55) {
+                    if (diff < 0) {
+                        changeMonth(1); // Swipe left -> next month
+                    } else {
+                        changeMonth(-1); // Swipe right -> prev month
+                    }
+                }
+            }, { passive: true });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateSelects();
+            renderCalendar();
+            initSwipeGestures();
+        });
+
+        window.onload = function() {
+            updateSelects();
+            renderCalendar();
+        };
+    </script>
+</body>
+</html>

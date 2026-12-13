@@ -1,0 +1,1391 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  BookOpen,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  Copy,
+  Download,
+  Heart,
+  MessageSquareText,
+  Moon,
+  Palette,
+  ScrollText,
+  Sparkles,
+  Sun,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import type {
+  CustomEventMark,
+  HolidayInfo,
+  LunarDateInfo,
+  MainView,
+  MemoCategory,
+  MemoItem,
+  ThemeMode,
+} from './types/calendar';
+import {
+  TAIWAN_HOLIDAYS,
+  formatAmPmTime,
+  formatCopyDateText,
+  getHolidayInfo,
+  getLunarDateInfo,
+  normalizeDayMemos,
+} from './data/calendarData';
+import {
+  ADVENTURE_QUOTES,
+  BOOK_OF_LOVE_DATA,
+  LOVE_YES_NO_DATA,
+  RAINBOW_CARDS,
+  ROMANCE_CARDS,
+  ZHENHAI_STICKS,
+} from './data/oracleData';
+import { playCuteSound } from './utils/sound';
+import {
+  ASSET_PATHS,
+  ArtworkImage,
+  FolkCornerFloral,
+  OfflineIndicator,
+  PWAInstallButton,
+} from './components/FolkArtwork';
+import { MemoTimeline } from './components/MemoTimeline';
+import { DayDetailModal } from './components/DayDetailModal';
+import { OracleModals, type ActiveModalType } from './components/OracleModals';
+
+const WEEK_HEADERS = ['日', '一', '二', '三', '四', '五', '六'];
+
+function pickRandom<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+export default function App() {
+  const today = useMemo(() => new Date(), []);
+  const initialYear = Math.min(2029, Math.max(2026, today.getFullYear()));
+
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    const saved = localStorage.getItem('chipmunk_theme');
+    return saved === 'starry' ? 'starry' : 'folk';
+  });
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [currentYear, setCurrentYear] = useState<number>(initialYear);
+  const [currentMonth, setCurrentMonth] = useState<number>(today.getMonth());
+  const [mobileView, setMobileView] = useState<MainView>('calendar');
+  const [desktopSideTab, setDesktopSideTab] = useState<'memo' | 'oracles'>('memo');
+
+  const [customEvents, setCustomEvents] = useState<Record<string, CustomEventMark[]>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('chipmunk_custom_events') || '{}');
+    } catch {
+      return {};
+    }
+  });
+
+  const [customNotes, setCustomNotes] = useState<Record<string, MemoItem[]>>(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem('chipmunk_custom_notes') || '{}');
+      const normalized: Record<string, MemoItem[]> = {};
+      for (const [k, v] of Object.entries(raw)) {
+        const items = normalizeDayMemos(v);
+        if (items.length > 0) normalized[k] = items;
+      }
+      return normalized;
+    } catch {
+      return {};
+    }
+  });
+
+  const [customStamps, setCustomStamps] = useState<Record<string, string[]>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('chipmunk_custom_stamps') || '{}');
+    } catch {
+      return {};
+    }
+  });
+
+  const [selectedDayInfo, setSelectedDayInfo] = useState<{
+    year: number;
+    month: number;
+    day: number;
+    dateKey: string;
+    lunar: LunarDateInfo;
+    holiday: HolidayInfo;
+  } | null>(null);
+
+  const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
+  const [rainbowCard, setRainbowCard] = useState(() => pickRandom(RAINBOW_CARDS));
+  const [zhenhaiStick, setZhenhaiStick] = useState(() => pickRandom(ZHENHAI_STICKS));
+  const [romanceCard, setRomanceCard] = useState(() => pickRandom(ROMANCE_CARDS));
+  const [yesNoItem, setYesNoItem] = useState(() => pickRandom(LOVE_YES_NO_DATA));
+  const [bookAnswer, setBookAnswer] = useState(() => pickRandom(BOOK_OF_LOVE_DATA));
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const touchStartXRef = useRef<number>(0);
+
+  const isStarry = theme === 'starry';
+
+  useEffect(() => {
+    localStorage.setItem('chipmunk_theme', theme);
+    const html = document.documentElement;
+    if (theme === 'starry') {
+      html.classList.add('starry');
+    } else {
+      html.classList.remove('starry');
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'starry' ? '#111936' : '#FAF3E8');
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem('chipmunk_custom_events', JSON.stringify(customEvents));
+  }, [customEvents]);
+
+  useEffect(() => {
+    localStorage.setItem('chipmunk_custom_notes', JSON.stringify(customNotes));
+  }, [customNotes]);
+
+  useEffect(() => {
+    localStorage.setItem('chipmunk_custom_stamps', JSON.stringify(customStamps));
+  }, [customStamps]);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 2600);
+  };
+
+  const toggleTheme = () => {
+    playCuteSound(soundEnabled, 'flip');
+    setTheme((prev) => {
+      const next = prev === 'folk' ? 'starry' : 'folk';
+      showToast(next === 'starry' ? '已切換至星夜水彩奇想風格' : '已切換至民谷圖案水粉童話風格');
+      return next;
+    });
+  };
+
+  const toggleSound = () => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      if (next) playCuteSound(true, 'pop');
+      showToast(next ? '已開啟提示音效' : '已切換為靜音模式');
+      return next;
+    });
+  };
+
+  const changeMonth = (delta: number) => {
+    playCuteSound(soundEnabled, 'flip');
+    let nextMonth = currentMonth + delta;
+    let nextYear = currentYear;
+    if (nextMonth < 0) {
+      nextMonth = 11;
+      nextYear -= 1;
+    } else if (nextMonth > 11) {
+      nextMonth = 0;
+      nextYear += 1;
+    }
+    if (nextYear < 2026) {
+      setCurrentYear(2026);
+      setCurrentMonth(0);
+      showToast('已達最早年份（115年1月）');
+      return;
+    }
+    if (nextYear > 2029) {
+      setCurrentYear(2029);
+      setCurrentMonth(11);
+      showToast('已達最後年份（118年12月）');
+      return;
+    }
+    setCurrentYear(nextYear);
+    setCurrentMonth(nextMonth);
+  };
+
+  const goToToday = () => {
+    playCuteSound(soundEnabled, 'flip');
+    const y = Math.min(2029, Math.max(2026, today.getFullYear()));
+    setCurrentYear(y);
+    setCurrentMonth(today.getMonth());
+    setMobileView('calendar');
+    showToast('已回到今天');
+  };
+
+  const handleToggleMark = (dateKey: string, mark: CustomEventMark) => {
+    playCuteSound(soundEnabled, 'pop');
+    setCustomEvents((prev) => {
+      const existing = prev[dateKey] || [];
+      const nextMarks = existing.includes(mark)
+        ? existing.filter((m) => m !== mark)
+        : [...existing, mark];
+      const next = { ...prev };
+      if (nextMarks.length === 0) {
+        delete next[dateKey];
+      } else {
+        next[dateKey] = nextMarks;
+      }
+      return next;
+    });
+    showToast('已更新日期標記');
+  };
+
+  const handleToggleStamp = (dateKey: string, stamp: string) => {
+    playCuteSound(soundEnabled, 'pop');
+    setCustomStamps((prev) => {
+      const existing = prev[dateKey] || [];
+      const nextStamps = existing.includes(stamp)
+        ? existing.filter((s) => s !== stamp)
+        : [...existing, stamp];
+      const next = { ...prev };
+      if (nextStamps.length === 0) {
+        delete next[dateKey];
+      } else {
+        next[dateKey] = nextStamps;
+      }
+      return next;
+    });
+  };
+
+  const handleClearStamps = (dateKey: string) => {
+    playCuteSound(soundEnabled, 'flip');
+    setCustomStamps((prev) => {
+      const next = { ...prev };
+      delete next[dateKey];
+      return next;
+    });
+    showToast('已清除當日印章筆記');
+  };
+
+  const handleCopyToday = () => {
+    const todayText = formatCopyDateText(
+      today.getFullYear(),
+      today.getMonth() + 1,
+      today.getDate()
+    );
+    copyTextToClipboard(todayText, `已複製當天：${todayText}`);
+  };
+
+  const handleAddMemo = (dateKey: string, text: string, category: MemoCategory) => {
+    playCuteSound(soundEnabled, 'pop');
+    const newItem: MemoItem = {
+      id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      text,
+      time: formatAmPmTime(new Date()),
+      category,
+      recalled: false,
+      edited: false,
+    };
+    setCustomNotes((prev) => ({
+      ...prev,
+      [dateKey]: [...(prev[dateKey] || []), newItem],
+    }));
+  };
+
+  const handleAddGlobalMemo = (text: string, category: MemoCategory) => {
+    const now = new Date();
+    const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+      now.getDate()
+    ).padStart(2, '0')}`;
+    handleAddMemo(todayKey, text, category);
+  };
+
+  const handleUpdateMemo = (
+    dateKey: string,
+    id: string,
+    text: string,
+    category?: MemoCategory
+  ) => {
+    playCuteSound(soundEnabled, 'pop');
+    setCustomNotes((prev) => {
+      const list = prev[dateKey] || [];
+      return {
+        ...prev,
+        [dateKey]: list.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                text,
+                edited: true,
+                category: category ?? item.category,
+              }
+            : item
+        ),
+      };
+    });
+    showToast('已更新備忘錄');
+  };
+
+  const handleRecallMemo = (dateKey: string, id: string) => {
+    playCuteSound(soundEnabled, 'flip');
+    setCustomNotes((prev) => {
+      const list = prev[dateKey] || [];
+      return {
+        ...prev,
+        [dateKey]: list.map((item) =>
+          item.id === id ? { ...item, recalled: true, text: '' } : item
+        ),
+      };
+    });
+    showToast('已收回一則訊息');
+  };
+
+  const handleDeleteMemo = (dateKey: string, id: string) => {
+    playCuteSound(soundEnabled, 'pop');
+    setCustomNotes((prev) => {
+      const filtered = (prev[dateKey] || []).filter((item) => item.id !== id);
+      const next = { ...prev };
+      if (filtered.length === 0) {
+        delete next[dateKey];
+      } else {
+        next[dateKey] = filtered;
+      }
+      return next;
+    });
+    showToast('已刪除訊息');
+  };
+
+  const handleClearAllDayMemos = (dateKey: string) => {
+    playCuteSound(soundEnabled, 'flip');
+    setCustomNotes((prev) => {
+      const next = { ...prev };
+      delete next[dateKey];
+      return next;
+    });
+    showToast('已清空當日所有備忘');
+  };
+
+  const copyTextToClipboard = async (text: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      playCuteSound(soundEnabled, 'pop');
+      showToast(label);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        playCuteSound(soundEnabled, 'pop');
+        showToast(label);
+      } catch {
+        showToast('複製失敗，請手動選取');
+      }
+      document.body.removeChild(ta);
+    }
+  };
+
+  const handleExportICS = () => {
+    let ics = 'BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Panda Chipmunk Calendar//TW\n';
+    for (const [dateStr, h] of Object.entries(TAIWAN_HOLIDAYS)) {
+      if (h.isOff) {
+        const cleanDate = dateStr.replace(/-/g, '');
+        ics += `BEGIN:VEVENT\nSUMMARY:【放假】${h.name}\nDTSTART;VALUE=DATE:${cleanDate}\nEND:VEVENT\n`;
+      }
+    }
+    for (const [dateStr, memos] of Object.entries(customNotes)) {
+      const activeMemos = memos.filter((m) => !m.recalled && m.text);
+      if (activeMemos.length > 0) {
+        const cleanDate = dateStr.replace(/-/g, '');
+        const summaryText = activeMemos.map((m) => `${m.time} ${m.text}`).join(' | ');
+        ics += `BEGIN:VEVENT\nSUMMARY:${summaryText}\nDTSTART;VALUE=DATE:${cleanDate}\nEND:VEVENT\n`;
+      }
+    }
+    for (const [dateStr, stamps] of Object.entries(customStamps)) {
+      if (stamps.length > 0) {
+        const cleanDate = dateStr.replace(/-/g, '');
+        ics += `BEGIN:VEVENT\nSUMMARY:印章筆記 ${stamps.join('')}\nDTSTART;VALUE=DATE:${cleanDate}\nEND:VEVENT\n`;
+      }
+    }
+    ics += 'END:VCALENDAR';
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `Panda_Chipmunk_Calendar_${currentYear}.ics`;
+    link.click();
+    playCuteSound(soundEnabled, 'pop');
+    showToast('已下載 .ics 行事曆檔');
+  };
+
+  const handleExportJSON = () => {
+    const payload = {
+      version: 3,
+      events: customEvents,
+      notes: customNotes,
+      stamps: customStamps,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'panda_chipmunk_calendar_backup.json';
+    link.click();
+    playCuteSound(soundEnabled, 'pop');
+    showToast('已下載 JSON 備份檔');
+  };
+
+  const handleImportJSON = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      try {
+        const data = JSON.parse(String(evt.target?.result || '{}'));
+        if ((data.version === 2 || data.version === 3) && data.events) {
+          setCustomEvents(data.events);
+          const normNotes: Record<string, MemoItem[]> = {};
+          for (const [k, v] of Object.entries(data.notes || {})) {
+            const arr = normalizeDayMemos(v);
+            if (arr.length > 0) normNotes[k] = arr;
+          }
+          setCustomNotes(normNotes);
+          if (data.stamps && typeof data.stamps === 'object') {
+            setCustomStamps(data.stamps);
+          }
+        } else {
+          setCustomEvents(data);
+        }
+        setActiveModal(null);
+        playCuteSound(soundEnabled, 'chime');
+        showToast('成功匯入還原日曆資料');
+      } catch {
+        showToast('JSON 檔案格式錯誤');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  // Calendar grid calculation
+  const firstDayOfWeek = new Date(currentYear, currentMonth, 1).getDay();
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+  let monthStars = 0;
+  let monthCakes = 0;
+  let monthNotes = 0;
+  let monthStamps = 0;
+
+  const calendarCells = [];
+  for (let i = 0; i < firstDayOfWeek; i++) {
+    calendarCells.push(null);
+  }
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(
+      2,
+      '0'
+    )}`;
+    const dayOfWeek = (firstDayOfWeek + day - 1) % 7;
+    const lunar = getLunarDateInfo(currentYear, currentMonth + 1, day);
+    const holiday = getHolidayInfo(currentYear, currentMonth + 1, day, dayOfWeek, dateKey);
+    const marks = customEvents[dateKey] || [];
+    const stamps = customStamps[dateKey] || [];
+    const activeMemos = (customNotes[dateKey] || []).filter((m) => !m.recalled && m.text);
+    if (marks.includes('star')) monthStars += 1;
+    if (marks.includes('cake')) monthCakes += 1;
+    if (activeMemos.length > 0) monthNotes += 1;
+    if (stamps.length > 0) monthStamps += stamps.length;
+
+    calendarCells.push({
+      day,
+      dateKey,
+      dayOfWeek,
+      lunar,
+      holiday,
+      marks,
+      stamps,
+      memoCount: activeMemos.length,
+      isToday:
+        currentYear === today.getFullYear() &&
+        currentMonth === today.getMonth() &&
+        day === today.getDate(),
+    });
+  }
+
+  const rocYear = currentYear - 1911;
+
+  const openOracle = (type: ActiveModalType) => {
+    playCuteSound(soundEnabled, 'chime');
+    if (type === 'rainbow') setRainbowCard(pickRandom(RAINBOW_CARDS));
+    if (type === 'zhenhai') setZhenhaiStick(pickRandom(ZHENHAI_STICKS));
+    if (type === 'romance') setRomanceCard(pickRandom(ROMANCE_CARDS));
+    if (type === 'yesno') setYesNoItem(pickRandom(LOVE_YES_NO_DATA));
+    if (type === 'bookoflove') setBookAnswer(pickRandom(BOOK_OF_LOVE_DATA));
+    setActiveModal(type);
+  };
+
+  const oracleToolsGrid = (
+    <div className="space-y-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+        <button
+          type="button"
+          onClick={() => openOracle('rainbow')}
+          className={`p-3.5 rounded-2xl border text-left transition-transform active:scale-[0.99] flex items-center justify-between cursor-pointer ${
+            isStarry
+              ? 'bg-[#1D2A54] border-[#F4C95D]/20 hover:bg-[#243466]'
+              : 'bg-[#FFFBF4] border-[#7A3E22]/15 hover:bg-[#F5EBD9]'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#D99B26]/20 text-[#C98A1E] flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-xs font-bold">彩虹指引卡</div>
+              <div className="text-[11px] opacity-75">七脈輪能量覺察</div>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 opacity-50" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openOracle('zhenhai')}
+          className={`p-3.5 rounded-2xl border text-left transition-transform active:scale-[0.99] flex items-center justify-between cursor-pointer ${
+            isStarry
+              ? 'bg-[#1D2A54] border-[#F4C95D]/20 hover:bg-[#243466]'
+              : 'bg-[#FFFBF4] border-[#7A3E22]/15 hover:bg-[#F5EBD9]'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#B83A2D]/15 text-[#B83A2D] flex items-center justify-center shrink-0">
+              <ScrollText className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-xs font-bold">東港鎮海宮靈籤</div>
+              <div className="text-[11px] opacity-75">六十甲子籤詩與各項分析</div>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 opacity-50" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openOracle('romance')}
+          className={`p-3.5 rounded-2xl border text-left transition-transform active:scale-[0.99] flex items-center justify-between cursor-pointer ${
+            isStarry
+              ? 'bg-[#1D2A54] border-[#F4C95D]/20 hover:bg-[#243466]'
+              : 'bg-[#FFFBF4] border-[#7A3E22]/15 hover:bg-[#F5EBD9]'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#E06D53]/15 text-[#E06D53] flex items-center justify-center shrink-0">
+              <Heart className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-xs font-bold">浪漫天使指引</div>
+              <div className="text-[11px] opacity-75">情感共振與關係祝福</div>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 opacity-50" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openOracle('yesno')}
+          className={`p-3.5 rounded-2xl border text-left transition-transform active:scale-[0.99] flex items-center justify-between cursor-pointer ${
+            isStarry
+              ? 'bg-[#1D2A54] border-[#F4C95D]/20 hover:bg-[#243466]'
+              : 'bg-[#FFFBF4] border-[#7A3E22]/15 hover:bg-[#F5EBD9]'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#3D6B52]/15 text-[#3D6B52] flex items-center justify-center shrink-0">
+              <Compass className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-xs font-bold">愛情 YES / NO</div>
+              <div className="text-[11px] opacity-75">直覺抉擇即時解答</div>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 opacity-50" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openOracle('bookoflove')}
+          className={`p-3.5 rounded-2xl border text-left transition-transform active:scale-[0.99] flex items-center justify-between cursor-pointer ${
+            isStarry
+              ? 'bg-[#1D2A54] border-[#F4C95D]/20 hover:bg-[#243466]'
+              : 'bg-[#FFFBF4] border-[#7A3E22]/15 hover:bg-[#F5EBD9]'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#373F7A]/15 text-[#373F7A] dark:text-[#A5B4FC] flex items-center justify-center shrink-0">
+              <BookOpen className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-xs font-bold">愛的解答之書</div>
+              <div className="text-[11px] opacity-75">卡羅‧波特《專屬於愛的答案》</div>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 opacity-50" />
+        </button>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => {
+          playCuteSound(soundEnabled, 'pop');
+          setActiveModal('export');
+        }}
+        className={`w-full py-3 px-4 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+          isStarry
+            ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F4C95D] hover:bg-[#243466]'
+            : 'bg-[#F5EBD9] border-[#7A3E22]/20 text-[#2B1810] hover:bg-[#EADBC3]'
+        }`}
+      >
+        <Download className="w-4 h-4" />
+        <span>匯出 .ics 行事曆 / JSON 備份還原</span>
+      </button>
+    </div>
+  );
+
+  return (
+    <div
+      className={`min-h-dvh transition-colors duration-300 ${
+        isStarry ? 'paper-grain-starry text-[#F8F4EC]' : 'paper-grain-folk text-[#2B1810]'
+      }`}
+    >
+      {/* Top Navigation Bar (Strict 3-Zone Contract) */}
+      <header
+        className={`sticky top-0 z-30 border-b backdrop-blur-md ${
+          isStarry
+            ? 'bg-[#111936]/90 border-[#F4C95D]/15'
+            : 'bg-[#FAF3E8]/90 border-[#7A3E22]/15'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          {/* Zone 1: Brand Wordmark + Desktop Icon Thumbnail */}
+          <button
+            type="button"
+            onClick={goToToday}
+            className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <div className="w-10 h-10 rounded-xl overflow-hidden border border-[#D99B26]/50 shadow-xs shrink-0">
+              <ArtworkImage
+                src={ASSET_PATHS.desktopIcon}
+                alt="貓熊與花栗鼠拿著月曆圖示"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <span className="font-display text-base sm:text-lg font-bold tracking-tight whitespace-nowrap">
+              花栗鼠貓熊月曆
+            </span>
+          </button>
+
+          {/* Zone 2: Clean Single-Line Nav Links (Desktop) */}
+          <nav className="hidden lg:flex items-center gap-6 text-xs font-bold">
+            <button
+              type="button"
+              onClick={() => {
+                playCuteSound(soundEnabled, 'flip');
+                setDesktopSideTab('memo');
+              }}
+              className={`whitespace-nowrap shrink-0 hover:underline cursor-pointer ${
+                desktopSideTab === 'memo' ? 'underline underline-offset-4' : 'opacity-75'
+              }`}
+            >
+              即時備忘錄
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                playCuteSound(soundEnabled, 'flip');
+                setDesktopSideTab('oracles');
+              }}
+              className={`whitespace-nowrap shrink-0 hover:underline cursor-pointer ${
+                desktopSideTab === 'oracles' ? 'underline underline-offset-4' : 'opacity-75'
+              }`}
+            >
+              心靈指引與占卜
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                playCuteSound(soundEnabled, 'pop');
+                setActiveModal('holidays');
+              }}
+              className="whitespace-nowrap shrink-0 opacity-80 hover:opacity-100 hover:underline cursor-pointer"
+            >
+              放假日一覽
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                playCuteSound(soundEnabled, 'pop');
+                setActiveModal('desktopIcon');
+              }}
+              className="whitespace-nowrap shrink-0 opacity-80 hover:opacity-100 hover:underline cursor-pointer"
+            >
+              桌面圖示
+            </button>
+          </nav>
+
+          {/* Zone 3: Theme Switcher, Sound Toggle & PWA Action */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title="切換民谷水粉 / 星夜水彩風格"
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                isStarry
+                  ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F4C95D] hover:bg-[#253568]'
+                  : 'bg-[#FFFBF4] border-[#7A3E22]/20 text-[#7A3E22] hover:bg-[#F5EBD9]'
+              }`}
+            >
+              {isStarry ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline">{isStarry ? '水粉童話' : '星夜水彩'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-label={soundEnabled ? '靜音' : '開啟音效'}
+              className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                isStarry
+                  ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F8F4EC]'
+                  : 'bg-[#FFFBF4] border-[#7A3E22]/20 text-[#2B1810]'
+              }`}
+            >
+              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </button>
+
+            <PWAInstallButton
+              theme={theme}
+              onOpenIconPreview={() => {
+                playCuteSound(soundEnabled, 'pop');
+                setActiveModal('desktopIcon');
+              }}
+            />
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content Container */}
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Primary Column: Storybook Banner + Interactive Calendar */}
+          <section
+            className={`lg:col-span-8 space-y-4 ${
+              mobileView !== 'calendar' ? 'hidden lg:block' : 'block'
+            }`}
+          >
+            {/* 007 Bangkok Masterpiece Adventure Banner */}
+            <div
+              className={`relative rounded-3xl overflow-hidden border shadow-sm ${
+                isStarry
+                  ? 'border-[#F4C95D]/25 bg-[#172247]'
+                  : 'border-[#7A3E22]/20 bg-[#FFFBF4]'
+              }`}
+            >
+              <div className="relative h-36 sm:h-44 w-full overflow-hidden">
+                <ArtworkImage
+                  src={isStarry ? ASSET_PATHS.starryNight : ASSET_PATHS.bangkokFolk}
+                  alt={
+                    isStarry
+                      ? '貓熊與花栗鼠在星夜水彩天空下仰望燈籠與繁星'
+                      : '花栗鼠與貓熊 007 曼谷名畫大冒險民谷水粉插畫'
+                  }
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-3 text-white">
+                  <div className="min-w-0">
+                    <h1 className="font-display text-lg sm:text-2xl font-bold leading-tight text-balance">
+                      花栗鼠・貓熊 007 曼谷名畫大冒險
+                    </h1>
+                    <p className="text-xs text-white/85 mt-1 truncate">
+                      民國 {rocYear} 年行政院辦公日曆 · 農曆廿四節氣 ·{' '}
+                      {isStarry ? '星夜水彩奇想' : '民谷圖案水粉童話'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playCuteSound(soundEnabled, 'pop');
+                      showToast(pickRandom(ADVENTURE_QUOTES));
+                    }}
+                    className="px-3 py-2 rounded-xl bg-[#F4C95D] text-[#111936] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F7D77E] transition-colors"
+                  >
+                    007 密報
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Calendar Card with Folk Corner Florals */}
+            <div
+              onTouchStart={(e) => {
+                touchStartXRef.current = e.changedTouches[0].screenX;
+              }}
+              onTouchEnd={(e) => {
+                const diff = e.changedTouches[0].screenX - touchStartXRef.current;
+                if (Math.abs(diff) > 55) {
+                  changeMonth(diff < 0 ? 1 : -1);
+                }
+              }}
+              className={`relative rounded-3xl border p-3.5 sm:p-5 shadow-sm overflow-hidden ${
+                isStarry
+                  ? 'bg-[#172247] border-[#F4C95D]/25'
+                  : 'bg-[#FFFBF4] border-[#7A3E22]/20'
+              }`}
+            >
+              <FolkCornerFloral
+                theme={theme}
+                className="w-16 h-16 absolute -top-2 -right-2 opacity-65"
+              />
+
+              {/* Month & Year Controls */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-current/10">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => changeMonth(-1)}
+                    aria-label="上個月"
+                    className={`w-11 h-11 rounded-xl border flex items-center justify-center cursor-pointer transition-colors ${
+                      isStarry
+                        ? 'bg-[#1D2A54] border-[#F4C95D]/25 hover:bg-[#253568]'
+                        : 'bg-[#F5EBD9] border-[#7A3E22]/20 hover:bg-[#EADBC3]'
+                    }`}
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+
+                  <select
+                    aria-label="選擇年份"
+                    value={currentYear}
+                    onChange={(e) => {
+                      playCuteSound(soundEnabled, 'flip');
+                      setCurrentYear(Number(e.target.value));
+                    }}
+                    className={`h-11 px-2.5 rounded-xl border text-xs sm:text-sm font-bold focus:outline-none cursor-pointer tabular-nums ${
+                      isStarry
+                        ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F8F4EC]'
+                        : 'bg-white border-[#7A3E22]/20 text-[#2B1810]'
+                    }`}
+                  >
+                    <option value={2026}>115年 (2026)</option>
+                    <option value={2027}>116年 (2027)</option>
+                    <option value={2028}>117年 (2028)</option>
+                    <option value={2029}>118年 (2029)</option>
+                  </select>
+
+                  <select
+                    aria-label="選擇月份"
+                    value={currentMonth}
+                    onChange={(e) => {
+                      playCuteSound(soundEnabled, 'flip');
+                      setCurrentMonth(Number(e.target.value));
+                    }}
+                    className={`h-11 px-2.5 rounded-xl border text-xs sm:text-sm font-bold focus:outline-none cursor-pointer tabular-nums ${
+                      isStarry
+                        ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F8F4EC]'
+                        : 'bg-white border-[#7A3E22]/20 text-[#2B1810]'
+                    }`}
+                  >
+                    {Array.from({ length: 12 }, (_, idx) => (
+                      <option key={idx} value={idx}>
+                        {idx + 1}月
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={() => changeMonth(1)}
+                    aria-label="下個月"
+                    className={`w-11 h-11 rounded-xl border flex items-center justify-center cursor-pointer transition-colors ${
+                      isStarry
+                        ? 'bg-[#1D2A54] border-[#F4C95D]/25 hover:bg-[#253568]'
+                        : 'bg-[#F5EBD9] border-[#7A3E22]/20 hover:bg-[#EADBC3]'
+                    }`}
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={handleCopyToday}
+                    title={`複製當天：${formatCopyDateText(today.getFullYear(), today.getMonth() + 1, today.getDate())}`}
+                    className={`h-11 px-3 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                      isStarry
+                        ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F4C95D] hover:bg-[#253568]'
+                        : 'bg-white border-[#7A3E22]/20 text-[#7A3E22] hover:bg-[#F5EBD9]'
+                    }`}
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>複製當天</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={goToToday}
+                    className={`h-11 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                      isStarry
+                        ? 'bg-[#F4C95D] text-[#111936] hover:bg-[#F7D77E]'
+                        : 'bg-[#B83A2D] text-[#FFFBF4] hover:bg-[#9E2F23]'
+                    }`}
+                  >
+                    今天
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playCuteSound(soundEnabled, 'pop');
+                      setActiveModal('holidays');
+                    }}
+                    className={`h-11 px-3.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                      isStarry
+                        ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F8F4EC] hover:bg-[#253568]'
+                        : 'bg-[#F5EBD9] border-[#7A3E22]/20 text-[#2B1810] hover:bg-[#EADBC3]'
+                    }`}
+                  >
+                    放假日
+                  </button>
+                </div>
+              </div>
+
+              {/* Weekday Headers */}
+              <div className="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-xs font-bold mb-1.5">
+                {WEEK_HEADERS.map((label, idx) => {
+                  const isWeekend = idx === 0 || idx === 6;
+                  return (
+                    <div
+                      key={label}
+                      className={`py-1.5 rounded-lg ${
+                        isWeekend
+                          ? isStarry
+                            ? 'text-[#F28C7D] bg-[#B83A2D]/15'
+                            : 'text-[#B83A2D] bg-[#FCEAE6]'
+                          : isStarry
+                            ? 'text-[#D8DEC8]'
+                            : 'text-[#5C3A1E]'
+                      }`}
+                    >
+                      {label}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Calendar Grid */}
+              <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+                {calendarCells.map((cell, idx) => {
+                  if (!cell) {
+                    return (
+                      <div
+                        key={`empty-${idx}`}
+                        className="min-h-[62px] sm:min-h-[82px] rounded-xl opacity-20"
+                      />
+                    );
+                  }
+
+                  const { day, dateKey, dayOfWeek, lunar, holiday, marks, stamps, memoCount, isToday } = cell;
+                  const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+
+                  let cellBg = isStarry
+                    ? 'bg-[#1D2A54]/70 border-[#F4C95D]/12 hover:bg-[#243466]'
+                    : 'bg-white border-[#7A3E22]/12 hover:bg-[#F5EBD9]';
+
+                  if (holiday.isOff) {
+                    cellBg = isStarry
+                      ? 'bg-[#B83A2D]/20 border-[#E06D53]/35 hover:bg-[#B83A2D]/30'
+                      : 'bg-[#FCEAE6] border-[#B83A2D]/25 hover:bg-[#F9D9D2]';
+                  } else if (holiday.badge) {
+                    cellBg = isStarry
+                      ? 'bg-[#D99B26]/15 border-[#F4C95D]/30 hover:bg-[#D99B26]/25'
+                      : 'bg-[#FBF0D9] border-[#D99B26]/30 hover:bg-[#F7E5C0]';
+                  }
+
+                  const numberColor = holiday.isOff || isWeekend
+                    ? isStarry
+                      ? 'text-[#F28C7D]'
+                      : 'text-[#B83A2D]'
+                    : isStarry
+                      ? 'text-[#F8F4EC]'
+                      : 'text-[#2B1810]';
+
+                  const bottomLabel = holiday.solarTerm || lunar.text;
+                  const bottomColor = holiday.solarTerm
+                    ? isStarry
+                      ? 'text-[#86DFB2]'
+                      : 'text-[#3D6B52]'
+                    : isStarry
+                      ? 'text-[#B8C4E0]'
+                      : 'text-[#6E4D36]';
+
+                  const visibleStamps = stamps.slice(0, 4);
+                  const extraStampCount = stamps.length - visibleStamps.length;
+
+                  return (
+                    <button
+                      key={dateKey}
+                      type="button"
+                      onClick={() => {
+                        playCuteSound(soundEnabled, 'pop');
+                        setSelectedDayInfo({
+                          year: currentYear,
+                          month: currentMonth + 1,
+                          day,
+                          dateKey,
+                          lunar,
+                          holiday,
+                        });
+                      }}
+                      className={`min-h-[62px] sm:min-h-[82px] p-1.5 sm:p-2 rounded-xl border text-left flex flex-col justify-between transition-transform active:scale-95 cursor-pointer ${cellBg} ${
+                        isToday
+                          ? isStarry
+                            ? 'ring-2 ring-[#F4C95D]'
+                            : 'ring-2 ring-[#B83A2D]'
+                          : ''
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-1 w-full">
+                        <span className={`text-xs sm:text-sm font-bold tabular-nums leading-none ${numberColor}`}>
+                          {day}
+                        </span>
+                        {holiday.badge && (
+                          <span
+                            className={`text-[9px] sm:text-[10px] font-bold truncate max-w-[62%] leading-none ${
+                              holiday.isOff
+                                ? isStarry
+                                  ? 'text-[#F28C7D]'
+                                  : 'text-[#B83A2D]'
+                                : isStarry
+                                  ? 'text-[#F4C95D]'
+                                  : 'text-[#A66A12]'
+                            }`}
+                          >
+                            {holiday.badge}
+                          </span>
+                        )}
+                      </div>
+
+                      {(marks.length > 0 || stamps.length > 0 || memoCount > 0) && (
+                        <div className="flex flex-wrap items-center gap-0.5 text-[10px] leading-none my-0.5">
+                          {marks.includes('star') && <span title="重要日子">⭐</span>}
+                          {marks.includes('cake') && <span title="生日慶祝">🎂</span>}
+                          {visibleStamps.map((s) => (
+                            <span key={s}>{s}</span>
+                          ))}
+                          {extraStampCount > 0 && (
+                            <span className="text-[9px] font-bold opacity-75 tabular-nums">
+                              +{extraStampCount}
+                            </span>
+                          )}
+                          {memoCount > 0 && <span title={`${memoCount} 則備忘`}>📝</span>}
+                        </div>
+                      )}
+
+                      <div className={`text-[10px] sm:text-[11px] font-medium truncate w-full text-right leading-none ${bottomColor}`}>
+                        {bottomLabel}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Clean Unboxed Footer Metadata */}
+              <div className="mt-3 pt-3 border-t border-current/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 opacity-80">
+                  <span className={isStarry ? 'text-[#F28C7D] font-bold' : 'text-[#B83A2D] font-bold'}>
+                    紅字：休假
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className={isStarry ? 'text-[#F4C95D] font-bold' : 'text-[#A66A12] font-bold'}>
+                    赭金：紀念日
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className={isStarry ? 'text-[#86DFB2] font-bold' : 'text-[#3D6B52] font-bold'}>
+                    翠綠：廿四節氣
+                  </span>
+                </div>
+                <div className="font-bold tabular-nums opacity-85">
+                  重要 {monthStars} · 生日 {monthCakes} · 印章 {monthStamps} · 備忘 {monthNotes}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Right Companion Atelier Column (Always visible on lg:, tab-switched on mobile) */}
+          <aside
+            className={`lg:col-span-4 space-y-4 ${
+              mobileView === 'calendar' ? 'hidden lg:block' : 'block'
+            }`}
+          >
+            {/* Desktop Icon & PWA Card */}
+            <div
+              className={`rounded-3xl border p-4 shadow-sm flex items-center gap-3.5 ${
+                isStarry
+                  ? 'bg-[#172247] border-[#F4C95D]/25'
+                  : 'bg-[#FFFBF4] border-[#7A3E22]/20'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  playCuteSound(soundEnabled, 'pop');
+                  setActiveModal('desktopIcon');
+                }}
+                className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-[#D99B26]/50 shadow-sm shrink-0 cursor-pointer transition-transform hover:scale-105"
+                title="檢視貓熊花栗鼠桌面圖示"
+              >
+                <ArtworkImage
+                  src={ASSET_PATHS.desktopIcon}
+                  alt="貓熊與花栗鼠拿著月曆上半身桌面圖示"
+                  className="w-full h-full object-cover"
+                />
+              </button>
+              <div className="min-w-0 flex-1">
+                <h2 className="font-display text-sm font-bold truncate">桌面圖示 · 網路 PWA</h2>
+                <p className="text-[11px] opacity-75 mt-0.5 leading-snug">
+                  貓熊與花栗鼠雙人組拿著月曆，支援離線開啟與加入桌面。
+                </p>
+                <div className="mt-2 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playCuteSound(soundEnabled, 'pop');
+                      setActiveModal('desktopIcon');
+                    }}
+                    className={`text-[11px] font-bold underline underline-offset-2 cursor-pointer ${
+                      isStarry ? 'text-[#F4C95D]' : 'text-[#B83A2D]'
+                    }`}
+                  >
+                    預覽與下載圖示
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Desktop Side Switcher */}
+            <div
+              className={`hidden lg:grid grid-cols-2 gap-1.5 p-1 rounded-2xl border ${
+                isStarry
+                  ? 'bg-[#172247] border-[#F4C95D]/20'
+                  : 'bg-[#EFE3D0] border-[#7A3E22]/15'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  playCuteSound(soundEnabled, 'flip');
+                  setDesktopSideTab('memo');
+                }}
+                className={`py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                  desktopSideTab === 'memo'
+                    ? isStarry
+                      ? 'bg-[#F4C95D] text-[#111936]'
+                      : 'bg-[#FFFBF4] text-[#2B1810] shadow-xs'
+                    : 'opacity-75 hover:opacity-100'
+                }`}
+              >
+                <MessageSquareText className="w-3.5 h-3.5" />
+                <span>即時備忘錄</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playCuteSound(soundEnabled, 'flip');
+                  setDesktopSideTab('oracles');
+                }}
+                className={`py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                  desktopSideTab === 'oracles'
+                    ? isStarry
+                      ? 'bg-[#F4C95D] text-[#111936]'
+                      : 'bg-[#FFFBF4] text-[#2B1810] shadow-xs'
+                    : 'opacity-75 hover:opacity-100'
+                }`}
+              >
+                <Palette className="w-3.5 h-3.5" />
+                <span>心靈指引與匯出</span>
+              </button>
+            </div>
+
+            {/* Memo Timeline Panel (Desktop memo tab or Mobile 'chat' view) */}
+            {(desktopSideTab === 'memo' || mobileView === 'chat') && (
+              <div
+                className={`rounded-3xl border p-4 shadow-sm h-[520px] flex flex-col ${
+                  mobileView === 'oracles' ? 'hidden lg:flex' : 'flex'
+                } ${
+                  isStarry
+                    ? 'bg-[#172247] border-[#F4C95D]/25'
+                    : 'bg-[#FFFBF4] border-[#7A3E22]/20'
+                }`}
+              >
+                <MemoTimeline
+                  theme={theme}
+                  notesMap={customNotes}
+                  referenceYear={today.getFullYear()}
+                  onAddMemo={handleAddGlobalMemo}
+                  onUpdateMemo={handleUpdateMemo}
+                  onRecallMemo={handleRecallMemo}
+                  onDeleteMemo={handleDeleteMemo}
+                />
+              </div>
+            )}
+
+            {/* Oracles & Export Panel (Desktop oracles tab or Mobile 'oracles' view) */}
+            {(desktopSideTab === 'oracles' || mobileView === 'oracles') && (
+              <div
+                className={`${
+                  mobileView === 'chat' ? 'hidden lg:block' : 'block'
+                }`}
+              >
+                {oracleToolsGrid}
+              </div>
+            )}
+          </aside>
+        </div>
+      </main>
+
+      {/* Mobile Bottom Thumb-Zone Tab Bar (Strictly <= 15% mobile height) */}
+      <nav
+        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-md ${
+          isStarry
+            ? 'bg-[#111936]/95 border-[#F4C95D]/20'
+            : 'bg-[#FAF3E8]/95 border-[#7A3E22]/15'
+        }`}
+      >
+        <div className="grid grid-cols-3 h-16">
+          <button
+            type="button"
+            onClick={() => {
+              playCuteSound(soundEnabled, 'flip');
+              setMobileView('calendar');
+            }}
+            className={`flex flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer ${
+              mobileView === 'calendar'
+                ? isStarry
+                  ? 'text-[#F4C95D]'
+                  : 'text-[#B83A2D]'
+                : 'opacity-65'
+            }`}
+          >
+            <CalendarDays className="w-5 h-5" />
+            <span>月曆總覽</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              playCuteSound(soundEnabled, 'flip');
+              setMobileView('chat');
+            }}
+            className={`flex flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer ${
+              mobileView === 'chat'
+                ? isStarry
+                  ? 'text-[#F4C95D]'
+                  : 'text-[#B83A2D]'
+                : 'opacity-65'
+            }`}
+          >
+            <MessageSquareText className="w-5 h-5" />
+            <span>即時備忘錄</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              playCuteSound(soundEnabled, 'flip');
+              setMobileView('oracles');
+            }}
+            className={`flex flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer ${
+              mobileView === 'oracles'
+                ? isStarry
+                  ? 'text-[#F4C95D]'
+                  : 'text-[#B83A2D]'
+                : 'opacity-65'
+            }`}
+          >
+            <Sparkles className="w-5 h-5" />
+            <span>心靈指引</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* Modals */}
+      <DayDetailModal
+        isOpen={!!selectedDayInfo}
+        onClose={() => setSelectedDayInfo(null)}
+        theme={theme}
+        dateInfo={selectedDayInfo}
+        marks={selectedDayInfo ? customEvents[selectedDayInfo.dateKey] || [] : []}
+        stamps={selectedDayInfo ? customStamps[selectedDayInfo.dateKey] || [] : []}
+        memos={selectedDayInfo ? customNotes[selectedDayInfo.dateKey] || [] : []}
+        onToggleMark={handleToggleMark}
+        onToggleStamp={handleToggleStamp}
+        onClearStamps={handleClearStamps}
+        onAddMemo={handleAddMemo}
+        onUpdateMemo={(dk, id, text) => handleUpdateMemo(dk, id, text)}
+        onRecallMemo={handleRecallMemo}
+        onDeleteMemo={handleDeleteMemo}
+        onClearAllMemos={handleClearAllDayMemos}
+        onCopyDate={(txt) => copyTextToClipboard(txt, `已複製：${txt}`)}
+      />
+
+      <OracleModals
+        activeModal={activeModal}
+        onClose={() => setActiveModal(null)}
+        theme={theme}
+        currentYear={currentYear}
+        onJumpToDate={(y, m) => {
+          playCuteSound(soundEnabled, 'flip');
+          setCurrentYear(y);
+          setCurrentMonth(m);
+          setMobileView('calendar');
+        }}
+        rainbowCard={rainbowCard}
+        onRedrawRainbow={() => {
+          playCuteSound(soundEnabled, 'chime');
+          setRainbowCard(pickRandom(RAINBOW_CARDS));
+        }}
+        zhenhaiStick={zhenhaiStick}
+        onRedrawZhenhai={() => {
+          playCuteSound(soundEnabled, 'chime');
+          setZhenhaiStick(pickRandom(ZHENHAI_STICKS));
+        }}
+        onCopyZhenhai={() => {
+          const text = `【東港鎮海宮靈籤 - ${zhenhaiStick.num}】\n典故：${zhenhaiStick.story}\n籤詩：${zhenhaiStick.poem}\n解說：${zhenhaiStick.explanation}\n分析：功名-${zhenhaiStick.analysis.功名} | 求財-${zhenhaiStick.analysis.求財} | 婚姻-${zhenhaiStick.analysis.婚姻} | 疾病-${zhenhaiStick.analysis.疾病}`;
+          copyTextToClipboard(text, '已複製籤詩完整內容');
+        }}
+        romanceCard={romanceCard}
+        onRedrawRomance={() => {
+          playCuteSound(soundEnabled, 'chime');
+          setRomanceCard(pickRandom(ROMANCE_CARDS));
+        }}
+        yesNoItem={yesNoItem}
+        onRedrawYesNo={() => {
+          playCuteSound(soundEnabled, 'chime');
+          setYesNoItem(pickRandom(LOVE_YES_NO_DATA));
+        }}
+        bookAnswer={bookAnswer}
+        onRedrawBook={() => {
+          playCuteSound(soundEnabled, 'chime');
+          setBookAnswer(pickRandom(BOOK_OF_LOVE_DATA));
+        }}
+        onExportICS={handleExportICS}
+        onExportJSON={handleExportJSON}
+        onImportJSON={handleImportJSON}
+      />
+
+      <OfflineIndicator theme={theme} />
+
+      {/* Toast Notification */}
+      {toastMsg && (
+        <div
+          role="status"
+          className={`fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl text-xs font-bold shadow-xl whitespace-nowrap ${
+            isStarry
+              ? 'bg-[#F4C95D] text-[#111936]'
+              : 'bg-[#2B1810] text-[#FAF3E8]'
+          }`}
+        >
+          {toastMsg}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,6 @@
+{
+  "name": "花栗鼠貓熊月曆 — 007曼谷名畫大冒險",
+  "description": "民谷圖案水粉童話與星夜水彩雙主題台灣行政院辦公日曆（115–118年），結合農曆節氣、分類即時備忘錄、貓熊花栗鼠桌面圖示與五大心靈指引工具。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,445 @@
+import React from 'react';
+import { Copy, Download, Upload, X, CalendarPlus, Smartphone } from 'lucide-react';
+import type {
+  LoveYesNoItem,
+  RainbowCard,
+  RomanceCard,
+  ThemeMode,
+  ZhenhaiStick,
+} from '../types/calendar';
+import { TAIWAN_HOLIDAYS } from '../data/calendarData';
+import { ASSET_PATHS, ArtworkImage } from './FolkArtwork';
+import { usePWAInstall } from '../hooks/usePWAInstall';
+
+export type ActiveModalType =
+  | null
+  | 'holidays'
+  | 'rainbow'
+  | 'zhenhai'
+  | 'romance'
+  | 'yesno'
+  | 'bookoflove'
+  | 'export'
+  | 'desktopIcon';
+
+interface OracleModalsProps {
+  activeModal: ActiveModalType;
+  onClose: () => void;
+  theme: ThemeMode;
+  currentYear: number;
+  onJumpToDate: (year: number, month: number) => void;
+  rainbowCard: RainbowCard;
+  onRedrawRainbow: () => void;
+  zhenhaiStick: ZhenhaiStick;
+  onRedrawZhenhai: () => void;
+  onCopyZhenhai: () => void;
+  romanceCard: RomanceCard;
+  onRedrawRomance: () => void;
+  yesNoItem: LoveYesNoItem;
+  onRedrawYesNo: () => void;
+  bookAnswer: string;
+  onRedrawBook: () => void;
+  onExportICS: () => void;
+  onExportJSON: () => void;
+  onImportJSON: (e: React.ChangeEvent<HTMLInputElement>) => void;
+}
+
+export const OracleModals: React.FC<OracleModalsProps> = ({
+  activeModal,
+  onClose,
+  theme,
+  currentYear,
+  onJumpToDate,
+  rainbowCard,
+  onRedrawRainbow,
+  zhenhaiStick,
+  onRedrawZhenhai,
+  onCopyZhenhai,
+  romanceCard,
+  onRedrawRomance,
+  yesNoItem,
+  onRedrawYesNo,
+  bookAnswer,
+  onRedrawBook,
+  onExportICS,
+  onExportJSON,
+  onImportJSON,
+}) => {
+  const { isInstallable, isIOS, install } = usePWAInstall();
+
+  if (!activeModal) return null;
+  const isStarry = theme === 'starry';
+  const rocYear = currentYear - 1911;
+
+  const modalBoxClass = `w-full max-w-md rounded-3xl border shadow-2xl p-5 max-h-[88dvh] flex flex-col ${
+    isStarry
+      ? 'bg-[#172247] border-[#F4C95D]/30 text-[#F8F4EC]'
+      : 'bg-[#FFFBF4] border-[#7A3E22]/25 text-[#2B1810]'
+  }`;
+
+  const yearHolidays = Object.entries(TAIWAN_HOLIDAYS)
+    .filter(([k]) => k.startsWith(String(currentYear)))
+    .sort(([a], [b]) => a.localeCompare(b));
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm p-4"
+      onClick={onClose}
+    >
+      <div className={modalBoxClass} onClick={(e) => e.stopPropagation()}>
+        {activeModal === 'holidays' && (
+          <>
+            <div className="flex items-center justify-between pb-3 border-b border-current/10 shrink-0">
+              <h3 className="font-display text-base font-bold">
+                民國 {rocYear} 年 ({currentYear}) 國定放假日
+              </h3>
+              <button type="button" onClick={onClose} className="p-2 rounded-xl hover:bg-black/5 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="py-3 overflow-y-auto space-y-2 flex-1 min-h-0">
+              {yearHolidays.map(([dateKey, h]) => (
+                <button
+                  key={dateKey}
+                  type="button"
+                  onClick={() => {
+                    const [y, m] = dateKey.split('-').map(Number);
+                    onJumpToDate(y, m - 1);
+                    onClose();
+                  }}
+                  className={`w-full text-left p-3 rounded-2xl border flex items-center justify-between transition-colors cursor-pointer ${
+                    isStarry
+                      ? 'bg-[#1D2A54] border-[#F4C95D]/15 hover:bg-[#253568]'
+                      : 'bg-[#F5EBD9]/70 border-[#7A3E22]/15 hover:bg-[#EFE3D0]'
+                  }`}
+                >
+                  <div>
+                    <div className="text-xs font-bold tabular-nums">{dateKey}</div>
+                    <div className="text-xs opacity-80 mt-0.5">{h.name}</div>
+                  </div>
+                  <span
+                    className={`text-xs font-bold ${
+                      isStarry ? 'text-[#F4C95D]' : 'text-[#B83A2D]'
+                    }`}
+                  >
+                    {h.badge || '放假'}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {activeModal === 'rainbow' && (
+          <>
+            <div className="flex items-center justify-between pb-3 border-b border-current/10">
+              <h3 className="font-display text-base font-bold">七脈輪彩虹指引卡</h3>
+              <button type="button" onClick={onClose} className="p-2 rounded-xl hover:bg-black/5 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div
+              className="my-4 p-6 rounded-2xl text-white shadow-lg text-center"
+              style={{ backgroundColor: rainbowCard.accentHex }}
+            >
+              <div className="text-xs font-bold tracking-wider opacity-90">{rainbowCard.chakra}</div>
+              <div className="font-display text-lg font-bold leading-relaxed my-3">
+                「{rainbowCard.text}」
+              </div>
+              <div className="text-xs opacity-90">{rainbowCard.desc}</div>
+            </div>
+            <button
+              type="button"
+              onClick={onRedrawRainbow}
+              className={`w-full py-3 rounded-xl text-xs font-bold cursor-pointer transition-transform active:scale-95 ${
+                isStarry ? 'bg-[#F4C95D] text-[#111936]' : 'bg-[#B83A2D] text-[#FFFBF4]'
+              }`}
+            >
+              再抽一張彩虹卡
+            </button>
+          </>
+        )}
+
+        {activeModal === 'zhenhai' && (
+          <>
+            <div className="flex items-center justify-between pb-3 border-b border-current/10 shrink-0">
+              <h3 className="font-display text-base font-bold">東港鎮海宮六十甲子靈籤</h3>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={onCopyZhenhai}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                    isStarry
+                      ? 'border-[#F4C95D]/30 text-[#F4C95D]'
+                      : 'border-[#B83A2D]/30 text-[#B83A2D]'
+                  }`}
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>複製籤詩</span>
+                </button>
+                <button type="button" onClick={onClose} className="p-2 rounded-xl hover:bg-black/5 cursor-pointer">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="my-3 overflow-y-auto space-y-3 flex-1 min-h-0 text-xs">
+              <div
+                className={`p-3.5 rounded-2xl border ${
+                  isStarry
+                    ? 'bg-[#B83A2D]/20 border-[#E06D53]/30'
+                    : 'bg-[#FCEAE6] border-[#B83A2D]/25'
+                }`}
+              >
+                <div className="font-display text-base font-bold">{zhenhaiStick.num}</div>
+                <div className="opacity-85 mt-0.5">典故：{zhenhaiStick.story}</div>
+              </div>
+              <div
+                className={`p-4 rounded-2xl border font-bold leading-relaxed text-sm ${
+                  isStarry
+                    ? 'bg-[#1D2A54] border-[#F4C95D]/20 text-[#F4C95D]'
+                    : 'bg-[#F5EBD9] border-[#7A3E22]/20 text-[#7A3E22]'
+                }`}
+              >
+                {zhenhaiStick.poem}
+              </div>
+              <div className="p-3.5 rounded-2xl border border-current/10 leading-relaxed">
+                <div className="font-bold mb-1">籤詩解說</div>
+                <p className="opacity-85">{zhenhaiStick.explanation}</p>
+              </div>
+              <div className="p-3.5 rounded-2xl border border-current/10 grid grid-cols-2 gap-2">
+                <div>功名：{zhenhaiStick.analysis.功名}</div>
+                <div>求財：{zhenhaiStick.analysis.求財}</div>
+                <div>婚姻：{zhenhaiStick.analysis.婚姻}</div>
+                <div>疾病：{zhenhaiStick.analysis.疾病}</div>
+                <div>家運：{zhenhaiStick.analysis.家運}</div>
+                <div>遠行：{zhenhaiStick.analysis.遠行}</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onRedrawZhenhai}
+              className="w-full py-3 rounded-xl text-xs font-bold bg-[#B83A2D] text-[#FFFBF4] cursor-pointer transition-transform active:scale-95 shrink-0"
+            >
+              誠心再求一籤
+            </button>
+          </>
+        )}
+
+        {activeModal === 'romance' && (
+          <>
+            <div className="flex items-center justify-between pb-3 border-b border-current/10">
+              <h3 className="font-display text-base font-bold">浪漫天使指引卡</h3>
+              <button type="button" onClick={onClose} className="p-2 rounded-xl hover:bg-black/5 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div
+              className={`my-4 p-5 rounded-2xl border text-center ${
+                isStarry
+                  ? 'bg-[#1D2A54] border-[#E06D53]/35'
+                  : 'bg-[#FCEAE6] border-[#B83A2D]/25'
+              }`}
+            >
+              <div className="text-[11px] font-bold tracking-widest opacity-70">{romanceCard.title}</div>
+              <div className="font-display text-xl font-bold my-2">{romanceCard.zh}</div>
+              <p className="text-xs leading-relaxed opacity-90">「{romanceCard.msg}」</p>
+            </div>
+            <button
+              type="button"
+              onClick={onRedrawRomance}
+              className="w-full py-3 rounded-xl text-xs font-bold bg-[#B83A2D] text-[#FFFBF4] cursor-pointer transition-transform active:scale-95"
+            >
+              再抽一張浪漫指引
+            </button>
+          </>
+        )}
+
+        {activeModal === 'yesno' && (
+          <>
+            <div className="flex items-center justify-between pb-3 border-b border-current/10">
+              <h3 className="font-display text-base font-bold">愛情 YES / NO 指引</h3>
+              <button type="button" onClick={onClose} className="p-2 rounded-xl hover:bg-black/5 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs opacity-80 mt-3 text-center">
+              在心中專注想著一個愛情疑問，翻開專屬你的宇宙回應。
+            </p>
+            <div
+              className={`my-4 p-5 rounded-2xl border text-center ${
+                isStarry ? 'bg-[#1D2A54] border-[#F4C95D]/25' : 'bg-[#F5EBD9] border-[#7A3E22]/20'
+              }`}
+            >
+              <div
+                className={`font-display text-xl font-bold mb-1 ${
+                  yesNoItem.tone === 'positive'
+                    ? isStarry
+                      ? 'text-[#F4C95D]'
+                      : 'text-[#3D6B52]'
+                    : yesNoItem.tone === 'wait'
+                      ? 'text-[#B83A2D]'
+                      : 'text-[#D99B26]'
+                }`}
+              >
+                {yesNoItem.result}
+              </div>
+              <div className="text-sm font-bold mb-1.5">{yesNoItem.title}</div>
+              <p className="text-xs leading-relaxed opacity-85">「{yesNoItem.msg}」</p>
+            </div>
+            <button
+              type="button"
+              onClick={onRedrawYesNo}
+              className={`w-full py-3 rounded-xl text-xs font-bold cursor-pointer transition-transform active:scale-95 ${
+                isStarry ? 'bg-[#F4C95D] text-[#111936]' : 'bg-[#B83A2D] text-[#FFFBF4]'
+              }`}
+            >
+              默念問題，獲取解答
+            </button>
+          </>
+        )}
+
+        {activeModal === 'bookoflove' && (
+          <>
+            <div className="flex items-center justify-between pb-3 border-b border-current/10">
+              <div>
+                <h3 className="font-display text-base font-bold">愛的解答之書</h3>
+                <p className="text-[11px] opacity-75">卡羅‧波特（Carol Bolt）《專屬於愛的答案》</p>
+              </div>
+              <button type="button" onClick={onClose} className="p-2 rounded-xl hover:bg-black/5 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="my-4 p-6 rounded-2xl bg-[#192347] text-[#F8E7B9] border border-[#F4C95D]/35 text-center shadow-lg">
+              <div className="font-display text-base font-bold leading-relaxed">「{bookAnswer}」</div>
+              <div className="text-[11px] opacity-75 mt-3">靜心 5 秒後翻開的當下指引</div>
+            </div>
+            <button
+              type="button"
+              onClick={onRedrawBook}
+              className={`w-full py-3 rounded-xl text-xs font-bold cursor-pointer transition-transform active:scale-95 ${
+                isStarry ? 'bg-[#F4C95D] text-[#111936]' : 'bg-[#3D6B52] text-[#FFFBF4]'
+              }`}
+            >
+              再翻一頁愛的答案
+            </button>
+          </>
+        )}
+
+        {activeModal === 'export' && (
+          <>
+            <div className="flex items-center justify-between pb-3 border-b border-current/10">
+              <h3 className="font-display text-base font-bold">匯出與備份日曆資料</h3>
+              <button type="button" onClick={onClose} className="p-2 rounded-xl hover:bg-black/5 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs opacity-80 leading-relaxed mt-3">
+              匯出國定假日與備忘至系統行事曆（.ics），或下載 JSON 備份檔案跨裝置還原。
+            </p>
+            <div className="mt-4 space-y-2.5">
+              <button
+                type="button"
+                onClick={onExportICS}
+                className={`w-full py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer ${
+                  isStarry ? 'bg-[#F4C95D] text-[#111936]' : 'bg-[#B83A2D] text-[#FFFBF4]'
+                }`}
+              >
+                <CalendarPlus className="w-4 h-4" />
+                <span>下載 .ics 行事曆檔</span>
+              </button>
+              <button
+                type="button"
+                onClick={onExportJSON}
+                className={`w-full py-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-2 cursor-pointer ${
+                  isStarry
+                    ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F8F4EC]'
+                    : 'bg-[#F5EBD9] border-[#7A3E22]/20 text-[#2B1810]'
+                }`}
+              >
+                <Download className="w-4 h-4" />
+                <span>匯出備份 JSON 檔</span>
+              </button>
+              <label
+                className={`w-full py-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-2 cursor-pointer ${
+                  isStarry
+                    ? 'bg-[#1D2A54] border-[#6B9AC4]/40 text-[#9AD1B4]'
+                    : 'bg-[#E5EFE9] border-[#3D6B52]/30 text-[#264736]'
+                }`}
+              >
+                <Upload className="w-4 h-4" />
+                <span>匯入還原 JSON 檔</span>
+                <input type="file" accept=".json" onChange={onImportJSON} className="hidden" />
+              </label>
+            </div>
+          </>
+        )}
+
+        {activeModal === 'desktopIcon' && (
+          <>
+            <div className="flex items-center justify-between pb-3 border-b border-current/10">
+              <h3 className="font-display text-base font-bold">桌面圖示與 PWA 安裝</h3>
+              <button type="button" onClick={onClose} className="p-2 rounded-xl hover:bg-black/5 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="my-4 flex flex-col items-center text-center">
+              <div className="w-36 h-36 rounded-[28px] overflow-hidden shadow-xl border-2 border-[#D99B26]/60">
+                <ArtworkImage
+                  src={ASSET_PATHS.desktopIcon}
+                  alt="貓熊與花栗鼠拿著月曆的上半身桌面圖示"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <p className="font-display text-sm font-bold mt-3">栗熊月曆 · 桌面圖示</p>
+              <p className="text-xs opacity-80 mt-1 leading-relaxed">
+                貓熊與花栗鼠雙人組拿著月曆的民谷圖案水粉童話圖示，支援網路 PWA 離線使用與一鍵加入主畫面。
+              </p>
+            </div>
+            <div className="space-y-2.5">
+              {isInstallable ? (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await install();
+                    onClose();
+                  }}
+                  className={`w-full py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer ${
+                    isStarry ? 'bg-[#F4C95D] text-[#111936]' : 'bg-[#B83A2D] text-[#FFFBF4]'
+                  }`}
+                >
+                  <Smartphone className="w-4 h-4" />
+                  <span>立即安裝網路 PWA 到桌面</span>
+                </button>
+              ) : (
+                <div
+                  className={`p-3 rounded-xl text-xs leading-relaxed border ${
+                    isStarry
+                      ? 'bg-[#1D2A54] border-[#F4C95D]/20 text-[#D8DEC8]'
+                      : 'bg-[#F5EBD9] border-[#7A3E22]/15 text-[#5C3A1E]'
+                  }`}
+                >
+                  {isIOS
+                    ? 'iPhone / iPad：請在 Safari 底部點選「分享」按鈕，並選擇「加入主畫面」，桌面即會出現上方貓熊花栗鼠圖示。'
+                    : '電腦或 Android 瀏覽器：點擊網址列右側的「安裝」圖示（或選單中的「安裝應用程式」），即可將月曆釘選為獨立桌面 App。'}
+                </div>
+              )}
+
+              <a
+                href="/pwa-512x512.png"
+                download="panda_chipmunk_calendar_icon.png"
+                className={`w-full py-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-2 cursor-pointer ${
+                  isStarry
+                    ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F8F4EC]'
+                    : 'bg-white border-[#7A3E22]/20 text-[#2B1810]'
+                }`}
+              >
+                <Download className="w-4 h-4" />
+                <span>下載 512×512 PNG 桌面圖示</span>
+              </a>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
