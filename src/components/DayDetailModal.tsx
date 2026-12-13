@@ -215,7 +215,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                 </button>
               )}
             </div>
-            <div className="grid grid-cols-6 gap-1.5">
+            <div className="grid grid-cols-5 sm:grid-cols-7 gap-1.5">
               {STAMP_LIST.map(({ emoji, label }) => {
                 const active = stamps.includes(emoji);
                 return (
@@ -287,16 +287,40 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                       </div>
                     );
                   }
+                  const cat = item.category === 'idea' ? 'idea' : item.category === 'work' ? 'work' : 'memo';
+                  const catLabel = cat === 'idea' ? '點子' : cat === 'work' ? '工作' : '備忘錄';
+                  const bubbleClass = isStarry
+                    ? cat === 'idea'
+                      ? 'bg-[#362C17] border-[#F4C95D]/45 text-[#FDF3D7]'
+                      : cat === 'work'
+                        ? 'bg-[#17324D] border-[#60A5FA]/45 text-[#E8F2FC]'
+                        : 'bg-[#3B1E2E] border-[#E06D53]/45 text-[#FFE8E3]'
+                    : cat === 'idea'
+                      ? 'bg-[#FBF0D4] border-[#D99B26]/50 text-[#452B08]'
+                      : cat === 'work'
+                        ? 'bg-[#E3EFE9] border-[#3D6B52]/45 text-[#173324]'
+                        : 'bg-[#FCE8E4] border-[#B83A2D]/40 text-[#4A1812]';
+                  const catTitleClass = isStarry
+                    ? cat === 'idea'
+                      ? 'text-[#F4C95D]'
+                      : cat === 'work'
+                        ? 'text-[#7CC4FA]'
+                        : 'text-[#F49B88]'
+                    : cat === 'idea'
+                      ? 'text-[#9C650C]'
+                      : cat === 'work'
+                        ? 'text-[#28543C]'
+                        : 'text-[#A32E22]';
+
                   return (
                     <div key={item.id} className="flex flex-col items-end">
                       <div
-                        className={`max-w-[88%] rounded-2xl px-3 py-2 text-xs leading-snug break-words ${
-                          isStarry
-                            ? 'bg-[#F4C95D] text-[#111936] font-medium'
-                            : 'bg-[#7A3E22] text-[#FFFBF4]'
-                        }`}
+                        className={`max-w-[88%] rounded-2xl border px-3 py-2 text-xs leading-snug break-words ${bubbleClass}`}
                       >
-                        {item.text}
+                        <div className={`text-[10px] font-bold mb-0.5 ${catTitleClass}`}>
+                          {catLabel}
+                        </div>
+                        <div>{item.text}</div>
                       </div>
                       <div className="flex items-center gap-2 mt-1 text-[10px] opacity-75 tabular-nums">
                         {item.edited && <span>已編輯</span>}
@@ -361,8 +385,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
               >
                 <option value="idea">點子</option>
                 <option value="work">工作</option>
-                <option value="todo">待辦</option>
-                <option value="none">未分類</option>
+                <option value="memo">備忘錄</option>
               </select>
 
               <input

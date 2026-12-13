@@ -2,7 +2,7 @@ export type ThemeMode = 'folk' | 'starry';
 
 export type MainView = 'calendar' | 'chat' | 'oracles';
 
-export type MemoCategory = 'work' | 'idea' | 'todo' | 'none';
+export type MemoCategory = 'idea' | 'work' | 'memo' | 'todo' | 'none';
 
 export type CustomEventMark = 'star' | 'cake';
 
@@ -19,6 +19,7 @@ export const STAMP_LIST = [
   { emoji: '🍔', label: '漢堡' },
   { emoji: '☕️', label: '咖啡' },
   { emoji: '💉', label: '打針' },
+  { emoji: '👜', label: '包包' },
 ] as const;
 
 export interface MemoItem {

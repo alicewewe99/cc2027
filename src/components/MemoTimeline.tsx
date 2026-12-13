@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUp, Briefcase, Check, Lightbulb, ListFilter, Plus, Tag, CheckCircle2 } from 'lucide-react';
+import { ArrowUp, Briefcase, Check, Lightbulb, ListFilter, NotebookPen } from 'lucide-react';
 import type { MemoCategory, MemoItem, ThemeMode } from '../types/calendar';
 import { formatDatePillLabel } from '../data/calendarData';
 
@@ -13,21 +13,93 @@ interface MemoTimelineProps {
   onDeleteMemo: (dateKey: string, id: string) => void;
 }
 
-type FilterTab = 'all' | MemoCategory;
+type PrimaryCategory = 'idea' | 'work' | 'memo';
+type FilterTab = 'all' | PrimaryCategory;
 
-const FILTER_TABS: { id: FilterTab; label: string; icon: React.ReactNode }[] = [
-  { id: 'all', label: '全部', icon: <ListFilter className="w-3.5 h-3.5" /> },
-  { id: 'work', label: '工作', icon: <Briefcase className="w-3.5 h-3.5" /> },
-  { id: 'idea', label: '點子', icon: <Lightbulb className="w-3.5 h-3.5" /> },
-  { id: 'todo', label: '待辦', icon: <CheckCircle2 className="w-3.5 h-3.5" /> },
-  { id: 'none', label: '未分類', icon: <Tag className="w-3.5 h-3.5" /> },
+function normalizePrimaryCategory(cat?: MemoCategory): PrimaryCategory {
+  if (cat === 'idea') return 'idea';
+  if (cat === 'work') return 'work';
+  return 'memo';
+}
+
+const FILTER_TABS: {
+  id: FilterTab;
+  label: string;
+  icon: React.ReactNode;
+  swatchFolk: string;
+  swatchStarry: string;
+  activeFolk: string;
+  activeStarry: string;
+}[] = [
+  {
+    id: 'all',
+    label: '全部',
+    icon: <ListFilter className="w-3.5 h-3.5" />,
+    swatchFolk: 'bg-[#7A3E22]',
+    swatchStarry: 'bg-[#F4C95D]',
+    activeFolk: 'bg-[#2B1810] text-[#FFFBF4]',
+    activeStarry: 'bg-[#F4C95D] text-[#111936]',
+  },
+  {
+    id: 'idea',
+    label: '點子',
+    icon: <Lightbulb className="w-3.5 h-3.5" />,
+    swatchFolk: 'bg-[#D99B26]',
+    swatchStarry: 'bg-[#F4C95D]',
+    activeFolk: 'bg-[#D99B26] text-[#FFFBF4]',
+    activeStarry: 'bg-[#D99B26] text-[#111936]',
+  },
+  {
+    id: 'work',
+    label: '工作',
+    icon: <Briefcase className="w-3.5 h-3.5" />,
+    swatchFolk: 'bg-[#3D6B52]',
+    swatchStarry: 'bg-[#60A5FA]',
+    activeFolk: 'bg-[#3D6B52] text-[#FFFBF4]',
+    activeStarry: 'bg-[#2C5D8F] text-[#F8F4EC]',
+  },
+  {
+    id: 'memo',
+    label: '備忘錄',
+    icon: <NotebookPen className="w-3.5 h-3.5" />,
+    swatchFolk: 'bg-[#B83A2D]',
+    swatchStarry: 'bg-[#E06D53]',
+    activeFolk: 'bg-[#B83A2D] text-[#FFFBF4]',
+    activeStarry: 'bg-[#B83A2D] text-[#FFFBF4]',
+  },
 ];
 
-const CATEGORY_LABELS: Record<MemoCategory, string> = {
-  work: '工作',
-  idea: '點子',
-  todo: '待辦',
-  none: '未分類',
+const BUBBLE_STYLES: Record<
+  PrimaryCategory,
+  {
+    label: string;
+    folkBox: string;
+    folkHeader: string;
+    starryBox: string;
+    starryHeader: string;
+  }
+> = {
+  idea: {
+    label: '點子',
+    folkBox: 'bg-[#FBF0D4] border-[#D99B26]/50 text-[#452B08]',
+    folkHeader: 'text-[#9C650C]',
+    starryBox: 'bg-[#362C17] border-[#F4C95D]/45 text-[#FDF3D7]',
+    starryHeader: 'text-[#F4C95D]',
+  },
+  work: {
+    label: '工作',
+    folkBox: 'bg-[#E3EFE9] border-[#3D6B52]/45 text-[#173324]',
+    folkHeader: 'text-[#28543C]',
+    starryBox: 'bg-[#17324D] border-[#60A5FA]/45 text-[#E8F2FC]',
+    starryHeader: 'text-[#7CC4FA]',
+  },
+  memo: {
+    label: '備忘錄',
+    folkBox: 'bg-[#FCE8E4] border-[#B83A2D]/40 text-[#4A1812]',
+    folkHeader: 'text-[#A32E22]',
+    starryBox: 'bg-[#3B1E2E] border-[#E06D53]/45 text-[#FFE8E3]',
+    starryHeader: 'text-[#F49B88]',
+  },
 };
 
 export const MemoTimeline: React.FC<MemoTimelineProps> = ({
@@ -40,6 +112,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
   onDeleteMemo,
 }) => {
   const [filter, setFilter] = useState<FilterTab>('all');
+  const [composeCategory, setComposeCategory] = useState<PrimaryCategory>('idea');
   const [inputText, setInputText] = useState('');
   const [editingTarget, setEditingTarget] = useState<{ dateKey: string; id: string } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -51,7 +124,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
     .map((dateKey) => {
       const items = (notesMap[dateKey] || []).filter((item) => {
         if (filter === 'all') return true;
-        return (item.category || 'none') === filter;
+        return normalizePrimaryCategory(item.category) === filter;
       });
       return { dateKey, items };
     })
@@ -63,34 +136,30 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
     }
   }, [notesMap, filter, editingTarget]);
 
-  const cycleFilter = () => {
-    const order: FilterTab[] = ['all', 'work', 'idea', 'todo', 'none'];
-    const next = order[(order.indexOf(filter) + 1) % order.length];
-    setFilter(next);
+  const handleSelectFilter = (nextFilter: FilterTab) => {
+    setFilter(nextFilter);
+    if (nextFilter !== 'all') {
+      setComposeCategory(nextFilter);
+    }
   };
 
   const handleSubmit = () => {
     const trimmed = inputText.trim();
     if (!trimmed) return;
     if (editingTarget) {
-      onUpdateMemo(
-        editingTarget.dateKey,
-        editingTarget.id,
-        trimmed,
-        filter !== 'all' ? filter : undefined
-      );
+      onUpdateMemo(editingTarget.dateKey, editingTarget.id, trimmed, composeCategory);
       setEditingTarget(null);
       setInputText('');
       return;
     }
-    const targetCategory: MemoCategory = filter === 'all' ? 'idea' : filter;
-    onAddMemo(trimmed, targetCategory);
+    onAddMemo(trimmed, composeCategory);
     setInputText('');
   };
 
   const startEdit = (dateKey: string, item: MemoItem) => {
     if (item.recalled) return;
     setEditingTarget({ dateKey, id: item.id });
+    setComposeCategory(normalizePrimaryCategory(item.category));
     setInputText(item.text);
     inputRef.current?.focus();
   };
@@ -99,7 +168,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      {/* Category Segmented Tabs */}
+      {/* Category Segmented Tabs (全部 / 點子 / 工作 / 備忘錄) */}
       <div
         className={`flex items-center gap-1.5 overflow-x-auto pb-2.5 border-b ${
           isStarry ? 'border-[#F4C95D]/15' : 'border-[#7A3E22]/12'
@@ -111,17 +180,25 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
             <button
               key={tab.id}
               type="button"
-              onClick={() => setFilter(tab.id)}
+              onClick={() => handleSelectFilter(tab.id)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 active
                   ? isStarry
-                    ? 'bg-[#F4C95D] text-[#111936]'
-                    : 'bg-[#B83A2D] text-[#FFFBF4]'
+                    ? tab.activeStarry
+                    : tab.activeFolk
                   : isStarry
                     ? 'bg-[#1D2A54] text-[#D8DEC8] hover:bg-[#253568]'
                     : 'bg-[#EFE3D0] text-[#5C3A1E] hover:bg-[#E7D6BC]'
               }`}
             >
+              {tab.id !== 'all' && (
+                <span
+                  aria-hidden="true"
+                  className={`w-2 h-2 rounded-full ${
+                    active ? 'bg-current' : isStarry ? tab.swatchStarry : tab.swatchFolk
+                  }`}
+                />
+              )}
               {tab.icon}
               <span>{tab.label}</span>
             </button>
@@ -137,7 +214,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
               尚無即時備忘錄
             </p>
             <p className={`text-xs mt-1.5 leading-relaxed ${isStarry ? 'text-[#B8C4E0]' : 'text-[#6E4D36]'}`}>
-              在下方輸入事項並送出，系統會自動記下日期與時間，並支援編輯與收回。
+              選擇「點子」、「工作」或「備忘錄」分類後輸入內容，會以不同色塊泡泡呈現。
             </p>
           </div>
         ) : (
@@ -177,30 +254,28 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
                   );
                 }
 
-                const catLabel = CATEGORY_LABELS[item.category || 'none'];
+                const primaryCat = normalizePrimaryCategory(item.category);
+                const bubble = BUBBLE_STYLES[primaryCat];
+
                 return (
                   <div key={item.id} className="flex flex-col items-start">
                     <div
-                      className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed break-words whitespace-pre-line border ${
-                        isStarry
-                          ? 'bg-[#1D2A54] border-[#F4C95D]/20 text-[#F8F4EC]'
-                          : item.category === 'todo'
-                            ? 'bg-[#FCEAE6] border-[#B83A2D]/20 text-[#2B1810]'
-                            : 'bg-[#FFFBF4] border-[#7A3E22]/15 text-[#2B1810]'
+                      className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed break-words whitespace-pre-line border shadow-2xs ${
+                        isStarry ? bubble.starryBox : bubble.folkBox
                       }`}
                     >
                       <div
                         className={`text-[10px] font-bold mb-1 flex items-center gap-1.5 ${
-                          isStarry ? 'text-[#F4C95D]' : 'text-[#9E2A2B]'
+                          isStarry ? bubble.starryHeader : bubble.folkHeader
                         }`}
                       >
-                        <span>{catLabel}</span>
+                        <span>{bubble.label}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="tabular-nums opacity-80">{item.time}</span>
+                        <span className="tabular-nums opacity-85">{item.time}</span>
                         {item.edited && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="opacity-75">已編輯</span>
+                            <span className="opacity-80">已編輯</span>
                           </>
                         )}
                       </div>
@@ -263,20 +338,22 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
         </div>
       )}
 
-      {/* Input Dock */}
-      <div className="pt-2 border-t border-current/10 flex items-center gap-2 shrink-0">
-        <button
-          type="button"
-          onClick={cycleFilter}
-          title="切換輸入分類"
-          className={`w-10 h-10 rounded-xl flex items-center justify-center border transition-colors shrink-0 cursor-pointer ${
+      {/* Input Dock with Category Color Selector */}
+      <div className="pt-2 border-t border-current/10 flex items-center gap-1.5 shrink-0">
+        <select
+          aria-label="選擇備忘錄泡泡分類"
+          value={composeCategory}
+          onChange={(e) => setComposeCategory(e.target.value as PrimaryCategory)}
+          className={`h-10 px-2 rounded-xl border text-xs font-bold focus:outline-none cursor-pointer shrink-0 ${
             isStarry
-              ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F4C95D] hover:bg-[#253568]'
-              : 'bg-[#FFFBF4] border-[#7A3E22]/20 text-[#7A3E22] hover:bg-[#EFE3D0]'
+              ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F8F4EC]'
+              : 'bg-[#FFFBF4] border-[#7A3E22]/20 text-[#2B1810]'
           }`}
         >
-          <Plus className="w-4 h-4" />
-        </button>
+          <option value="idea">點子</option>
+          <option value="work">工作</option>
+          <option value="memo">備忘錄</option>
+        </select>
 
         <div className="flex-1 relative">
           <input
@@ -290,12 +367,8 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
                 handleSubmit();
               }
             }}
-            placeholder={
-              filter === 'all'
-                ? '輸入即時備忘錄（預設歸為點子）...'
-                : `輸入「${CATEGORY_LABELS[filter]}」備忘錄...`
-            }
-            className={`w-full h-10 px-3.5 text-xs rounded-xl border focus:outline-none ${
+            placeholder={`輸入「${BUBBLE_STYLES[composeCategory].label}」內容...`}
+            className={`w-full h-10 px-3 text-xs rounded-xl border focus:outline-none ${
               isStarry
                 ? 'bg-[#162044] border-[#F4C95D]/25 text-[#F8F4EC] placeholder:text-[#8E9DC4] focus:border-[#F4C95D]'
                 : 'bg-[#FFFBF4] border-[#7A3E22]/20 text-[#2B1810] placeholder:text-[#9A7B63] focus:border-[#B83A2D]'
