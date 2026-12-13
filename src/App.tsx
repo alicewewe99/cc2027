@@ -1,13 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BookOpen,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
-  Compass,
   Copy,
   Download,
-  Heart,
+  Feather,
   MessageSquareText,
   Moon,
   Palette,
@@ -36,10 +34,8 @@ import {
 } from './data/calendarData';
 import {
   ADVENTURE_QUOTES,
-  BOOK_OF_LOVE_DATA,
-  LOVE_YES_NO_DATA,
+  GUARDIAN_ANGEL_CARDS,
   RAINBOW_CARDS,
-  ROMANCE_CARDS,
   ZHENHAI_STICKS,
 } from './data/oracleData';
 import { playCuteSound } from './utils/sound';
@@ -116,9 +112,7 @@ export default function App() {
   const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
   const [rainbowCard, setRainbowCard] = useState(() => pickRandom(RAINBOW_CARDS));
   const [zhenhaiStick, setZhenhaiStick] = useState(() => pickRandom(ZHENHAI_STICKS));
-  const [romanceCard, setRomanceCard] = useState(() => pickRandom(ROMANCE_CARDS));
-  const [yesNoItem, setYesNoItem] = useState(() => pickRandom(LOVE_YES_NO_DATA));
-  const [bookAnswer, setBookAnswer] = useState(() => pickRandom(BOOK_OF_LOVE_DATA));
+  const [guardianCard, setGuardianCard] = useState(() => pickRandom(GUARDIAN_ANGEL_CARDS));
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const touchStartXRef = useRef<number>(0);
@@ -517,9 +511,7 @@ export default function App() {
     playCuteSound(soundEnabled, 'chime');
     if (type === 'rainbow') setRainbowCard(pickRandom(RAINBOW_CARDS));
     if (type === 'zhenhai') setZhenhaiStick(pickRandom(ZHENHAI_STICKS));
-    if (type === 'romance') setRomanceCard(pickRandom(ROMANCE_CARDS));
-    if (type === 'yesno') setYesNoItem(pickRandom(LOVE_YES_NO_DATA));
-    if (type === 'bookoflove') setBookAnswer(pickRandom(BOOK_OF_LOVE_DATA));
+    if (type === 'guardian') setGuardianCard(pickRandom(GUARDIAN_ANGEL_CARDS));
     setActiveModal(type);
   };
 
@@ -570,65 +562,25 @@ export default function App() {
 
         <button
           type="button"
-          onClick={() => openOracle('romance')}
+          onClick={() => openOracle('guardian')}
           className={`p-3.5 rounded-2xl border text-left transition-transform active:scale-[0.99] flex items-center justify-between cursor-pointer ${
             isStarry
               ? 'bg-[#1D2A54] border-[#F4C95D]/20 hover:bg-[#243466]'
               : 'bg-[#FFFBF4] border-[#7A3E22]/15 hover:bg-[#F5EBD9]'
           }`}
         >
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#E06D53]/15 text-[#E06D53] flex items-center justify-center shrink-0">
-              <Heart className="w-4 h-4" />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#3D6B52]/15 text-[#3D6B52] dark:text-[#86DFB2] flex items-center justify-center shrink-0">
+              <Feather className="w-4 h-4" />
             </div>
-            <div>
-              <div className="text-xs font-bold">浪漫天使指引</div>
-              <div className="text-[11px] opacity-75">情感共振與關係祝福</div>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 opacity-50" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => openOracle('yesno')}
-          className={`p-3.5 rounded-2xl border text-left transition-transform active:scale-[0.99] flex items-center justify-between cursor-pointer ${
-            isStarry
-              ? 'bg-[#1D2A54] border-[#F4C95D]/20 hover:bg-[#243466]'
-              : 'bg-[#FFFBF4] border-[#7A3E22]/15 hover:bg-[#F5EBD9]'
-          }`}
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#3D6B52]/15 text-[#3D6B52] flex items-center justify-center shrink-0">
-              <Compass className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-xs font-bold">愛情 YES / NO</div>
-              <div className="text-[11px] opacity-75">直覺抉擇即時解答</div>
+            <div className="min-w-0">
+              <div className="text-xs font-bold">守護天使神諭卡</div>
+              <div className="text-[11px] opacity-75 truncate">
+                44張牌隨時與守護天使溝通 · 瑪麗蓮．庫隆布
+              </div>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 opacity-50" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => openOracle('bookoflove')}
-          className={`p-3.5 rounded-2xl border text-left transition-transform active:scale-[0.99] flex items-center justify-between cursor-pointer ${
-            isStarry
-              ? 'bg-[#1D2A54] border-[#F4C95D]/20 hover:bg-[#243466]'
-              : 'bg-[#FFFBF4] border-[#7A3E22]/15 hover:bg-[#F5EBD9]'
-          }`}
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#373F7A]/15 text-[#373F7A] dark:text-[#A5B4FC] flex items-center justify-center shrink-0">
-              <BookOpen className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-xs font-bold">愛的解答之書</div>
-              <div className="text-[11px] opacity-75">卡羅‧波特《專屬於愛的答案》</div>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 opacity-50" />
+          <ChevronRight className="w-4 h-4 opacity-50 shrink-0" />
         </button>
       </div>
 
@@ -1427,20 +1379,18 @@ export default function App() {
           const text = `【東港鎮海宮靈籤 - ${zhenhaiStick.num}】\n典故：${zhenhaiStick.story}\n籤詩：${zhenhaiStick.poem}\n解說：${zhenhaiStick.explanation}\n分析：功名-${zhenhaiStick.analysis.功名} | 求財-${zhenhaiStick.analysis.求財} | 婚姻-${zhenhaiStick.analysis.婚姻} | 疾病-${zhenhaiStick.analysis.疾病}`;
           copyTextToClipboard(text, '已複製籤詩完整內容');
         }}
-        romanceCard={romanceCard}
-        onRedrawRomance={() => {
+        guardianCard={guardianCard}
+        onRedrawGuardian={() => {
           playCuteSound(soundEnabled, 'chime');
-          setRomanceCard(pickRandom(ROMANCE_CARDS));
+          setGuardianCard(pickRandom(GUARDIAN_ANGEL_CARDS));
         }}
-        yesNoItem={yesNoItem}
-        onRedrawYesNo={() => {
-          playCuteSound(soundEnabled, 'chime');
-          setYesNoItem(pickRandom(LOVE_YES_NO_DATA));
+        onSelectGuardian={(card) => {
+          playCuteSound(soundEnabled, 'pop');
+          setGuardianCard(card);
         }}
-        bookAnswer={bookAnswer}
-        onRedrawBook={() => {
-          playCuteSound(soundEnabled, 'chime');
-          setBookAnswer(pickRandom(BOOK_OF_LOVE_DATA));
+        onCopyGuardian={() => {
+          const text = `【守護天使神諭卡 ${guardianCard.num}】${guardianCard.title}\n「${guardianCard.msg}」\n（作者：瑪麗蓮．庫隆布）`;
+          copyTextToClipboard(text, `已複製守護天使神諭卡 ${guardianCard.num}`);
         }}
         onExportICS={handleExportICS}
         onExportJSON={handleExportJSON}

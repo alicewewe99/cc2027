@@ -1,13 +1,13 @@
-import React from 'react';
-import { Copy, Download, Upload, X, CalendarPlus, Smartphone } from 'lucide-react';
+import React, { useState } from 'react';
+import { Copy, Download, Upload, X, CalendarPlus, Smartphone, List } from 'lucide-react';
 import type {
-  LoveYesNoItem,
+  GuardianAngelCard,
   RainbowCard,
-  RomanceCard,
   ThemeMode,
   ZhenhaiStick,
 } from '../types/calendar';
 import { TAIWAN_HOLIDAYS } from '../data/calendarData';
+import { GUARDIAN_ANGEL_CARDS } from '../data/oracleData';
 import { ASSET_PATHS, ArtworkImage } from './FolkArtwork';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
@@ -16,9 +16,7 @@ export type ActiveModalType =
   | 'holidays'
   | 'rainbow'
   | 'zhenhai'
-  | 'romance'
-  | 'yesno'
-  | 'bookoflove'
+  | 'guardian'
   | 'export'
   | 'desktopIcon';
 
@@ -33,12 +31,10 @@ interface OracleModalsProps {
   zhenhaiStick: ZhenhaiStick;
   onRedrawZhenhai: () => void;
   onCopyZhenhai: () => void;
-  romanceCard: RomanceCard;
-  onRedrawRomance: () => void;
-  yesNoItem: LoveYesNoItem;
-  onRedrawYesNo: () => void;
-  bookAnswer: string;
-  onRedrawBook: () => void;
+  guardianCard: GuardianAngelCard;
+  onRedrawGuardian: () => void;
+  onSelectGuardian: (card: GuardianAngelCard) => void;
+  onCopyGuardian: () => void;
   onExportICS: () => void;
   onExportJSON: () => void;
   onImportJSON: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -55,17 +51,16 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
   zhenhaiStick,
   onRedrawZhenhai,
   onCopyZhenhai,
-  romanceCard,
-  onRedrawRomance,
-  yesNoItem,
-  onRedrawYesNo,
-  bookAnswer,
-  onRedrawBook,
+  guardianCard,
+  onRedrawGuardian,
+  onSelectGuardian,
+  onCopyGuardian,
   onExportICS,
   onExportJSON,
   onImportJSON,
 }) => {
   const { isInstallable, isIOS, install } = usePWAInstall();
+  const [showAllGuardian, setShowAllGuardian] = useState(false);
 
   if (!activeModal) return null;
   const isStarry = theme === 'starry';
@@ -225,103 +220,123 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
           </>
         )}
 
-        {activeModal === 'romance' && (
+        {activeModal === 'guardian' && (
           <>
-            <div className="flex items-center justify-between pb-3 border-b border-current/10">
-              <h3 className="font-display text-base font-bold">浪漫天使指引卡</h3>
-              <button type="button" onClick={onClose} className="p-2 rounded-xl hover:bg-black/5 cursor-pointer">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div
-              className={`my-4 p-5 rounded-2xl border text-center ${
-                isStarry
-                  ? 'bg-[#1D2A54] border-[#E06D53]/35'
-                  : 'bg-[#FCEAE6] border-[#B83A2D]/25'
-              }`}
-            >
-              <div className="text-[11px] font-bold tracking-widest opacity-70">{romanceCard.title}</div>
-              <div className="font-display text-xl font-bold my-2">{romanceCard.zh}</div>
-              <p className="text-xs leading-relaxed opacity-90">「{romanceCard.msg}」</p>
-            </div>
-            <button
-              type="button"
-              onClick={onRedrawRomance}
-              className="w-full py-3 rounded-xl text-xs font-bold bg-[#B83A2D] text-[#FFFBF4] cursor-pointer transition-transform active:scale-95"
-            >
-              再抽一張浪漫指引
-            </button>
-          </>
-        )}
-
-        {activeModal === 'yesno' && (
-          <>
-            <div className="flex items-center justify-between pb-3 border-b border-current/10">
-              <h3 className="font-display text-base font-bold">愛情 YES / NO 指引</h3>
-              <button type="button" onClick={onClose} className="p-2 rounded-xl hover:bg-black/5 cursor-pointer">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs opacity-80 mt-3 text-center">
-              在心中專注想著一個愛情疑問，翻開專屬你的宇宙回應。
-            </p>
-            <div
-              className={`my-4 p-5 rounded-2xl border text-center ${
-                isStarry ? 'bg-[#1D2A54] border-[#F4C95D]/25' : 'bg-[#F5EBD9] border-[#7A3E22]/20'
-              }`}
-            >
-              <div
-                className={`font-display text-xl font-bold mb-1 ${
-                  yesNoItem.tone === 'positive'
-                    ? isStarry
-                      ? 'text-[#F4C95D]'
-                      : 'text-[#3D6B52]'
-                    : yesNoItem.tone === 'wait'
-                      ? 'text-[#B83A2D]'
-                      : 'text-[#D99B26]'
-                }`}
-              >
-                {yesNoItem.result}
-              </div>
-              <div className="text-sm font-bold mb-1.5">{yesNoItem.title}</div>
-              <p className="text-xs leading-relaxed opacity-85">「{yesNoItem.msg}」</p>
-            </div>
-            <button
-              type="button"
-              onClick={onRedrawYesNo}
-              className={`w-full py-3 rounded-xl text-xs font-bold cursor-pointer transition-transform active:scale-95 ${
-                isStarry ? 'bg-[#F4C95D] text-[#111936]' : 'bg-[#B83A2D] text-[#FFFBF4]'
-              }`}
-            >
-              默念問題，獲取解答
-            </button>
-          </>
-        )}
-
-        {activeModal === 'bookoflove' && (
-          <>
-            <div className="flex items-center justify-between pb-3 border-b border-current/10">
+            <div className="flex items-start justify-between pb-3 border-b border-current/10 shrink-0 gap-2">
               <div>
-                <h3 className="font-display text-base font-bold">愛的解答之書</h3>
-                <p className="text-[11px] opacity-75">卡羅‧波特（Carol Bolt）《專屬於愛的答案》</p>
+                <h3 className="font-display text-base font-bold">守護天使神諭卡</h3>
+                <p className="text-[11px] opacity-75 mt-0.5">
+                  44張牌隨時與守護天使溝通，給你當下最需要的指引 · 作者：瑪麗蓮．庫隆布
+                </p>
               </div>
-              <button type="button" onClick={onClose} className="p-2 rounded-xl hover:bg-black/5 cursor-pointer">
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowAllGuardian((prev) => !prev)}
+                  title="瀏覽全部 44 張牌"
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                    isStarry
+                      ? 'border-[#F4C95D]/30 text-[#F4C95D] hover:bg-[#233368]'
+                      : 'border-[#7A3E22]/25 text-[#7A3E22] hover:bg-[#EFE3D0]'
+                  }`}
+                >
+                  <List className="w-3.5 h-3.5" />
+                  <span>{showAllGuardian ? '回抽牌' : '44張總覽'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onCopyGuardian}
+                  title="複製牌卡指引"
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                    isStarry
+                      ? 'border-[#F4C95D]/30 text-[#F4C95D] hover:bg-[#233368]'
+                      : 'border-[#B83A2D]/30 text-[#B83A2D] hover:bg-[#FCEAE6]'
+                  }`}
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAllGuardian(false);
+                    onClose();
+                  }}
+                  aria-label="關閉視窗"
+                  className="p-2 rounded-xl hover:bg-black/5 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-            <div className="my-4 p-6 rounded-2xl bg-[#192347] text-[#F8E7B9] border border-[#F4C95D]/35 text-center shadow-lg">
-              <div className="font-display text-base font-bold leading-relaxed">「{bookAnswer}」</div>
-              <div className="text-[11px] opacity-75 mt-3">靜心 5 秒後翻開的當下指引</div>
-            </div>
-            <button
-              type="button"
-              onClick={onRedrawBook}
-              className={`w-full py-3 rounded-xl text-xs font-bold cursor-pointer transition-transform active:scale-95 ${
-                isStarry ? 'bg-[#F4C95D] text-[#111936]' : 'bg-[#3D6B52] text-[#FFFBF4]'
-              }`}
-            >
-              再翻一頁愛的答案
-            </button>
+
+            {showAllGuardian ? (
+              <div className="my-3 overflow-y-auto space-y-1.5 flex-1 min-h-0 pr-1">
+                {GUARDIAN_ANGEL_CARDS.map((card) => {
+                  const isCurrent = card.num === guardianCard.num;
+                  return (
+                    <button
+                      key={card.num}
+                      type="button"
+                      onClick={() => {
+                        onSelectGuardian(card);
+                        setShowAllGuardian(false);
+                      }}
+                      className={`w-full text-left px-3 py-2.5 rounded-2xl border text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                        isCurrent
+                          ? isStarry
+                            ? 'bg-[#283B73] border-[#F4C95D] text-[#F8F4EC]'
+                            : 'bg-[#FCEAE6] border-[#B83A2D] text-[#2B1810]'
+                          : isStarry
+                            ? 'bg-[#1D2A54] border-[#F4C95D]/15 hover:bg-[#243466]'
+                            : 'bg-[#F5EBD9]/70 border-[#7A3E22]/15 hover:bg-[#EFE3D0]'
+                      }`}
+                    >
+                      <span className="font-bold">
+                        <span className="tabular-nums opacity-70 mr-2">{card.num}</span>
+                        {card.title}
+                      </span>
+                      {isCurrent && (
+                        <span className={`text-[10px] font-bold ${isStarry ? 'text-[#F4C95D]' : 'text-[#B83A2D]'}`}>
+                          目前抽中
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <>
+                <div
+                  className={`my-4 p-6 rounded-2xl border text-center shadow-sm ${
+                    isStarry
+                      ? 'bg-gradient-to-b from-[#1D2A54] to-[#141D3D] border-[#F4C95D]/35'
+                      : 'bg-gradient-to-b from-[#FFFDF8] to-[#F5EBD9] border-[#D99B26]/40'
+                  }`}
+                >
+                  <div
+                    className={`inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold tracking-widest tabular-nums mb-2 ${
+                      isStarry
+                        ? 'bg-[#F4C95D]/20 text-[#F4C95D]'
+                        : 'bg-[#D99B26]/20 text-[#8C580A]'
+                    }`}
+                  >
+                    CARD {guardianCard.num} / 44
+                  </div>
+                  <div className="font-display text-xl font-bold mb-3">{guardianCard.title}</div>
+                  <p className="text-xs leading-relaxed opacity-90">「{guardianCard.msg}」</p>
+                  <div className="text-[11px] opacity-65 mt-4">守護天使神諭卡 · 瑪麗蓮．庫隆布</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onRedrawGuardian}
+                  className={`w-full py-3 rounded-xl text-xs font-bold cursor-pointer transition-transform active:scale-95 shrink-0 ${
+                    isStarry ? 'bg-[#F4C95D] text-[#111936]' : 'bg-[#B83A2D] text-[#FFFBF4]'
+                  }`}
+                >
+                  再抽一張守護天使指引
+                </button>
+              </>
+            )}
           </>
         )}
 

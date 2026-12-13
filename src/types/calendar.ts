@@ -74,15 +74,8 @@ export interface ZhenhaiStick {
   };
 }
 
-export interface RomanceCard {
-  title: string;
-  zh: string;
-  msg: string;
-}
-
-export interface LoveYesNoItem {
-  result: string;
-  tone: 'positive' | 'neutral' | 'wait';
+export interface GuardianAngelCard {
+  num: string;
   title: string;
   msg: string;
 }
