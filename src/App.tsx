@@ -127,7 +127,6 @@ export default function App() {
   const [guardianCard, setGuardianCard] = useState(() => pickRandom(GUARDIAN_ANGEL_CARDS));
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
-  const touchStartXRef = useRef<number>(0);
   const lastSyncedDateRef = useRef<string>(
     `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`
   );
@@ -868,15 +867,6 @@ export default function App() {
 
             {/* Calendar Card with Folk Corner Florals */}
             <div
-              onTouchStart={(e) => {
-                touchStartXRef.current = e.changedTouches[0].screenX;
-              }}
-              onTouchEnd={(e) => {
-                const diff = e.changedTouches[0].screenX - touchStartXRef.current;
-                if (Math.abs(diff) > 55) {
-                  changeMonth(diff < 0 ? 1 : -1);
-                }
-              }}
               className={`relative rounded-3xl border p-3.5 sm:p-5 shadow-sm overflow-hidden ${
                 isStarry
                   ? 'bg-[#172247] border-[#F4C95D]/25'
