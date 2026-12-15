@@ -1,8 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Cake, Check, Copy, Send, Star, Trash2, X } from 'lucide-react';
-import type { CustomEventMark, HolidayInfo, LunarDateInfo, MemoCategory, MemoItem, ThemeMode } from '../types/calendar';
+import type {
+  CustomEventMark,
+  HolidayInfo,
+  LunarDateInfo,
+  MemoCategory,
+  MemoItem,
+  StickerThemeId,
+  ThemeMode,
+} from '../types/calendar';
 import { STAMP_LIST } from '../types/calendar';
 import { formatCopyDateText } from '../data/calendarData';
+import { STICKER_LIST, STICKER_THEMES, StickerSvg } from './StickerArt';
 
 interface DayDetailModalProps {
   isOpen: boolean;
@@ -18,10 +27,13 @@ interface DayDetailModalProps {
   } | null;
   marks: CustomEventMark[];
   stamps: string[];
+  stickers: string[];
   memos: MemoItem[];
   onToggleMark: (dateKey: string, mark: CustomEventMark) => void;
   onToggleStamp: (dateKey: string, stamp: string) => void;
   onClearStamps: (dateKey: string) => void;
+  onToggleSticker: (dateKey: string, stickerId: string) => void;
+  onClearStickers: (dateKey: string) => void;
   onAddMemo: (dateKey: string, text: string, category: MemoCategory) => void;
   onUpdateMemo: (dateKey: string, id: string, text: string) => void;
   onRecallMemo: (dateKey: string, id: string) => void;
@@ -39,10 +51,13 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
   dateInfo,
   marks,
   stamps,
+  stickers,
   memos,
   onToggleMark,
   onToggleStamp,
   onClearStamps,
+  onToggleSticker,
+  onClearStickers,
   onAddMemo,
   onUpdateMemo,
   onRecallMemo,
@@ -52,6 +67,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
 }) => {
   const [inputText, setInputText] = useState('');
   const [category, setCategory] = useState<MemoCategory>('idea');
+  const [stickerTab, setStickerTab] = useState<StickerThemeId>('christmas');
   const [editingId, setEditingId] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -247,6 +263,78 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                     }`}
                   >
                     <span>{emoji}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 3-Theme Sticker Series */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs font-bold">貼紙系列</p>
+              {stickers.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => onClearStickers(dateKey)}
+                  className="text-[11px] font-bold opacity-75 hover:text-red-500 cursor-pointer"
+                >
+                  清除貼紙
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5 mb-2 flex-wrap">
+              {STICKER_THEMES.map((t) => {
+                const active = stickerTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setStickerTab(t.id)}
+                    className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
+                      active
+                        ? isStarry
+                          ? 'bg-[#F4C95D] border-[#F4C95D] text-[#111936]'
+                          : 'bg-[#B83A2D] border-[#B83A2D] text-[#FFFBF4]'
+                        : isStarry
+                          ? 'bg-[#1D2A54] border-[#F4C95D]/15 text-[#D8DEC8]'
+                          : 'bg-white border-[#7A3E22]/15 text-[#5C3A1E]'
+                    }`}
+                  >
+                    <span className="mr-1">{t.badge}</span>
+                    <span>{t.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              className={`grid gap-1.5 ${
+                stickerTab === 'daily' ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-4'
+              }`}
+            >
+              {STICKER_LIST.filter((s) => s.theme === stickerTab).map((sticker) => {
+                const active = stickers.includes(sticker.id);
+                return (
+                  <button
+                    key={sticker.id}
+                    type="button"
+                    aria-label={`${sticker.label}貼紙`}
+                    aria-pressed={active}
+                    onClick={() => onToggleSticker(dateKey, sticker.id)}
+                    className={`py-1.5 px-1 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition-transform active:scale-90 cursor-pointer ${
+                      active
+                        ? isStarry
+                          ? 'bg-[#F4C95D]/25 border-[#F4C95D] ring-1 ring-[#F4C95D]'
+                          : 'bg-[#FCEAE6] border-[#B83A2D] ring-1 ring-[#B83A2D]'
+                        : isStarry
+                          ? 'bg-[#1D2A54] border-[#F4C95D]/15 hover:bg-[#253568]'
+                          : 'bg-white border-[#7A3E22]/15 hover:bg-[#F5EBD9]'
+                    }`}
+                  >
+                    <StickerSvg stickerId={sticker.id} className="w-7 h-7" />
+                    <span className="text-[10px] font-bold truncate max-w-full">{sticker.label}</span>
                   </button>
                 );
               })}

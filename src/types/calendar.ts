@@ -6,6 +6,14 @@ export type MemoCategory = 'idea' | 'work' | 'memo' | 'todo' | 'none';
 
 export type CustomEventMark = 'star' | 'cake';
 
+export type StickerThemeId = 'christmas' | 'newyear' | 'daily';
+
+export interface StickerDef {
+  id: string;
+  theme: StickerThemeId;
+  label: string;
+}
+
 export const STAMP_LIST = [
   { emoji: '🌰', label: '栗子' },
   { emoji: '❤️', label: '愛心' },

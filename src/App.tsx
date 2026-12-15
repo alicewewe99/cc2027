@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   CalendarDays,
   ChevronLeft,
@@ -49,6 +49,8 @@ import {
 import { MemoTimeline } from './components/MemoTimeline';
 import { DayDetailModal } from './components/DayDetailModal';
 import { OracleModals, type ActiveModalType } from './components/OracleModals';
+import { CalendarStickerBar } from './components/CalendarStickerBar';
+import { STICKER_MAP, StickerSvg } from './components/StickerArt';
 
 const WEEK_HEADERS = ['日', '一', '二', '三', '四', '五', '六'];
 
@@ -57,7 +59,7 @@ function pickRandom<T>(arr: T[]): T {
 }
 
 export default function App() {
-  const today = useMemo(() => new Date(), []);
+  const [today, setToday] = useState<Date>(() => new Date());
   const initialYear = Math.min(2029, Math.max(2026, today.getFullYear()));
 
   const [theme, setTheme] = useState<ThemeMode>(() => {
@@ -99,6 +101,16 @@ export default function App() {
       return {};
     }
   });
+
+  const [customStickers, setCustomStickers] = useState<Record<string, string[]>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('chipmunk_custom_stickers') || '{}');
+    } catch {
+      return {};
+    }
+  });
+
+  const [activeStickerId, setActiveStickerId] = useState<string | null>(null);
 
   const [selectedDayInfo, setSelectedDayInfo] = useState<{
     year: number;
@@ -144,6 +156,34 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('chipmunk_custom_stamps', JSON.stringify(customStamps));
   }, [customStamps]);
+
+  useEffect(() => {
+    localStorage.setItem('chipmunk_custom_stickers', JSON.stringify(customStickers));
+  }, [customStickers]);
+
+  useEffect(() => {
+    const syncToCurrentDateIfChanged = () => {
+      if (document.visibilityState === 'hidden') return;
+      const now = new Date();
+      setToday((prev) => {
+        const changedDay =
+          prev.getFullYear() !== now.getFullYear() ||
+          prev.getMonth() !== now.getMonth() ||
+          prev.getDate() !== now.getDate();
+        if (!changedDay) return prev;
+        setCurrentYear(Math.min(2029, Math.max(2026, now.getFullYear())));
+        setCurrentMonth(now.getMonth());
+        return now;
+      });
+    };
+
+    document.addEventListener('visibilitychange', syncToCurrentDateIfChanged);
+    window.addEventListener('focus', syncToCurrentDateIfChanged);
+    return () => {
+      document.removeEventListener('visibilitychange', syncToCurrentDateIfChanged);
+      window.removeEventListener('focus', syncToCurrentDateIfChanged);
+    };
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -250,6 +290,33 @@ export default function App() {
       return next;
     });
     showToast('已清除當日印章筆記');
+  };
+
+  const handleToggleSticker = (dateKey: string, stickerId: string) => {
+    playCuteSound(soundEnabled, 'pop');
+    setCustomStickers((prev) => {
+      const existing = prev[dateKey] || [];
+      const nextStickers = existing.includes(stickerId)
+        ? existing.filter((s) => s !== stickerId)
+        : [...existing, stickerId];
+      const next = { ...prev };
+      if (nextStickers.length === 0) {
+        delete next[dateKey];
+      } else {
+        next[dateKey] = nextStickers;
+      }
+      return next;
+    });
+  };
+
+  const handleClearStickers = (dateKey: string) => {
+    playCuteSound(soundEnabled, 'flip');
+    setCustomStickers((prev) => {
+      const next = { ...prev };
+      delete next[dateKey];
+      return next;
+    });
+    showToast('已清除當日貼紙');
   };
 
   const handleCopyToday = () => {
@@ -393,6 +460,13 @@ export default function App() {
         ics += `BEGIN:VEVENT\nSUMMARY:印章筆記 ${stamps.join('')}\nDTSTART;VALUE=DATE:${cleanDate}\nEND:VEVENT\n`;
       }
     }
+    for (const [dateStr, stickers] of Object.entries(customStickers)) {
+      if (stickers.length > 0) {
+        const cleanDate = dateStr.replace(/-/g, '');
+        const names = stickers.map((id) => STICKER_MAP[id]?.label || id).join('、');
+        ics += `BEGIN:VEVENT\nSUMMARY:日曆貼紙 ${names}\nDTSTART;VALUE=DATE:${cleanDate}\nEND:VEVENT\n`;
+      }
+    }
     ics += 'END:VCALENDAR';
     const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
     const link = document.createElement('a');
@@ -405,10 +479,11 @@ export default function App() {
 
   const handleExportJSON = () => {
     const payload = {
-      version: 3,
+      version: 4,
       events: customEvents,
       notes: customNotes,
       stamps: customStamps,
+      stickers: customStickers,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const link = document.createElement('a');
@@ -426,7 +501,7 @@ export default function App() {
     reader.onload = (evt) => {
       try {
         const data = JSON.parse(String(evt.target?.result || '{}'));
-        if ((data.version === 2 || data.version === 3) && data.events) {
+        if ((data.version === 2 || data.version === 3 || data.version === 4) && data.events) {
           setCustomEvents(data.events);
           const normNotes: Record<string, MemoItem[]> = {};
           for (const [k, v] of Object.entries(data.notes || {})) {
@@ -436,6 +511,9 @@ export default function App() {
           setCustomNotes(normNotes);
           if (data.stamps && typeof data.stamps === 'object') {
             setCustomStamps(data.stamps);
+          }
+          if (data.stickers && typeof data.stickers === 'object') {
+            setCustomStickers(data.stickers);
           }
         } else {
           setCustomEvents(data);
@@ -459,6 +537,7 @@ export default function App() {
   let monthCakes = 0;
   let monthNotes = 0;
   let monthStamps = 0;
+  let monthStickers = 0;
   const monthNationalHolidays: {
     day: number;
     dateKey: string;
@@ -480,11 +559,13 @@ export default function App() {
     const holiday = getHolidayInfo(currentYear, currentMonth + 1, day, dayOfWeek, dateKey);
     const marks = customEvents[dateKey] || [];
     const stamps = customStamps[dateKey] || [];
+    const stickers = customStickers[dateKey] || [];
     const activeMemos = (customNotes[dateKey] || []).filter((m) => !m.recalled && m.text);
     if (marks.includes('star')) monthStars += 1;
     if (marks.includes('cake')) monthCakes += 1;
     if (activeMemos.length > 0) monthNotes += 1;
     if (stamps.length > 0) monthStamps += stamps.length;
+    if (stickers.length > 0) monthStickers += stickers.length;
     if (holiday.isNationalHoliday) {
       monthNationalHolidays.push({ day, dateKey, lunar, holiday });
     }
@@ -497,6 +578,7 @@ export default function App() {
       holiday,
       marks,
       stamps,
+      stickers,
       memoCount: activeMemos.length,
       isToday:
         currentYear === today.getFullYear() &&
@@ -908,6 +990,16 @@ export default function App() {
                 </div>
               </div>
 
+              {/* Calendar Area Sticker Series (Christmas / New Year / Daily Life) */}
+              <CalendarStickerBar
+                theme={theme}
+                activeStickerId={activeStickerId}
+                onSelectSticker={(stickerId) => {
+                  playCuteSound(soundEnabled, 'pop');
+                  setActiveStickerId(stickerId);
+                }}
+              />
+
               {/* Weekday Headers */}
               <div className="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-xs font-bold mb-1.5">
                 {WEEK_HEADERS.map((label, idx) => {
@@ -943,7 +1035,7 @@ export default function App() {
                     );
                   }
 
-                  const { day, dateKey, dayOfWeek, lunar, holiday, marks, stamps, memoCount, isToday } = cell;
+                  const { day, dateKey, dayOfWeek, lunar, holiday, marks, stamps, stickers, memoCount, isToday } = cell;
                   const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
 
                   let cellBg = isStarry
@@ -989,14 +1081,21 @@ export default function App() {
                         ? 'text-[#B8C4E0]'
                         : 'text-[#6E4D36]';
 
-                  const visibleStamps = stamps.slice(0, 4);
+                  const visibleStamps = stamps.slice(0, 3);
                   const extraStampCount = stamps.length - visibleStamps.length;
+                  const visibleStickers = stickers.slice(0, 3);
+                  const extraStickerCount = stickers.length - visibleStickers.length;
+                  const hasActiveStickerOnDay = activeStickerId ? stickers.includes(activeStickerId) : false;
 
                   return (
                     <button
                       key={dateKey}
                       type="button"
                       onClick={() => {
+                        if (activeStickerId) {
+                          handleToggleSticker(dateKey, activeStickerId);
+                          return;
+                        }
                         playCuteSound(soundEnabled, 'pop');
                         setSelectedDayInfo({
                           year: currentYear,
@@ -1012,7 +1111,11 @@ export default function App() {
                           ? isStarry
                             ? 'ring-2 ring-[#F4C95D]'
                             : 'ring-2 ring-[#B83A2D]'
-                          : ''
+                          : activeStickerId && hasActiveStickerOnDay
+                            ? isStarry
+                              ? 'ring-1 ring-[#86DFB2]'
+                              : 'ring-1 ring-[#3D6B52]'
+                            : ''
                       }`}
                     >
                       <div className="flex items-start justify-between gap-1 w-full">
@@ -1042,8 +1145,20 @@ export default function App() {
                         )}
                       </div>
 
-                      {(marks.length > 0 || stamps.length > 0 || memoCount > 0) && (
+                      {(marks.length > 0 || stamps.length > 0 || stickers.length > 0 || memoCount > 0) && (
                         <div className="flex flex-wrap items-center gap-0.5 text-[10px] leading-none my-0.5">
+                          {visibleStickers.map((sid) => (
+                            <StickerSvg
+                              key={sid}
+                              stickerId={sid}
+                              className="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0"
+                            />
+                          ))}
+                          {extraStickerCount > 0 && (
+                            <span className="text-[9px] font-bold opacity-80 tabular-nums">
+                              +{extraStickerCount}
+                            </span>
+                          )}
                           {marks.includes('star') && <span title="重要日子">⭐</span>}
                           {marks.includes('cake') && <span title="生日慶祝">🎂</span>}
                           {visibleStamps.map((s) => (
@@ -1131,7 +1246,7 @@ export default function App() {
                   </span>
                 </div>
                 <div className="font-bold tabular-nums opacity-85">
-                  國定假 {monthNationalHolidays.length} · 重要 {monthStars} · 生日 {monthCakes} · 印章 {monthStamps} · 備忘 {monthNotes}
+                  國定假 {monthNationalHolidays.length} · 重要 {monthStars} · 生日 {monthCakes} · 印章 {monthStamps} · 貼紙 {monthStickers} · 備忘 {monthNotes}
                 </div>
               </div>
             </div>
@@ -1342,10 +1457,13 @@ export default function App() {
         dateInfo={selectedDayInfo}
         marks={selectedDayInfo ? customEvents[selectedDayInfo.dateKey] || [] : []}
         stamps={selectedDayInfo ? customStamps[selectedDayInfo.dateKey] || [] : []}
+        stickers={selectedDayInfo ? customStickers[selectedDayInfo.dateKey] || [] : []}
         memos={selectedDayInfo ? customNotes[selectedDayInfo.dateKey] || [] : []}
         onToggleMark={handleToggleMark}
         onToggleStamp={handleToggleStamp}
         onClearStamps={handleClearStamps}
+        onToggleSticker={handleToggleSticker}
+        onClearStickers={handleClearStickers}
         onAddMemo={handleAddMemo}
         onUpdateMemo={(dk, id, text) => handleUpdateMemo(dk, id, text)}
         onRecallMemo={handleRecallMemo}
