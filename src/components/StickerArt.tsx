@@ -2,9 +2,9 @@ import React from 'react';
 import type { StickerDef, StickerThemeId } from '../types/calendar';
 
 export const STICKER_THEMES: { id: StickerThemeId; label: string; badge: string }[] = [
+  { id: 'daily', label: '日常生活主題', badge: '☀️' },
   { id: 'christmas', label: '聖誕主題', badge: '🎄' },
   { id: 'newyear', label: '新年主題', badge: '🧧' },
-  { id: 'daily', label: '日常生活主題', badge: '☀️' },
 ];
 
 export const STICKER_LIST: StickerDef[] = [

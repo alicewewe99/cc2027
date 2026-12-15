@@ -67,7 +67,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
 }) => {
   const [inputText, setInputText] = useState('');
   const [category, setCategory] = useState<MemoCategory>('idea');
-  const [stickerTab, setStickerTab] = useState<StickerThemeId>('christmas');
+  const [stickerTab, setStickerTab] = useState<StickerThemeId>('daily');
   const [editingId, setEditingId] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 

@@ -989,16 +989,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Calendar Area Sticker Series (Christmas / New Year / Daily Life) */}
-              <CalendarStickerBar
-                theme={theme}
-                activeStickerId={activeStickerId}
-                onSelectSticker={(stickerId) => {
-                  playCuteSound(soundEnabled, 'pop');
-                  setActiveStickerId(stickerId);
-                }}
-              />
-
               {/* Weekday Headers */}
               <div className="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-xs font-bold mb-1.5">
                 {WEEK_HEADERS.map((label, idx) => {
@@ -1248,6 +1238,16 @@ export default function App() {
                   國定假 {monthNationalHolidays.length} · 重要 {monthStars} · 生日 {monthCakes} · 印章 {monthStamps} · 貼紙 {monthStickers} · 備忘 {monthNotes}
                 </div>
               </div>
+
+              {/* Calendar Area Sticker Series (Daily Life / Christmas / New Year) */}
+              <CalendarStickerBar
+                theme={theme}
+                activeStickerId={activeStickerId}
+                onSelectSticker={(stickerId) => {
+                  playCuteSound(soundEnabled, 'pop');
+                  setActiveStickerId(stickerId);
+                }}
+              />
             </div>
           </section>
 

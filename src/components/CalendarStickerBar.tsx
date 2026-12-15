@@ -14,7 +14,7 @@ export const CalendarStickerBar: React.FC<CalendarStickerBarProps> = ({
   activeStickerId,
   onSelectSticker,
 }) => {
-  const [selectedTheme, setSelectedTheme] = useState<StickerThemeId>('christmas');
+  const [selectedTheme, setSelectedTheme] = useState<StickerThemeId>('daily');
   const [expanded, setExpanded] = useState(true);
   const isStarry = theme === 'starry';
 
@@ -23,7 +23,7 @@ export const CalendarStickerBar: React.FC<CalendarStickerBarProps> = ({
 
   return (
     <div
-      className={`mb-3 rounded-2xl border p-2.5 sm:p-3 transition-colors ${
+      className={`mt-3 rounded-2xl border p-2.5 sm:p-3 transition-colors ${
         isStarry
           ? 'bg-[#121B3A]/85 border-[#F4C95D]/20 text-[#F8F4EC]'
           : 'bg-[#F5EBD9]/70 border-[#7A3E22]/15 text-[#2B1810]'
@@ -137,7 +137,7 @@ export const CalendarStickerBar: React.FC<CalendarStickerBarProps> = ({
           <p className="mt-2 text-[11px] opacity-80 leading-snug">
             {activeDef ? (
               <span className="font-bold">
-                貼紙模式開啟中：點選下方任意日期即可貼上「{activeDef.label}」（再點一次可撕下）。
+                貼紙模式開啟中：點選上方日曆任意日期即可貼上「{activeDef.label}」（再點一次可撕下）。
               </span>
             ) : (
               <span>
