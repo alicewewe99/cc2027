@@ -840,17 +840,12 @@ export default function App() {
                   }
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+                <h1 className="sr-only">花栗鼠貓熊月曆</h1>
                 <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-3 text-white">
-                  <div className="min-w-0">
-                    <h1 className="font-display text-lg sm:text-2xl font-bold leading-tight text-balance">
-                      民俗圖案水粉童話 · 貓熊花栗鼠聖誕梵谷冒險
-                    </h1>
-                    <p className="text-xs text-white/85 mt-1 truncate">
-                      民國 {rocYear} 年行政院辦公日曆 · 農曆廿四節氣 ·{' '}
-                      {isStarry ? '星夜水粉童話' : '民俗水粉暖紅赭金'}
-                    </p>
-                  </div>
+                  <p className="text-xs font-medium text-white/95 min-w-0 truncate">
+                    民國 {rocYear} 年行政院辦公日曆 · 農曆廿四節氣
+                  </p>
                   <button
                     type="button"
                     onClick={() => {
