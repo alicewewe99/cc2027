@@ -21,9 +21,9 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: '花栗鼠貓熊月曆 — 007曼谷名畫大冒險',
+          name: '花栗鼠貓熊月曆 — 民俗圖案水粉童話',
           short_name: '栗熊月曆',
-          description: '民谷圖案水粉童話與星夜水彩雙主題台灣辦公日曆（115–118年）',
+          description: '民俗圖案水粉童話（Folk Pattern Gouache Tale）雙主題台灣辦公日曆（115–118年）',
           theme_color: '#FAF3E8',
           background_color: '#FAF3E8',
           display: 'standalone',

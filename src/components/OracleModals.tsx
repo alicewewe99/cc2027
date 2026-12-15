@@ -401,13 +401,13 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
               <div className="w-36 h-36 rounded-[28px] overflow-hidden shadow-xl border-2 border-[#D99B26]/60">
                 <ArtworkImage
                   src={ASSET_PATHS.desktopIcon}
-                  alt="貓熊與花栗鼠拿著月曆的上半身桌面圖示"
+                  alt="可愛卡通的貓熊與花栗鼠聖誕節梵谷名畫冒險上半身民俗圖案水粉童話桌面圖示"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <p className="font-display text-sm font-bold mt-3">栗熊月曆 · 桌面圖示</p>
+              <p className="font-display text-sm font-bold mt-3">栗熊月曆 · 民俗圖案水粉童話圖示</p>
               <p className="text-xs opacity-80 mt-1 leading-relaxed">
-                貓熊與花栗鼠雙人組拿著月曆的民谷圖案水粉童話圖示，支援網路 PWA 離線使用與一鍵加入主畫面。
+                可愛卡通的貓熊與花栗鼠聖誕節梵谷名畫冒險（上半身），以民俗圖案水粉、裝飾花卉、暖紅赭金與紋理紙質感繪製，支援 PWA 離線使用與加入桌面。
               </p>
             </div>
             <div className="space-y-2.5">

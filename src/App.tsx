@@ -201,7 +201,7 @@ export default function App() {
     playCuteSound(soundEnabled, 'flip');
     setTheme((prev) => {
       const next = prev === 'folk' ? 'starry' : 'folk';
-      showToast(next === 'starry' ? '已切換至星夜水彩奇想風格' : '已切換至民谷圖案水粉童話風格');
+      showToast(next === 'starry' ? '已切換至星夜水粉童話風格' : '已切換至民俗圖案水粉童話風格');
       return next;
     });
   };
@@ -778,7 +778,7 @@ export default function App() {
             <button
               type="button"
               onClick={toggleTheme}
-              title="切換民谷水粉 / 星夜水彩風格"
+              title="切換民俗圖案水粉童話 / 星夜水粉童話風格"
               className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 isStarry
                   ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F4C95D] hover:bg-[#253568]'
@@ -786,7 +786,7 @@ export default function App() {
               }`}
             >
               {isStarry ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">{isStarry ? '水粉童話' : '星夜水彩'}</span>
+              <span className="hidden sm:inline">{isStarry ? '民俗水粉' : '星夜童話'}</span>
             </button>
 
             <button
@@ -822,7 +822,7 @@ export default function App() {
               mobileView !== 'calendar' ? 'hidden lg:block' : 'block'
             }`}
           >
-            {/* 007 Bangkok Masterpiece Adventure Banner */}
+            {/* Folk Pattern Gouache Tale Banner */}
             <div
               className={`relative rounded-3xl overflow-hidden border shadow-sm ${
                 isStarry
@@ -832,11 +832,11 @@ export default function App() {
             >
               <div className="relative h-36 sm:h-44 w-full overflow-hidden">
                 <ArtworkImage
-                  src={isStarry ? ASSET_PATHS.starryNight : ASSET_PATHS.bangkokFolk}
+                  src={isStarry ? ASSET_PATHS.folkNightBanner : ASSET_PATHS.folkDayBanner}
                   alt={
                     isStarry
-                      ? '貓熊與花栗鼠在星夜水彩天空下仰望燈籠與繁星'
-                      : '花栗鼠與貓熊 007 曼谷名畫大冒險民谷水粉插畫'
+                      ? '民俗圖案水粉童話風格：可愛卡通貓熊與花栗鼠在梵谷星夜雪景小鎮聖誕冒險'
+                      : '民俗圖案水粉童話風格：可愛卡通貓熊與花栗鼠在梵谷向日葵暖紅赭金畫廊聖誕冒險'
                   }
                   className="w-full h-full object-cover"
                 />
@@ -844,11 +844,11 @@ export default function App() {
                 <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-3 text-white">
                   <div className="min-w-0">
                     <h1 className="font-display text-lg sm:text-2xl font-bold leading-tight text-balance">
-                      花栗鼠・貓熊 007 曼谷名畫大冒險
+                      民俗圖案水粉童話 · 貓熊花栗鼠聖誕梵谷冒險
                     </h1>
                     <p className="text-xs text-white/85 mt-1 truncate">
                       民國 {rocYear} 年行政院辦公日曆 · 農曆廿四節氣 ·{' '}
-                      {isStarry ? '星夜水彩奇想' : '民谷圖案水粉童話'}
+                      {isStarry ? '星夜水粉童話' : '民俗水粉暖紅赭金'}
                     </p>
                   </div>
                   <button
@@ -859,7 +859,7 @@ export default function App() {
                     }}
                     className="px-3 py-2 rounded-xl bg-[#F4C95D] text-[#111936] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F7D77E] transition-colors"
                   >
-                    007 密報
+                    童話密報
                   </button>
                 </div>
               </div>
@@ -875,7 +875,11 @@ export default function App() {
             >
               <FolkCornerFloral
                 theme={theme}
-                className="w-16 h-16 absolute -top-2 -right-2 opacity-65"
+                className="w-16 h-16 absolute -top-2 -right-2 opacity-70"
+              />
+              <FolkCornerFloral
+                theme={theme}
+                className="w-14 h-14 absolute -bottom-2 -left-2 rotate-180 opacity-45"
               />
 
               {/* Month & Year Controls */}
@@ -1276,14 +1280,14 @@ export default function App() {
               >
                 <ArtworkImage
                   src={ASSET_PATHS.desktopIcon}
-                  alt="貓熊與花栗鼠拿著月曆上半身桌面圖示"
+                  alt="可愛卡通的貓熊與花栗鼠聖誕節梵谷名畫冒險上半身民俗圖案水粉童話桌面圖示"
                   className="w-full h-full object-cover"
                 />
               </button>
               <div className="min-w-0 flex-1">
-                <h2 className="font-display text-sm font-bold truncate">桌面圖示 · 網路 PWA</h2>
+                <h2 className="font-display text-sm font-bold truncate">桌面圖示 · 民俗水粉童話</h2>
                 <p className="text-[11px] opacity-75 mt-0.5 leading-snug">
-                  貓熊與花栗鼠雙人組拿著月曆，支援離線開啟與加入桌面。
+                  可愛卡通貓熊與花栗鼠聖誕節梵谷名畫冒險（上半身），暖紅赭金與手繪紋理紙質感。
                 </p>
                 <div className="mt-2 flex items-center gap-2">
                   <button

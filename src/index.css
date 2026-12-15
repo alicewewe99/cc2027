@@ -21,28 +21,43 @@
   font-family: var(--font-display);
 }
 
-/* Subtle cotton gouache paper grain texture */
+/* Folk Pattern Gouache Tale — warm reds, golden ochres & textured cotton paper */
 .paper-grain-folk {
   background-color: #FAF3E8;
   background-image:
-    radial-gradient(circle at 15% 15%, rgba(184, 58, 45, 0.045) 0%, transparent 45%),
-    radial-gradient(circle at 85% 80%, rgba(217, 155, 38, 0.06) 0%, transparent 45%),
+    radial-gradient(circle at 12% 14%, rgba(184, 58, 45, 0.1) 0%, transparent 40%),
+    radial-gradient(circle at 86% 16%, rgba(217, 155, 38, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 82% 86%, rgba(61, 107, 82, 0.08) 0%, transparent 45%),
     repeating-linear-gradient(
       0deg,
-      rgba(92, 58, 30, 0.015) 0px,
-      rgba(92, 58, 30, 0.015) 1px,
+      rgba(122, 62, 34, 0.022) 0px,
+      rgba(122, 62, 34, 0.022) 1px,
       transparent 1px,
-      transparent 3px
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(217, 155, 38, 0.018) 0px,
+      rgba(217, 155, 38, 0.018) 1px,
+      transparent 1px,
+      transparent 6px
     );
 }
 
-/* Starry Night Watercolour Whimsy paper wash */
+/* Starry Night Folk Gouache — deep cobalt sky, ochre stars & gouache paper grain */
 .paper-grain-starry {
   background-color: #111936;
   background-image:
-    radial-gradient(circle at 20% 20%, rgba(244, 201, 93, 0.09) 0%, transparent 40%),
-    radial-gradient(circle at 82% 18%, rgba(59, 130, 246, 0.14) 0%, transparent 45%),
-    radial-gradient(circle at 50% 85%, rgba(184, 58, 45, 0.1) 0%, transparent 45%);
+    radial-gradient(circle at 20% 16%, rgba(244, 201, 93, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 78% 18%, rgba(59, 130, 246, 0.18) 0%, transparent 44%),
+    radial-gradient(circle at 46% 84%, rgba(224, 109, 83, 0.12) 0%, transparent 45%),
+    repeating-linear-gradient(
+      -15deg,
+      rgba(244, 201, 93, 0.02) 0px,
+      rgba(244, 201, 93, 0.02) 1px,
+      transparent 1px,
+      transparent 5px
+    );
 }
 
 .tabular-nums {
