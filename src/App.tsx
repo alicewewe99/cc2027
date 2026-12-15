@@ -128,6 +128,9 @@ export default function App() {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const touchStartXRef = useRef<number>(0);
+  const lastSyncedDateRef = useRef<string>(
+    `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`
+  );
 
   const isStarry = theme === 'starry';
 
@@ -162,26 +165,28 @@ export default function App() {
   }, [customStickers]);
 
   useEffect(() => {
-    const syncToCurrentDateIfChanged = () => {
+    const syncToSystemDate = () => {
       if (document.visibilityState === 'hidden') return;
       const now = new Date();
-      setToday((prev) => {
-        const changedDay =
-          prev.getFullYear() !== now.getFullYear() ||
-          prev.getMonth() !== now.getMonth() ||
-          prev.getDate() !== now.getDate();
-        if (!changedDay) return prev;
-        setCurrentYear(Math.min(2029, Math.max(2026, now.getFullYear())));
-        setCurrentMonth(now.getMonth());
-        return now;
-      });
+      const nextKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+      if (nextKey === lastSyncedDateRef.current) return;
+
+      lastSyncedDateRef.current = nextKey;
+      setToday(now);
+      setCurrentYear(Math.min(2029, Math.max(2026, now.getFullYear())));
+      setCurrentMonth(now.getMonth());
     };
 
-    document.addEventListener('visibilitychange', syncToCurrentDateIfChanged);
-    window.addEventListener('focus', syncToCurrentDateIfChanged);
+    syncToSystemDate();
+    const timerId = window.setInterval(syncToSystemDate, 15000);
+    document.addEventListener('visibilitychange', syncToSystemDate);
+    window.addEventListener('focus', syncToSystemDate);
+    window.addEventListener('pageshow', syncToSystemDate);
     return () => {
-      document.removeEventListener('visibilitychange', syncToCurrentDateIfChanged);
-      window.removeEventListener('focus', syncToCurrentDateIfChanged);
+      window.clearInterval(timerId);
+      document.removeEventListener('visibilitychange', syncToSystemDate);
+      window.removeEventListener('focus', syncToSystemDate);
+      window.removeEventListener('pageshow', syncToSystemDate);
     };
   }, []);
 
@@ -240,9 +245,12 @@ export default function App() {
 
   const goToToday = () => {
     playCuteSound(soundEnabled, 'flip');
-    const y = Math.min(2029, Math.max(2026, today.getFullYear()));
+    const now = new Date();
+    lastSyncedDateRef.current = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+    setToday(now);
+    const y = Math.min(2029, Math.max(2026, now.getFullYear()));
     setCurrentYear(y);
-    setCurrentMonth(today.getMonth());
+    setCurrentMonth(now.getMonth());
     setMobileView('calendar');
     showToast('已回到今天');
   };
@@ -320,10 +328,11 @@ export default function App() {
   };
 
   const handleCopyToday = () => {
+    const now = new Date();
     const todayText = formatCopyDateText(
-      today.getFullYear(),
-      today.getMonth() + 1,
-      today.getDate()
+      now.getFullYear(),
+      now.getMonth() + 1,
+      now.getDate()
     );
     copyTextToClipboard(todayText, `已複製當天：${todayText}`);
   };
