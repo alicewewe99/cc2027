@@ -309,11 +309,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
               })}
             </div>
 
-            <div
-              className={`grid gap-1.5 ${
-                stickerTab === 'daily' ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-4'
-              }`}
-            >
+            <div className="grid grid-cols-4 gap-1.5">
               {STICKER_LIST.filter((s) => s.theme === stickerTab).map((sticker) => {
                 const active = stickers.includes(sticker.id);
                 return (

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Sticker, X } from 'lucide-react';
 import type { StickerThemeId, ThemeMode } from '../types/calendar';
 import { STICKER_LIST, STICKER_MAP, STICKER_THEMES, StickerSvg } from './StickerArt';
+import { FolkCornerFloral } from './FolkArtwork';
 
 interface CalendarStickerBarProps {
   theme: ThemeMode;
@@ -23,12 +24,16 @@ export const CalendarStickerBar: React.FC<CalendarStickerBarProps> = ({
 
   return (
     <div
-      className={`mt-3 rounded-2xl border p-2.5 sm:p-3 transition-colors ${
+      className={`relative mt-3 rounded-2xl border p-2.5 sm:p-3 transition-colors overflow-hidden ${
         isStarry
-          ? 'bg-[#121B3A]/85 border-[#F4C95D]/20 text-[#F8F4EC]'
-          : 'bg-[#F5EBD9]/70 border-[#7A3E22]/15 text-[#2B1810]'
+          ? 'bg-[#121B3A]/90 border-[#F4C95D]/25 text-[#F8F4EC]'
+          : 'bg-[#F6EBD6]/85 border-[#B83A2D]/20 text-[#2B1810]'
       }`}
     >
+      <FolkCornerFloral
+        theme={theme}
+        className="w-10 h-10 absolute -bottom-1.5 -right-1.5 opacity-40"
+      />
       {/* Top Bar: Title + Theme Tabs + Collapse */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 flex-wrap">
@@ -121,11 +126,11 @@ export const CalendarStickerBar: React.FC<CalendarStickerBarProps> = ({
                         ? 'bg-[#283B73] border-[#F4C95D] ring-2 ring-[#F4C95D]/60 scale-[1.03]'
                         : 'bg-[#FCEAE6] border-[#B83A2D] ring-2 ring-[#B83A2D]/40 scale-[1.03]'
                       : isStarry
-                        ? 'bg-[#1D2A54]/85 border-[#F4C95D]/15 hover:bg-[#243466]'
-                        : 'bg-white/90 border-[#7A3E22]/12 hover:bg-white'
+                        ? 'bg-[#1D2A54]/85 border-[#F4C95D]/20 hover:bg-[#243466]'
+                        : 'bg-[#FFF9EE] border-[#D99B26]/25 hover:bg-[#FFFDF8]'
                   }`}
                 >
-                  <StickerSvg stickerId={sticker.id} className="w-7 h-7 sm:w-8 sm:h-8" />
+                  <StickerSvg stickerId={sticker.id} className="w-8 h-8 sm:w-9 sm:h-9" />
                   <span className="text-[10px] font-bold leading-tight truncate max-w-full">
                     {sticker.label}
                   </span>
