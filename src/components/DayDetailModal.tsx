@@ -188,7 +188,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
             <span aria-hidden="true" className="mx-1.5">
               ·
             </span>
-            <span>{holiday.name || '平常日，適合展開 007 聖誕氣球糖果屋冒險計畫'}</span>
+            <span>{holiday.name || '平常日，適合在溫暖童話時光寫下生活小確幸'}</span>
           </div>
 
           {/* Special Marks */}

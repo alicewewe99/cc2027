@@ -21,9 +21,9 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: '花栗鼠貓熊月曆 — 民俗圖案水粉童話',
+          name: '花栗鼠貓熊月曆 — 溫暖復古水粉童話風',
           short_name: '栗熊月曆',
-          description: '民俗圖案水粉童話（Folk Pattern Gouache Tale）007 聖誕氣球糖果屋冒險雙主題台灣辦公日曆（115–118年）',
+          description: '溫暖復古水粉童話風（Vintage Kawaii Gouache Watercolor）雙主題台灣辦公日曆（115–118年）',
           theme_color: '#FAF3E8',
           background_color: '#FAF3E8',
           display: 'standalone',

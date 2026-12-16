@@ -398,16 +398,16 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
               </button>
             </div>
             <div className="my-4 flex flex-col items-center text-center">
-              <div className="w-36 h-36 rounded-[28px] overflow-hidden shadow-xl border-2 border-[#D99B26]/60">
+              <div className="w-36 h-36 rounded-[28px] overflow-hidden shadow-xl border-2 border-[#4A2511]/40 dark:border-[#F4C95D]/50">
                 <ArtworkImage
                   src={ASSET_PATHS.desktopIcon}
-                  alt="可愛卡通版的貓熊與花栗鼠聖誕節 007 冒險上半身民俗圖案水粉童話桌面圖示"
+                  alt="溫暖復古水粉童話風 Q版貓熊與花栗鼠戴聖誕帽圍巾捧月曆桌面圖示"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <p className="font-display text-sm font-bold mt-3">栗熊月曆 · 聖誕 007 冒險圖示</p>
+              <p className="font-display text-sm font-bold mt-3">栗熊月曆 · 溫暖復古水粉童話圖示</p>
               <p className="text-xs opacity-80 mt-1 leading-relaxed">
-                可愛卡通版的貓熊與花栗鼠聖誕節 007 冒險（上半身），以民俗圖案水粉、裝飾花卉、暖紅赭金與紋理紙質感繪製，支援 PWA 離線使用與加入桌面。
+                溫暖復古水粉童話風（Vintage Kawaii Gouache Watercolor），粗咖啡色繪本描邊的 Q 版貓熊與花栗鼠捧著聖誕月曆，搭配雪花、燈飾與松果節慶細節，支援 PWA 離線使用。
               </p>
             </div>
             <div className="space-y-2.5">

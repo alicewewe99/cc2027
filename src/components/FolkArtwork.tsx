@@ -4,9 +4,9 @@ import type { ThemeMode } from '../types/calendar';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 export const ASSET_PATHS = {
-  desktopIcon: '/src/assets/images/folk_xmas_007_icon_1797382265947.jpg',
-  folkDayBanner: '/src/assets/images/folk_007_candy_day_1797382267325.jpg',
-  folkNightBanner: '/src/assets/images/folk_007_candy_night_1797382267621.jpg',
+  desktopIcon: '/assets/aistudio/A0923AAD-3491-4D83-8B81-3295D20E89BE_a81f3582.png',
+  folkDayBanner: '/src/assets/images/vintage_kawaii_gouache_day_1797430486673.jpg',
+  folkNightBanner: '/src/assets/images/vintage_kawaii_gouache_night_1797430486868.jpg',
 } as const;
 
 export const ArtworkImage: React.FC<{
@@ -18,16 +18,16 @@ export const ArtworkImage: React.FC<{
   src,
   alt,
   className = '',
-  fallbackLabel = '民俗圖案水粉童話 · 貓熊與花栗鼠 007 聖誕氣球糖果屋冒險',
+  fallbackLabel = '溫暖復古水粉童話風 · 花栗鼠與貓熊聖誕月曆',
 }) => {
   const [failed, setFailed] = useState(false);
 
   if (failed) {
     return (
       <div
-        className={`flex items-center justify-center bg-gradient-to-br from-[#B83A2D]/15 via-[#D99B26]/20 to-[#3D6B52]/15 text-center p-4 ${className}`}
+        className={`flex items-center justify-center bg-gradient-to-br from-[#B83A2D]/15 via-[#F4C95D]/20 to-[#2E5E44]/15 text-center p-4 ${className}`}
       >
-        <span className="font-display text-xs font-semibold text-[#5C3A1E]">
+        <span className="font-display text-xs font-semibold text-[#4A2511]">
           {fallbackLabel}
         </span>
       </div>
@@ -49,9 +49,10 @@ export const FolkCornerFloral: React.FC<{
   theme: ThemeMode;
   className?: string;
 }> = ({ theme, className = '' }) => {
+  const outline = theme === 'starry' ? '#F4C95D' : '#4A2511';
   const petal = theme === 'starry' ? '#E06D53' : '#B83A2D';
-  const leaf = theme === 'starry' ? '#6B9AC4' : '#3D6B52';
-  const center = theme === 'starry' ? '#F4C95D' : '#D99B26';
+  const leaf = theme === 'starry' ? '#4C8B6A' : '#2E5E44';
+  const center = theme === 'starry' ? '#F4C95D' : '#E8B243';
 
   return (
     <svg
@@ -62,37 +63,32 @@ export const FolkCornerFloral: React.FC<{
       <path
         d="M12 74 C22 46, 42 28, 72 16"
         fill="none"
-        stroke={leaf}
-        strokeWidth="2.5"
+        stroke={outline}
+        strokeWidth="2.8"
         strokeLinecap="round"
       />
       <path
-        d="M22 24 C29 14, 43 15, 46 24 C47 30, 40 33, 36 29"
+        d="M12 74 C22 46, 42 28, 72 16"
         fill="none"
-        stroke={center}
+        stroke={leaf}
         strokeWidth="1.8"
         strokeLinecap="round"
-        opacity="0.82"
       />
-      <ellipse cx="27" cy="52" rx="9.5" ry="4" transform="rotate(-35 27 52)" fill={leaf} opacity="0.88" />
-      <ellipse cx="46" cy="36" rx="8.5" ry="3.5" transform="rotate(-25 46 36)" fill={leaf} opacity="0.88" />
-      <ellipse cx="20" cy="36" rx="7.5" ry="3.5" transform="rotate(20 20 36)" fill={leaf} opacity="0.75" />
-      {/* Folk Tulip Bud */}
-      <path d="M36 60 C32 54, 34 48, 40 48 C43 52, 41 58, 36 60 Z" fill={petal} opacity="0.9" />
-      <path d="M40 48 C46 48, 48 54, 44 60 C39 58, 37 52, 40 48 Z" fill={center} opacity="0.88" />
-      {/* Main Gouache Blossom */}
+      <ellipse cx="27" cy="52" rx="9.5" ry="4.2" transform="rotate(-35 27 52)" fill={leaf} stroke={outline} strokeWidth="1.4" />
+      <ellipse cx="46" cy="36" rx="8.5" ry="3.8" transform="rotate(-25 46 36)" fill={leaf} stroke={outline} strokeWidth="1.4" />
+      <ellipse cx="20" cy="36" rx="7.5" ry="3.5" transform="rotate(20 20 36)" fill={leaf} stroke={outline} strokeWidth="1.3" />
+      {/* Vintage Gouache Holly & Flower */}
       <g transform="translate(62, 22)">
-        <circle cx="0" cy="-8" r="5.2" fill={petal} opacity="0.94" />
-        <circle cx="7.5" cy="-2.5" r="5.2" fill={petal} opacity="0.94" />
-        <circle cx="4.5" cy="6.5" r="5.2" fill={petal} opacity="0.94" />
-        <circle cx="-4.5" cy="6.5" r="5.2" fill={petal} opacity="0.94" />
-        <circle cx="-7.5" cy="-2.5" r="5.2" fill={petal} opacity="0.94" />
-        <circle cx="0" cy="0" r="4.5" fill={center} />
-        <circle cx="0" cy="0" r="1.8" fill={petal} />
+        <circle cx="0" cy="-7.5" r="5" fill={petal} stroke={outline} strokeWidth="1.3" />
+        <circle cx="7.2" cy="-2.2" r="5" fill={petal} stroke={outline} strokeWidth="1.3" />
+        <circle cx="4.4" cy="6.2" r="5" fill={petal} stroke={outline} strokeWidth="1.3" />
+        <circle cx="-4.4" cy="6.2" r="5" fill={petal} stroke={outline} strokeWidth="1.3" />
+        <circle cx="-7.2" cy="-2.2" r="5" fill={petal} stroke={outline} strokeWidth="1.3" />
+        <circle cx="0" cy="0" r="4.2" fill={center} stroke={outline} strokeWidth="1.2" />
       </g>
-      <circle cx="15" cy="64" r="3" fill={petal} opacity="0.9" />
-      <circle cx="54" cy="46" r="2.4" fill={center} opacity="0.92" />
-      <circle cx="28" cy="18" r="2" fill={petal} opacity="0.8" />
+      <circle cx="15" cy="64" r="3.2" fill={petal} stroke={outline} strokeWidth="1.2" />
+      <circle cx="53" cy="48" r="2.8" fill={center} stroke={outline} strokeWidth="1.1" />
+      <circle cx="32" cy="20" r="2.5" fill={petal} stroke={outline} strokeWidth="1.1" />
     </svg>
   );
 };
@@ -163,12 +159,12 @@ export const PWAInstallButton: React.FC<{
             <div className="mt-4 flex items-center gap-3">
               <img
                 src="/pwa-192x192.png"
-                alt="可愛卡通貓熊與花栗鼠聖誕節 007 冒險上半身民俗圖案水粉桌面圖示"
+                alt="溫暖復古水粉童話風 Q版貓熊與花栗鼠捧月曆桌面圖示"
                 className="w-16 h-16 rounded-2xl object-cover shadow-md border border-black/10 shrink-0"
               />
               <p className="text-xs leading-relaxed opacity-85">
                 {isIOS
-                  ? '在 Safari 瀏覽器底部點選「分享」按鈕，再選擇「加入主畫面」，即可擁有可愛卡通貓熊與花栗鼠聖誕節 007 冒險上半身民俗水粉桌面圖示並支援離線瀏覽。'
+                  ? '在 Safari 瀏覽器底部點選「分享」按鈕，再選擇「加入主畫面」，即可擁有溫暖復古水粉童話風的 Q 版貓熊花栗鼠聖誕桌面圖示並支援離線瀏覽。'
                   : '在 Chrome / Edge 網址列右側點選「安裝應用程式」圖示，或透過瀏覽器選單選擇「將此頁面安裝為應用程式」。'}
               </p>
             </div>
