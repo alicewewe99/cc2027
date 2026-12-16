@@ -835,12 +835,12 @@ export default function App() {
                   src={isStarry ? ASSET_PATHS.folkNightBanner : ASSET_PATHS.folkDayBanner}
                   alt={
                     isStarry
-                      ? '民俗圖案水粉童話風格：可愛卡通貓熊與花栗鼠在梵谷星夜雪景小鎮聖誕冒險'
-                      : '民俗圖案水粉童話風格：可愛卡通貓熊與花栗鼠在梵谷向日葵暖紅赭金畫廊聖誕冒險'
+                      ? '民俗圖案水粉童話風格：可愛卡通花栗鼠與貓熊開心地在星夜裡搭乘 007 聖誕熱氣球飛向發光糖果屋'
+                      : '民俗圖案水粉童話風格：可愛卡通花栗鼠與貓熊開心地參加 007 聖誕氣球糖果屋大冒險'
                   }
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
                 <h1 className="sr-only">花栗鼠貓熊月曆</h1>
                 <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-3 text-white">
                   <p className="text-xs font-medium text-white/95 min-w-0 truncate">
@@ -854,7 +854,7 @@ export default function App() {
                     }}
                     className="px-3 py-2 rounded-xl bg-[#F4C95D] text-[#111936] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F7D77E] transition-colors"
                   >
-                    童話密報
+                    007 密報
                   </button>
                 </div>
               </div>
@@ -1275,14 +1275,14 @@ export default function App() {
               >
                 <ArtworkImage
                   src={ASSET_PATHS.desktopIcon}
-                  alt="可愛卡通的貓熊與花栗鼠聖誕節梵谷名畫冒險上半身民俗圖案水粉童話桌面圖示"
+                  alt="可愛卡通版的貓熊與花栗鼠聖誕節 007 冒險上半身民俗圖案水粉桌面圖示"
                   className="w-full h-full object-cover"
                 />
               </button>
               <div className="min-w-0 flex-1">
-                <h2 className="font-display text-sm font-bold truncate">桌面圖示 · 民俗水粉童話</h2>
+                <h2 className="font-display text-sm font-bold truncate">桌面圖示 · 聖誕 007 冒險</h2>
                 <p className="text-[11px] opacity-75 mt-0.5 leading-snug">
-                  可愛卡通貓熊與花栗鼠聖誕節梵谷名畫冒險（上半身），暖紅赭金與手繪紋理紙質感。
+                  可愛卡通版的貓熊與花栗鼠聖誕節 007 冒險（上半身），民俗圖案水粉暖紅赭金紋理紙風格。
                 </p>
                 <div className="mt-2 flex items-center gap-2">
                   <button
