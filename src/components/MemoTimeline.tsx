@@ -37,8 +37,8 @@ const FILTER_TABS: {
     icon: <ListFilter className="w-3.5 h-3.5" />,
     swatchFolk: 'bg-[#7A3E22]',
     swatchStarry: 'bg-[#F4C95D]',
-    activeFolk: 'bg-[#2B1810] text-[#FFFBF4]',
-    activeStarry: 'bg-[#F4C95D] text-[#111936]',
+    activeFolk: 'bg-[#4A2511] text-[#FFFBF4]',
+    activeStarry: 'bg-[#F4C95D] text-[#2B1810]',
   },
   {
     id: 'idea',
@@ -47,25 +47,25 @@ const FILTER_TABS: {
     swatchFolk: 'bg-[#D99B26]',
     swatchStarry: 'bg-[#F4C95D]',
     activeFolk: 'bg-[#D99B26] text-[#FFFBF4]',
-    activeStarry: 'bg-[#D99B26] text-[#111936]',
+    activeStarry: 'bg-[#D99B26] text-[#2B1810]',
   },
   {
     id: 'work',
     label: '工作',
     icon: <Briefcase className="w-3.5 h-3.5" />,
     swatchFolk: 'bg-[#3D6B52]',
-    swatchStarry: 'bg-[#60A5FA]',
+    swatchStarry: 'bg-[#86DFB2]',
     activeFolk: 'bg-[#3D6B52] text-[#FFFBF4]',
-    activeStarry: 'bg-[#2C5D8F] text-[#F8F4EC]',
+    activeStarry: 'bg-[#3D6B52] text-[#FAF3E8]',
   },
   {
     id: 'memo',
     label: '備忘錄',
     icon: <NotebookPen className="w-3.5 h-3.5" />,
     swatchFolk: 'bg-[#B83A2D]',
-    swatchStarry: 'bg-[#E06D53]',
+    swatchStarry: 'bg-[#F28C7D]',
     activeFolk: 'bg-[#B83A2D] text-[#FFFBF4]',
-    activeStarry: 'bg-[#B83A2D] text-[#FFFBF4]',
+    activeStarry: 'bg-[#B83A2D] text-[#FAF3E8]',
   },
 ];
 
@@ -83,21 +83,21 @@ const BUBBLE_STYLES: Record<
     label: '點子',
     folkBox: 'bg-[#FBF0D4] border-[#D99B26]/50 text-[#452B08]',
     folkHeader: 'text-[#9C650C]',
-    starryBox: 'bg-[#362C17] border-[#F4C95D]/45 text-[#FDF3D7]',
+    starryBox: 'bg-[#3A2E16] border-[#F4C95D]/45 text-[#FDF3D7]',
     starryHeader: 'text-[#F4C95D]',
   },
   work: {
     label: '工作',
     folkBox: 'bg-[#E3EFE9] border-[#3D6B52]/45 text-[#173324]',
     folkHeader: 'text-[#28543C]',
-    starryBox: 'bg-[#17324D] border-[#60A5FA]/45 text-[#E8F2FC]',
-    starryHeader: 'text-[#7CC4FA]',
+    starryBox: 'bg-[#1B382C] border-[#86DFB2]/45 text-[#E3F5EB]',
+    starryHeader: 'text-[#86DFB2]',
   },
   memo: {
     label: '備忘錄',
     folkBox: 'bg-[#FCE8E4] border-[#B83A2D]/40 text-[#4A1812]',
     folkHeader: 'text-[#A32E22]',
-    starryBox: 'bg-[#3B1E2E] border-[#E06D53]/45 text-[#FFE8E3]',
+    starryBox: 'bg-[#3F1F24] border-[#F28C7D]/45 text-[#FFE8E3]',
     starryHeader: 'text-[#F49B88]',
   },
 };
@@ -171,7 +171,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
       {/* Category Segmented Tabs (全部 / 點子 / 工作 / 備忘錄) */}
       <div
         className={`flex items-center gap-1.5 overflow-x-auto pb-2.5 border-b ${
-          isStarry ? 'border-[#F4C95D]/15' : 'border-[#7A3E22]/12'
+          isStarry ? 'border-[#F4C95D]/20' : 'border-[#4A2511]/18'
         }`}
       >
         {FILTER_TABS.map((tab) => {
@@ -187,8 +187,8 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
                     ? tab.activeStarry
                     : tab.activeFolk
                   : isStarry
-                    ? 'bg-[#1D2A54] text-[#D8DEC8] hover:bg-[#253568]'
-                    : 'bg-[#EFE3D0] text-[#5C3A1E] hover:bg-[#E7D6BC]'
+                    ? 'bg-[#1F2D59] text-[#E5E9F4] hover:bg-[#283970]'
+                    : 'bg-[#F5EBD9] text-[#5C3A1E] hover:bg-[#EADBC3]'
               }`}
             >
               {tab.id !== 'all' && (
@@ -213,7 +213,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
             <p className={`font-display text-sm font-bold ${isStarry ? 'text-[#F4C95D]' : 'text-[#7A3E22]'}`}>
               尚無即時備忘錄
             </p>
-            <p className={`text-xs mt-1.5 leading-relaxed ${isStarry ? 'text-[#B8C4E0]' : 'text-[#6E4D36]'}`}>
+            <p className={`text-xs mt-1.5 leading-relaxed ${isStarry ? 'text-[#C4CEE3]' : 'text-[#6E4D36]'}`}>
               選擇「點子」、「工作」或「備忘錄」分類後輸入內容，會以不同色塊泡泡呈現。
             </p>
           </div>
@@ -222,15 +222,15 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
             <div key={dateKey} className="space-y-2.5">
               {/* Unboxed Clean Date Divider */}
               <div className="flex items-center gap-2">
-                <div className={`h-px flex-1 ${isStarry ? 'bg-[#F4C95D]/15' : 'bg-[#7A3E22]/12'}`} />
+                <div className={`h-px flex-1 ${isStarry ? 'bg-[#F4C95D]/22' : 'bg-[#4A2511]/18'}`} />
                 <span
                   className={`text-[11px] font-bold tracking-wide tabular-nums ${
-                    isStarry ? 'text-[#F4C95D]/85' : 'text-[#7A3E22]/85'
+                    isStarry ? 'text-[#F4C95D]' : 'text-[#7A3E22]'
                   }`}
                 >
                   {formatDatePillLabel(dateKey, referenceYear)}
                 </span>
-                <div className={`h-px flex-1 ${isStarry ? 'bg-[#F4C95D]/15' : 'bg-[#7A3E22]/12'}`} />
+                <div className={`h-px flex-1 ${isStarry ? 'bg-[#F4C95D]/22' : 'bg-[#4A2511]/18'}`} />
               </div>
 
               {items.map((item) => {
@@ -239,7 +239,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
                     <div
                       key={item.id}
                       className={`flex items-center justify-center gap-2 text-[11px] py-1 ${
-                        isStarry ? 'text-[#9AA8CC]' : 'text-[#8C6A50]'
+                        isStarry ? 'text-[#A9B7D4]' : 'text-[#7A5B44]'
                       }`}
                     >
                       <span>已收回一則訊息 · {item.time}</span>
@@ -284,7 +284,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
 
                     <div
                       className={`flex items-center gap-3 mt-1 ml-1 text-[11px] font-medium ${
-                        isStarry ? 'text-[#A9B7D9]' : 'text-[#7A5942]'
+                        isStarry ? 'text-[#C4CEE3]' : 'text-[#6E4D36]'
                       }`}
                     >
                       <button
@@ -321,7 +321,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
       {editingTarget && (
         <div
           className={`mb-2 px-3 py-1.5 rounded-xl flex items-center justify-between text-xs font-bold ${
-            isStarry ? 'bg-[#263669] text-[#F4C95D]' : 'bg-[#EFE3D0] text-[#7A3E22]'
+            isStarry ? 'bg-[#3A2E16] text-[#F4C95D]' : 'bg-[#FBF0D4] text-[#8C580A]'
           }`}
         >
           <span>正在編輯備忘錄...</span>
@@ -346,8 +346,8 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
           onChange={(e) => setComposeCategory(e.target.value as PrimaryCategory)}
           className={`h-10 px-2 rounded-xl border text-xs font-bold focus:outline-none cursor-pointer shrink-0 ${
             isStarry
-              ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F8F4EC]'
-              : 'bg-[#FFFBF4] border-[#7A3E22]/20 text-[#2B1810]'
+              ? 'bg-[#1F2D59] border-[#F4C95D]/28 text-[#FAF3E8]'
+              : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#3B2114]'
           }`}
         >
           <option value="idea">點子</option>
@@ -370,8 +370,8 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
             placeholder={`輸入「${BUBBLE_STYLES[composeCategory].label}」內容...`}
             className={`w-full h-10 px-3 text-xs rounded-xl border focus:outline-none ${
               isStarry
-                ? 'bg-[#162044] border-[#F4C95D]/25 text-[#F8F4EC] placeholder:text-[#8E9DC4] focus:border-[#F4C95D]'
-                : 'bg-[#FFFBF4] border-[#7A3E22]/20 text-[#2B1810] placeholder:text-[#9A7B63] focus:border-[#B83A2D]'
+                ? 'bg-[#121B3A] border-[#F4C95D]/28 text-[#FAF3E8] placeholder:text-[#8E9DC4] focus:border-[#F4C95D]'
+                : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#3B2114] placeholder:text-[#9A7B63] focus:border-[#B83A2D]'
             }`}
           />
         </div>
@@ -382,8 +382,8 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
           aria-label={editingTarget ? '儲存編輯' : '送出備忘錄'}
           className={`w-10 h-10 rounded-xl flex items-center justify-center transition-transform active:scale-95 shrink-0 cursor-pointer ${
             isStarry
-              ? 'bg-[#F4C95D] text-[#111936] hover:bg-[#F7D77E]'
-              : 'bg-[#3D6B52] text-[#FFFBF4] hover:bg-[#315843]'
+              ? 'bg-[#F4C95D] text-[#2B1810] hover:bg-[#F7D77E]'
+              : 'bg-[#B83A2D] text-[#FFFBF4] hover:bg-[#9E2F23]'
           }`}
         >
           {editingTarget ? <Check className="w-4 h-4" /> : <ArrowUp className="w-4 h-4" />}

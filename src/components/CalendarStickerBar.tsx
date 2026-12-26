@@ -24,10 +24,10 @@ export const CalendarStickerBar: React.FC<CalendarStickerBarProps> = ({
 
   return (
     <div
-      className={`relative mt-3 rounded-2xl border p-2.5 sm:p-3 transition-colors overflow-hidden ${
+      className={`relative mt-3 rounded-2xl border-2 p-2.5 sm:p-3 transition-colors overflow-hidden ${
         isStarry
-          ? 'bg-[#121B3A]/90 border-[#F4C95D]/25 text-[#F8F4EC]'
-          : 'bg-[#F6EBD6]/85 border-[#B83A2D]/20 text-[#2B1810]'
+          ? 'bg-[#121B3A]/92 border-[#F4C95D]/28 text-[#FAF3E8]'
+          : 'bg-[#F5EBD9]/90 border-[#4A2511]/25 text-[#3B2114]'
       }`}
     >
       <FolkCornerFloral
@@ -56,11 +56,11 @@ export const CalendarStickerBar: React.FC<CalendarStickerBarProps> = ({
                   className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? isStarry
-                        ? 'bg-[#F4C95D] border-[#F4C95D] text-[#111936]'
-                        : 'bg-[#B83A2D] border-[#B83A2D] text-[#FFFBF4]'
+                        ? 'bg-[#F4C95D] border-[#F4C95D] text-[#2B1810]'
+                        : 'bg-[#B83A2D] border-[#4A2511]/55 text-[#FFFBF4]'
                       : isStarry
-                        ? 'bg-[#1D2A54] border-[#F4C95D]/15 text-[#D8DEC8] hover:bg-[#253568]'
-                        : 'bg-white border-[#7A3E22]/15 text-[#5C3A1E] hover:bg-[#EFE3D0]'
+                        ? 'bg-[#1F2D59] border-[#F4C95D]/22 text-[#E5E9F4] hover:bg-[#283970]'
+                        : 'bg-[#FFFBF4] border-[#4A2511]/22 text-[#5C3A1E] hover:bg-[#FBF0D9]'
                   }`}
                 >
                   <span className="mr-1">{t.badge}</span>
@@ -78,8 +78,8 @@ export const CalendarStickerBar: React.FC<CalendarStickerBarProps> = ({
               onClick={() => onSelectSticker(null)}
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer transition-colors ${
                 isStarry
-                  ? 'bg-[#E05347] text-[#FFFBF4] hover:bg-[#C94338]'
-                  : 'bg-[#2B1810] text-[#FAF3E8] hover:bg-[#42261A]'
+                  ? 'bg-[#E05347] text-[#FFFBF4] hover:bg-[#C64237]'
+                  : 'bg-[#3B2114] text-[#FAF3E8] hover:bg-[#522F1D]'
               }`}
             >
               <X className="w-3 h-3" />
@@ -92,8 +92,8 @@ export const CalendarStickerBar: React.FC<CalendarStickerBarProps> = ({
             aria-label={expanded ? '收合貼紙系列' : '展開貼紙系列'}
             className={`p-1.5 rounded-xl border text-[11px] font-bold inline-flex items-center gap-0.5 cursor-pointer ${
               isStarry
-                ? 'border-[#F4C95D]/20 hover:bg-[#1D2A54]'
-                : 'border-[#7A3E22]/15 hover:bg-white'
+                ? 'border-[#F4C95D]/28 hover:bg-[#283970]'
+                : 'border-[#4A2511]/25 hover:bg-[#FFFBF4]'
             }`}
           >
             {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -123,11 +123,11 @@ export const CalendarStickerBar: React.FC<CalendarStickerBarProps> = ({
                   className={`py-1.5 px-1 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition-transform active:scale-95 cursor-pointer ${
                     isSelected
                       ? isStarry
-                        ? 'bg-[#283B73] border-[#F4C95D] ring-2 ring-[#F4C95D]/60 scale-[1.03]'
+                        ? 'bg-[#283970] border-[#F4C95D] ring-2 ring-[#F4C95D]/60 scale-[1.03]'
                         : 'bg-[#FCEAE6] border-[#B83A2D] ring-2 ring-[#B83A2D]/40 scale-[1.03]'
                       : isStarry
-                        ? 'bg-[#1D2A54]/85 border-[#F4C95D]/20 hover:bg-[#243466]'
-                        : 'bg-[#FFF9EE] border-[#D99B26]/25 hover:bg-[#FFFDF8]'
+                        ? 'bg-[#1F2D59]/85 border-[#F4C95D]/20 hover:bg-[#283970]'
+                        : 'bg-[#FFFBF4] border-[#4A2511]/20 hover:bg-[#FBF0D9]'
                   }`}
                 >
                   <StickerSvg stickerId={sticker.id} className="w-8 h-8 sm:w-9 sm:h-9" />

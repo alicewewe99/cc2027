@@ -5,8 +5,8 @@ import { usePWAInstall } from '../hooks/usePWAInstall';
 
 export const ASSET_PATHS = {
   desktopIcon: '/src/assets/images/newyear_boy_panda_icon_1798247819883.jpg',
-  folkDayBanner: '/src/assets/images/newyear_vangogh_day_1798247035616.jpg',
-  folkNightBanner: '/src/assets/images/newyear_vangogh_night_1798247035290.jpg',
+  folkDayBanner: '/src/assets/images/romantic_ny_day_banner_1798291185254.jpg',
+  folkNightBanner: '/src/assets/images/romantic_ny_night_banner_1798291185143.jpg',
 } as const;
 
 export const ArtworkImage: React.FC<{
@@ -25,7 +25,7 @@ export const ArtworkImage: React.FC<{
   if (failed) {
     return (
       <div
-        className={`flex items-center justify-center bg-gradient-to-br from-[#B83A2D]/15 via-[#F4C95D]/20 to-[#2E5E44]/15 text-center p-4 ${className}`}
+        className={`flex items-center justify-center bg-gradient-to-br from-[#F4C95D]/28 via-[#FAF3E8] to-[#B83A2D]/18 text-center p-4 ${className}`}
       >
         <span className="font-display text-xs font-semibold text-[#4A2511]">
           {fallbackLabel}
@@ -50,9 +50,9 @@ export const FolkCornerFloral: React.FC<{
   className?: string;
 }> = ({ theme, className = '' }) => {
   const outline = theme === 'starry' ? '#F4C95D' : '#4A2511';
-  const petal = theme === 'starry' ? '#E06D53' : '#B83A2D';
-  const leaf = theme === 'starry' ? '#4C8B6A' : '#2E5E44';
-  const center = theme === 'starry' ? '#F4C95D' : '#E8B243';
+  const petal = theme === 'starry' ? '#E05347' : '#B83A2D';
+  const leaf = theme === 'starry' ? '#86DFB2' : '#3D6B52';
+  const center = theme === 'starry' ? '#FAF3E8' : '#F4C95D';
 
   return (
     <svg
@@ -106,8 +106,8 @@ export const PWAInstallButton: React.FC<{
 
   const btnStyle =
     theme === 'starry'
-      ? 'bg-[#F4C95D] text-[#111936] hover:bg-[#F7D77E]'
-      : 'bg-[#B83A2D] text-[#FFFBF4] hover:bg-[#9E2F23]';
+      ? 'bg-[#F4C95D] text-[#2B1810] border-2 border-[#4A2511]/40 hover:bg-[#F7D77E]'
+      : 'bg-[#B83A2D] text-[#FFFBF4] border-2 border-[#4A2511]/45 hover:bg-[#9E2F23]';
 
   const handleClick = async () => {
     if (isInstallable) {
@@ -141,8 +141,8 @@ export const PWAInstallButton: React.FC<{
           <div
             className={`w-full max-w-sm rounded-2xl p-5 shadow-2xl border ${
               theme === 'starry'
-                ? 'bg-[#182348] border-[#F4C95D]/30 text-[#F8F4EC]'
-                : 'bg-[#FFFBF4] border-[#7A3E22]/20 text-[#2B1810]'
+                ? 'bg-[#172247] border-2 border-[#F4C95D]/40 text-[#FAF3E8]'
+                : 'bg-[#FFFBF4] border-2 border-[#4A2511]/30 text-[#3B2114]'
             }`}
           >
             <div className="flex items-center justify-between pb-3 border-b border-current/10">
@@ -204,8 +204,8 @@ export const OfflineIndicator: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
     <div
       className={`fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold shadow-lg ${
         theme === 'starry'
-          ? 'bg-[#1F2D5A] text-[#F4C95D] border border-[#F4C95D]/30'
-          : 'bg-[#2B1810] text-[#FAF3E8]'
+          ? 'bg-[#1F2D59] text-[#F4C95D] border-2 border-[#F4C95D]/40'
+          : 'bg-[#3B2114] text-[#FAF3E8] border-2 border-[#D99B26]/50'
       }`}
     >
       <WifiOff className="w-3.5 h-3.5 shrink-0" />

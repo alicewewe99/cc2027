@@ -21,13 +21,13 @@
   font-family: var(--font-display);
 }
 
-/* Vintage Kawaii Gouache Watercolor — cream white, warm brown, brick red, forest green & golden cinema glow */
+/* Vintage Kawaii Gouache Watercolor — Cream White, Warm Brown, Brick Red, Forest Green, Golden Yellow */
 .paper-grain-folk {
   background-color: #FAF3E8;
   background-image:
-    radial-gradient(circle at 12% 14%, rgba(184, 58, 45, 0.095) 0%, transparent 42%),
-    radial-gradient(circle at 86% 16%, rgba(244, 201, 93, 0.16) 0%, transparent 44%),
-    radial-gradient(circle at 82% 84%, rgba(46, 94, 68, 0.085) 0%, transparent 45%),
+    radial-gradient(circle at 12% 14%, rgba(244, 201, 93, 0.22) 0%, transparent 44%),
+    radial-gradient(circle at 88% 16%, rgba(184, 58, 45, 0.10) 0%, transparent 42%),
+    radial-gradient(circle at 82% 86%, rgba(61, 107, 82, 0.12) 0%, transparent 45%),
     repeating-linear-gradient(
       0deg,
       rgba(74, 37, 17, 0.022) 0px,
@@ -37,24 +37,24 @@
     ),
     repeating-linear-gradient(
       90deg,
-      rgba(232, 178, 67, 0.018) 0px,
-      rgba(232, 178, 67, 0.018) 1px,
+      rgba(122, 62, 34, 0.018) 0px,
+      rgba(122, 62, 34, 0.018) 1px,
       transparent 1px,
       transparent 6px
     );
 }
 
-/* Vintage Kawaii Snow Night Gouache — cozy indigo night, golden fairy lights & textured watercolor grain */
+/* Starry Night Gouache Watercolor — Deep Indigo with Golden Fireworks, Brick Red & Forest Green glows */
 .paper-grain-starry {
   background-color: #111936;
   background-image:
-    radial-gradient(circle at 18% 14%, rgba(244, 201, 93, 0.17) 0%, transparent 42%),
-    radial-gradient(circle at 80% 18%, rgba(59, 130, 246, 0.18) 0%, transparent 44%),
-    radial-gradient(circle at 46% 84%, rgba(184, 58, 45, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 18% 14%, rgba(244, 201, 93, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 82% 18%, rgba(224, 83, 71, 0.13) 0%, transparent 42%),
+    radial-gradient(circle at 48% 86%, rgba(61, 107, 82, 0.18) 0%, transparent 46%),
     repeating-linear-gradient(
       -12deg,
-      rgba(244, 201, 93, 0.022) 0px,
-      rgba(244, 201, 93, 0.022) 1px,
+      rgba(244, 201, 93, 0.024) 0px,
+      rgba(244, 201, 93, 0.024) 1px,
       transparent 1px,
       transparent 5px
     );
@@ -71,12 +71,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(154, 107, 71, 0.35);
+  background: rgba(122, 62, 34, 0.34);
   border-radius: 9999px;
 }
 
 .starry ::-webkit-scrollbar-thumb {
-  background: rgba(244, 201, 93, 0.35);
+  background: rgba(244, 201, 93, 0.38);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -611,14 +611,14 @@ export default function App() {
         <button
           type="button"
           onClick={() => openOracle('rainbow')}
-          className={`p-3.5 rounded-2xl border text-left transition-transform active:scale-[0.99] flex items-center justify-between cursor-pointer ${
+          className={`p-3.5 rounded-2xl border-2 text-left transition-transform active:scale-[0.99] flex items-center justify-between cursor-pointer ${
             isStarry
-              ? 'bg-[#1D2A54] border-[#F4C95D]/20 hover:bg-[#243466]'
-              : 'bg-[#FFFBF4] border-[#7A3E22]/15 hover:bg-[#F5EBD9]'
+              ? 'bg-[#172247] border-[#F4C95D]/25 hover:bg-[#1F2D59]'
+              : 'bg-[#FFFBF4] border-[#4A2511]/22 hover:bg-[#F5EBD9]'
           }`}
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#D99B26]/20 text-[#C98A1E] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#D99B26]/20 text-[#9C650C] dark:text-[#F4C95D] flex items-center justify-center shrink-0">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
@@ -632,14 +632,14 @@ export default function App() {
         <button
           type="button"
           onClick={() => openOracle('zhenhai')}
-          className={`p-3.5 rounded-2xl border text-left transition-transform active:scale-[0.99] flex items-center justify-between cursor-pointer ${
+          className={`p-3.5 rounded-2xl border-2 text-left transition-transform active:scale-[0.99] flex items-center justify-between cursor-pointer ${
             isStarry
-              ? 'bg-[#1D2A54] border-[#F4C95D]/20 hover:bg-[#243466]'
-              : 'bg-[#FFFBF4] border-[#7A3E22]/15 hover:bg-[#F5EBD9]'
+              ? 'bg-[#172247] border-[#F4C95D]/25 hover:bg-[#1F2D59]'
+              : 'bg-[#FFFBF4] border-[#4A2511]/22 hover:bg-[#FCEAE6]'
           }`}
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#B83A2D]/15 text-[#B83A2D] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#B83A2D]/15 text-[#B83A2D] dark:bg-[#E05347]/20 dark:text-[#F28C7D] flex items-center justify-center shrink-0">
               <ScrollText className="w-4 h-4" />
             </div>
             <div>
@@ -653,14 +653,14 @@ export default function App() {
         <button
           type="button"
           onClick={() => openOracle('guardian')}
-          className={`p-3.5 rounded-2xl border text-left transition-transform active:scale-[0.99] flex items-center justify-between cursor-pointer ${
+          className={`p-3.5 rounded-2xl border-2 text-left transition-transform active:scale-[0.99] flex items-center justify-between cursor-pointer ${
             isStarry
-              ? 'bg-[#1D2A54] border-[#F4C95D]/20 hover:bg-[#243466]'
-              : 'bg-[#FFFBF4] border-[#7A3E22]/15 hover:bg-[#F5EBD9]'
+              ? 'bg-[#172247] border-[#F4C95D]/25 hover:bg-[#1F2D59]'
+              : 'bg-[#FFFBF4] border-[#4A2511]/22 hover:bg-[#E5EFE9]'
           }`}
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#3D6B52]/15 text-[#3D6B52] dark:text-[#86DFB2] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#3D6B52]/15 text-[#28543C] dark:bg-[#86DFB2]/20 dark:text-[#86DFB2] flex items-center justify-center shrink-0">
               <Feather className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -680,10 +680,10 @@ export default function App() {
           playCuteSound(soundEnabled, 'pop');
           setActiveModal('export');
         }}
-        className={`w-full py-3 px-4 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+        className={`w-full py-3 px-4 rounded-2xl border-2 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
           isStarry
-            ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F4C95D] hover:bg-[#243466]'
-            : 'bg-[#F5EBD9] border-[#7A3E22]/20 text-[#2B1810] hover:bg-[#EADBC3]'
+            ? 'bg-[#1F2D59] border-[#F4C95D]/30 text-[#F4C95D] hover:bg-[#283970]'
+            : 'bg-[#F5EBD9] border-[#4A2511]/25 text-[#3B2114] hover:bg-[#EADBC3]'
         }`}
       >
         <Download className="w-4 h-4" />
@@ -695,15 +695,15 @@ export default function App() {
   return (
     <div
       className={`min-h-dvh transition-colors duration-300 ${
-        isStarry ? 'paper-grain-starry text-[#F8F4EC]' : 'paper-grain-folk text-[#2B1810]'
+        isStarry ? 'paper-grain-starry text-[#FAF3E8]' : 'paper-grain-folk text-[#3B2114]'
       }`}
     >
       {/* Top Navigation Bar (Strict 3-Zone Contract) */}
       <header
-        className={`sticky top-0 z-30 border-b backdrop-blur-md ${
+        className={`sticky top-0 z-30 border-b-2 backdrop-blur-md ${
           isStarry
-            ? 'bg-[#111936]/90 border-[#F4C95D]/15'
-            : 'bg-[#FAF3E8]/90 border-[#7A3E22]/15'
+            ? 'bg-[#111936]/92 border-[#F4C95D]/20'
+            : 'bg-[#FAF3E8]/92 border-[#4A2511]/20'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -713,7 +713,7 @@ export default function App() {
             onClick={goToToday}
             className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <div className="w-10 h-10 rounded-xl overflow-hidden border border-[#D99B26]/50 shadow-xs shrink-0">
+            <div className="w-10 h-10 rounded-xl overflow-hidden border-2 border-[#4A2511]/50 dark:border-[#F4C95D]/60 shadow-xs shrink-0">
               <ArtworkImage
                 src={ASSET_PATHS.desktopIcon}
                 alt="貓熊與花栗鼠拿著月曆圖示"
@@ -781,8 +781,8 @@ export default function App() {
               title="切換梵谷向日葵跨年 / 梵谷星夜跨年水粉風格"
               className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 isStarry
-                  ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F4C95D] hover:bg-[#253568]'
-                  : 'bg-[#FFFBF4] border-[#7A3E22]/20 text-[#7A3E22] hover:bg-[#F5EBD9]'
+                  ? 'bg-[#1F2D59] border-[#F4C95D]/30 text-[#F4C95D] hover:bg-[#283970]'
+                  : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#7A3E22] hover:bg-[#F5EBD9]'
               }`}
             >
               {isStarry ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
@@ -795,8 +795,8 @@ export default function App() {
               aria-label={soundEnabled ? '靜音' : '開啟音效'}
               className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                 isStarry
-                  ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F8F4EC]'
-                  : 'bg-[#FFFBF4] border-[#7A3E22]/20 text-[#2B1810]'
+                  ? 'bg-[#1F2D59] border-[#F4C95D]/25 text-[#FAF3E8] hover:bg-[#283970]'
+                  : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#3B2114] hover:bg-[#F5EBD9]'
               }`}
             >
               {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -824,26 +824,28 @@ export default function App() {
           >
             {/* Vintage Kawaii Gouache Watercolor Banner */}
             <div
-              className={`relative rounded-3xl overflow-hidden border shadow-sm ${
+              className={`relative rounded-3xl overflow-hidden border-2 shadow-sm ${
                 isStarry
-                  ? 'border-[#F4C95D]/25 bg-[#172247]'
-                  : 'border-[#4A2511]/20 bg-[#FFFBF4]'
+                  ? 'border-[#F4C95D]/35 bg-[#172247]'
+                  : 'border-[#4A2511]/35 bg-[#FFFBF4]'
               }`}
             >
-              <div className="relative h-40 sm:h-48 w-full overflow-hidden">
+              <div className="relative h-48 sm:h-56 w-full overflow-hidden">
                 <ArtworkImage
                   src={isStarry ? ASSET_PATHS.folkNightBanner : ASSET_PATHS.folkDayBanner}
                   alt={
                     isStarry
-                      ? '溫暖復古水粉童話風：Q 版貓熊與花栗鼠在梵谷星夜露台一起看跨年煙花'
-                      : '溫暖復古水粉童話風：Q 版貓熊與花栗鼠在梵谷向日葵暖金畫境中一起跨年'
+                      ? '溫暖復古水粉童話風：帥氣男貓熊與可愛女生花栗鼠在梵谷星夜露台浪漫跨年看煙花'
+                      : '溫暖復古水粉童話風：帥氣男貓熊與可愛女生花栗鼠在梵谷向日葵名畫世界浪漫過新年看跨年煙花'
                   }
-                  className="w-full h-full object-cover object-center"
+                  className={`w-full h-full object-cover ${
+                    isStarry ? 'object-[center_42%]' : 'object-[center_36%]'
+                  }`}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#2B1810]/75 via-[#2B1810]/15 to-transparent" />
                 <h1 className="sr-only">花栗鼠貓熊月曆</h1>
-                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-3 text-white">
-                  <p className="text-xs font-medium text-white/95 min-w-0 truncate">
+                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-3 text-[#FAF3E8]">
+                  <p className="text-xs font-medium text-[#FAF3E8]/95 min-w-0 truncate">
                     民國 {rocYear} 年行政院辦公日曆 · 農曆廿四節氣
                   </p>
                   <button
@@ -852,7 +854,7 @@ export default function App() {
                       playCuteSound(soundEnabled, 'pop');
                       showToast(pickRandom(ADVENTURE_QUOTES));
                     }}
-                    className="px-3 py-2 rounded-xl bg-[#F4C95D] text-[#4A2511] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F7D77E] transition-colors"
+                    className="px-3 py-2 rounded-xl bg-[#F4C95D] border-2 border-[#4A2511]/55 text-[#3B2114] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F7D77E] transition-colors shadow-xs"
                   >
                     跨年密報
                   </button>
@@ -862,10 +864,10 @@ export default function App() {
 
             {/* Calendar Card with Folk Corner Florals */}
             <div
-              className={`relative rounded-3xl border p-3.5 sm:p-5 shadow-sm overflow-hidden ${
+              className={`relative rounded-3xl border-2 p-3.5 sm:p-5 shadow-sm overflow-hidden ${
                 isStarry
-                  ? 'bg-[#172247] border-[#F4C95D]/25'
-                  : 'bg-[#FFFBF4] border-[#7A3E22]/20'
+                  ? 'bg-[#172247] border-[#F4C95D]/30'
+                  : 'bg-[#FFFBF4] border-[#4A2511]/28'
               }`}
             >
               <FolkCornerFloral
@@ -886,8 +888,8 @@ export default function App() {
                     aria-label="上個月"
                     className={`w-11 h-11 rounded-xl border flex items-center justify-center cursor-pointer transition-colors ${
                       isStarry
-                        ? 'bg-[#1D2A54] border-[#F4C95D]/25 hover:bg-[#253568]'
-                        : 'bg-[#F5EBD9] border-[#7A3E22]/20 hover:bg-[#EADBC3]'
+                        ? 'bg-[#1F2D59] border-[#F4C95D]/25 hover:bg-[#283970]'
+                        : 'bg-[#F5EBD9] border-[#4A2511]/25 hover:bg-[#EADBC3]'
                     }`}
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -902,8 +904,8 @@ export default function App() {
                     }}
                     className={`h-11 px-2.5 rounded-xl border text-xs sm:text-sm font-bold focus:outline-none cursor-pointer tabular-nums ${
                       isStarry
-                        ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F8F4EC]'
-                        : 'bg-white border-[#7A3E22]/20 text-[#2B1810]'
+                        ? 'bg-[#1F2D59] border-[#F4C95D]/25 text-[#FAF3E8]'
+                        : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#3B2114]'
                     }`}
                   >
                     <option value={2026}>115年 (2026)</option>
@@ -921,8 +923,8 @@ export default function App() {
                     }}
                     className={`h-11 px-2.5 rounded-xl border text-xs sm:text-sm font-bold focus:outline-none cursor-pointer tabular-nums ${
                       isStarry
-                        ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F8F4EC]'
-                        : 'bg-white border-[#7A3E22]/20 text-[#2B1810]'
+                        ? 'bg-[#1F2D59] border-[#F4C95D]/25 text-[#FAF3E8]'
+                        : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#3B2114]'
                     }`}
                   >
                     {Array.from({ length: 12 }, (_, idx) => (
@@ -938,8 +940,8 @@ export default function App() {
                     aria-label="下個月"
                     className={`w-11 h-11 rounded-xl border flex items-center justify-center cursor-pointer transition-colors ${
                       isStarry
-                        ? 'bg-[#1D2A54] border-[#F4C95D]/25 hover:bg-[#253568]'
-                        : 'bg-[#F5EBD9] border-[#7A3E22]/20 hover:bg-[#EADBC3]'
+                        ? 'bg-[#1F2D59] border-[#F4C95D]/25 hover:bg-[#283970]'
+                        : 'bg-[#F5EBD9] border-[#4A2511]/25 hover:bg-[#EADBC3]'
                     }`}
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -953,8 +955,8 @@ export default function App() {
                     title={`複製當天：${formatCopyDateText(today.getFullYear(), today.getMonth() + 1, today.getDate())}`}
                     className={`h-11 px-3 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       isStarry
-                        ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F4C95D] hover:bg-[#253568]'
-                        : 'bg-white border-[#7A3E22]/20 text-[#7A3E22] hover:bg-[#F5EBD9]'
+                        ? 'bg-[#1F2D59] border-[#F4C95D]/28 text-[#F4C95D] hover:bg-[#283970]'
+                        : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#7A3E22] hover:bg-[#F5EBD9]'
                     }`}
                   >
                     <Copy className="w-3.5 h-3.5" />
@@ -963,10 +965,10 @@ export default function App() {
                   <button
                     type="button"
                     onClick={goToToday}
-                    className={`h-11 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    className={`h-11 px-3.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       isStarry
-                        ? 'bg-[#F4C95D] text-[#111936] hover:bg-[#F7D77E]'
-                        : 'bg-[#B83A2D] text-[#FFFBF4] hover:bg-[#9E2F23]'
+                        ? 'bg-[#F4C95D] border-[#4A2511]/40 text-[#2B1810] hover:bg-[#F7D77E]'
+                        : 'bg-[#B83A2D] border-[#4A2511]/45 text-[#FFFBF4] hover:bg-[#9E2F23]'
                     }`}
                   >
                     今天
@@ -979,8 +981,8 @@ export default function App() {
                     }}
                     className={`h-11 px-3.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       isStarry
-                        ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F8F4EC] hover:bg-[#253568]'
-                        : 'bg-[#F5EBD9] border-[#7A3E22]/20 text-[#2B1810] hover:bg-[#EADBC3]'
+                        ? 'bg-[#1F2D59] border-[#F4C95D]/25 text-[#FAF3E8] hover:bg-[#283970]'
+                        : 'bg-[#F5EBD9] border-[#4A2511]/25 text-[#3B2114] hover:bg-[#EADBC3]'
                     }`}
                   >
                     放假日
@@ -998,7 +1000,7 @@ export default function App() {
                       className={`py-1.5 rounded-lg ${
                         isWeekend
                           ? isStarry
-                            ? 'text-[#F28C7D] bg-[#B83A2D]/15'
+                            ? 'text-[#F28C7D] bg-[#B83A2D]/20'
                             : 'text-[#B83A2D] bg-[#FCEAE6]'
                           : isStarry
                             ? 'text-[#D8DEC8]'
@@ -1027,46 +1029,46 @@ export default function App() {
                   const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
 
                   let cellBg = isStarry
-                    ? 'bg-[#1D2A54]/70 border-[#F4C95D]/12 hover:bg-[#243466]'
-                    : 'bg-white border-[#7A3E22]/12 hover:bg-[#F5EBD9]';
+                    ? 'bg-[#1F2D59]/75 border-[#F4C95D]/14 hover:bg-[#283970]'
+                    : 'bg-white border-[#4A2511]/14 hover:bg-[#F5EBD9]';
 
                   if (holiday.isNationalHoliday) {
                     cellBg = isStarry
-                      ? 'bg-[#612124]/85 border-[#F28C7D]/70 hover:bg-[#73282B]'
-                      : 'bg-[#F7D3CC] border-[#B83A2D]/70 hover:bg-[#F2C3B9]';
+                      ? 'bg-[#612124]/88 border-[#F28C7D]/72 hover:bg-[#73282B]'
+                      : 'bg-[#F7D3CC] border-[#B83A2D]/72 hover:bg-[#F2C3B9]';
                   } else if (holiday.isOff) {
                     cellBg = isStarry
-                      ? 'bg-[#291C2B]/65 border-[#E06D53]/25 hover:bg-[#352236]'
-                      : 'bg-[#FDF5F3] border-[#B83A2D]/18 hover:bg-[#FCEAE6]';
+                      ? 'bg-[#291C2B]/68 border-[#E06D53]/26 hover:bg-[#352236]'
+                      : 'bg-[#FDF5F3] border-[#B83A2D]/20 hover:bg-[#FCEAE6]';
                   } else if (holiday.badge) {
                     cellBg = isStarry
-                      ? 'bg-[#D99B26]/15 border-[#F4C95D]/30 hover:bg-[#D99B26]/25'
-                      : 'bg-[#FBF0D9] border-[#D99B26]/30 hover:bg-[#F7E5C0]';
+                      ? 'bg-[#D99B26]/18 border-[#F4C95D]/35 hover:bg-[#D99B26]/26'
+                      : 'bg-[#FBF0D9] border-[#D99B26]/35 hover:bg-[#F7E5C0]';
                   }
 
                   const numberColor = holiday.isNationalHoliday
                     ? isStarry
                       ? 'text-[#FFD6CE] font-black'
-                      : 'text-[#8C1D13] font-black'
+                      : 'text-[#7A1910] font-black'
                     : holiday.isOff || isWeekend
                       ? isStarry
                         ? 'text-[#F28C7D]'
                         : 'text-[#B83A2D]'
                       : isStarry
-                        ? 'text-[#F8F4EC]'
-                        : 'text-[#2B1810]';
+                        ? 'text-[#FAF3E8]'
+                        : 'text-[#3B2114]';
 
                   const bottomLabel = holiday.solarTerm || lunar.text;
                   const bottomColor = holiday.solarTerm
                     ? isStarry
                       ? 'text-[#86DFB2]'
-                      : 'text-[#3D6B52]'
+                      : 'text-[#2F5D44]'
                     : holiday.isNationalHoliday
                       ? isStarry
                         ? 'text-[#FFD6CE]/90'
-                        : 'text-[#8C1D13]'
+                        : 'text-[#7A1910]'
                       : isStarry
-                        ? 'text-[#B8C4E0]'
+                        ? 'text-[#C4CEE3]'
                         : 'text-[#6E4D36]';
 
                   const visibleStamps = stamps.slice(0, 3);
@@ -1124,7 +1126,7 @@ export default function App() {
                           holiday.badge && (
                             <span
                               className={`text-[9px] sm:text-[10px] font-bold truncate max-w-[62%] leading-none ${
-                                isStarry ? 'text-[#F4C95D]' : 'text-[#A66A12]'
+                                isStarry ? 'text-[#F4C95D]' : 'text-[#8C580A]'
                               }`}
                             >
                               {holiday.badge}
@@ -1174,8 +1176,8 @@ export default function App() {
                 <div
                   className={`mt-3 p-2.5 rounded-2xl border text-xs flex flex-wrap items-center gap-x-2 gap-y-1 ${
                     isStarry
-                      ? 'bg-[#612124]/45 border-[#F28C7D]/35 text-[#FFD6CE]'
-                      : 'bg-[#FCEAE6] border-[#B83A2D]/30 text-[#7A1B12]'
+                      ? 'bg-[#612124]/48 border-[#F28C7D]/38 text-[#FFD6CE]'
+                      : 'bg-[#FCEAE6] border-[#B83A2D]/32 text-[#7A1B12]'
                   }`}
                 >
                   <span className="font-black whitespace-nowrap">
@@ -1222,15 +1224,15 @@ export default function App() {
                   </span>
                   <span aria-hidden="true">·</span>
                   <span className={isStarry ? 'text-[#F28C7D] font-bold' : 'text-[#B83A2D] font-bold'}>
-                    紅字：例假日
+                    磚紅：例假日
                   </span>
                   <span aria-hidden="true">·</span>
-                  <span className={isStarry ? 'text-[#F4C95D] font-bold' : 'text-[#A66A12] font-bold'}>
-                    赭金：紀念日
+                  <span className={isStarry ? 'text-[#F4C95D] font-bold' : 'text-[#8C580A] font-bold'}>
+                    金黃：紀念日
                   </span>
                   <span aria-hidden="true">·</span>
-                  <span className={isStarry ? 'text-[#86DFB2] font-bold' : 'text-[#3D6B52] font-bold'}>
-                    翠綠：廿四節氣
+                  <span className={isStarry ? 'text-[#86DFB2] font-bold' : 'text-[#2F5D44] font-bold'}>
+                    森林綠：廿四節氣
                   </span>
                 </div>
                 <div className="font-bold tabular-nums opacity-85">
@@ -1258,10 +1260,10 @@ export default function App() {
           >
             {/* Desktop Icon & PWA Card */}
             <div
-              className={`rounded-3xl border p-4 shadow-sm flex items-center gap-3.5 ${
+              className={`rounded-3xl border-2 p-4 shadow-sm flex items-center gap-3.5 ${
                 isStarry
-                  ? 'bg-[#172247] border-[#F4C95D]/25'
-                  : 'bg-[#FFFBF4] border-[#7A3E22]/20'
+                  ? 'bg-[#172247] border-[#F4C95D]/30'
+                  : 'bg-[#FFFBF4] border-[#4A2511]/28'
               }`}
             >
               <button
@@ -1270,7 +1272,7 @@ export default function App() {
                   playCuteSound(soundEnabled, 'pop');
                   setActiveModal('desktopIcon');
                 }}
-                className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-[#D99B26]/50 shadow-sm shrink-0 cursor-pointer transition-transform hover:scale-105"
+                className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-[#4A2511]/55 dark:border-[#F4C95D]/60 shadow-sm shrink-0 cursor-pointer transition-transform hover:scale-105"
                 title="檢視貓熊花栗鼠桌面圖示"
               >
                 <ArtworkImage
@@ -1282,7 +1284,7 @@ export default function App() {
               <div className="min-w-0 flex-1">
                 <h2 className="font-display text-sm font-bold truncate">桌面圖示 · 跨年看煙花</h2>
                 <p className="text-[11px] opacity-75 mt-0.5 leading-snug">
-                  花栗鼠與帥氣男貓熊粗咖啡色繪本描邊水粉圖示，暖金煙火與燈籠節慶光影氛圍。
+                  帥氣男貓熊與可愛女生花栗鼠粗咖啡色繪本描邊水粉圖示，暖金煙火與燈籠節慶光影氛圍。
                 </p>
                 <div className="mt-2 flex items-center gap-2">
                   <button
@@ -1303,10 +1305,10 @@ export default function App() {
 
             {/* Desktop Side Switcher */}
             <div
-              className={`hidden lg:grid grid-cols-2 gap-1.5 p-1 rounded-2xl border ${
+              className={`hidden lg:grid grid-cols-2 gap-1.5 p-1 rounded-2xl border-2 ${
                 isStarry
-                  ? 'bg-[#172247] border-[#F4C95D]/20'
-                  : 'bg-[#EFE3D0] border-[#7A3E22]/15'
+                  ? 'bg-[#172247] border-[#F4C95D]/25'
+                  : 'bg-[#F5EBD9] border-[#4A2511]/22'
               }`}
             >
               <button
@@ -1318,8 +1320,8 @@ export default function App() {
                 className={`py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                   desktopSideTab === 'memo'
                     ? isStarry
-                      ? 'bg-[#F4C95D] text-[#111936]'
-                      : 'bg-[#FFFBF4] text-[#2B1810] shadow-xs'
+                      ? 'bg-[#F4C95D] text-[#2B1810]'
+                      : 'bg-[#FFFBF4] text-[#3B2114] shadow-xs border border-[#4A2511]/20'
                     : 'opacity-75 hover:opacity-100'
                 }`}
               >
@@ -1335,8 +1337,8 @@ export default function App() {
                 className={`py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                   desktopSideTab === 'oracles'
                     ? isStarry
-                      ? 'bg-[#F4C95D] text-[#111936]'
-                      : 'bg-[#FFFBF4] text-[#2B1810] shadow-xs'
+                      ? 'bg-[#F4C95D] text-[#2B1810]'
+                      : 'bg-[#FFFBF4] text-[#3B2114] shadow-xs border border-[#4A2511]/20'
                     : 'opacity-75 hover:opacity-100'
                 }`}
               >
@@ -1348,12 +1350,12 @@ export default function App() {
             {/* Memo Timeline Panel (Desktop memo tab or Mobile 'chat' view) */}
             {(desktopSideTab === 'memo' || mobileView === 'chat') && (
               <div
-                className={`rounded-3xl border p-4 shadow-sm h-[520px] flex flex-col ${
+                className={`rounded-3xl border-2 p-4 shadow-sm h-[520px] flex flex-col ${
                   mobileView === 'oracles' ? 'hidden lg:flex' : 'flex'
                 } ${
                   isStarry
-                    ? 'bg-[#172247] border-[#F4C95D]/25'
-                    : 'bg-[#FFFBF4] border-[#7A3E22]/20'
+                    ? 'bg-[#172247] border-[#F4C95D]/30'
+                    : 'bg-[#FFFBF4] border-[#4A2511]/28'
                 }`}
               >
                 <MemoTimeline
@@ -1384,10 +1386,10 @@ export default function App() {
 
       {/* Mobile Bottom Thumb-Zone Tab Bar (Strictly <= 15% mobile height) */}
       <nav
-        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-md ${
+        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 border-t-2 backdrop-blur-md ${
           isStarry
-            ? 'bg-[#111936]/95 border-[#F4C95D]/20'
-            : 'bg-[#FAF3E8]/95 border-[#7A3E22]/15'
+            ? 'bg-[#111936]/95 border-[#F4C95D]/22'
+            : 'bg-[#FAF3E8]/95 border-[#4A2511]/20'
         }`}
       >
         <div className="grid grid-cols-3 h-16">
@@ -1519,10 +1521,10 @@ export default function App() {
       {toastMsg && (
         <div
           role="status"
-          className={`fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl text-xs font-bold shadow-xl whitespace-nowrap ${
+          className={`fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl border-2 text-xs font-bold shadow-xl whitespace-nowrap ${
             isStarry
-              ? 'bg-[#F4C95D] text-[#111936]'
-              : 'bg-[#2B1810] text-[#FAF3E8]'
+              ? 'bg-[#F4C95D] border-[#4A2511]/45 text-[#2B1810]'
+              : 'bg-[#3B2114] border-[#D99B26]/55 text-[#FAF3E8]'
           }`}
         >
           {toastMsg}

@@ -116,10 +116,10 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
       onClick={onClose}
     >
       <div
-        className={`w-full max-w-md rounded-3xl border shadow-2xl p-5 max-h-[90dvh] flex flex-col ${
+        className={`w-full max-w-md rounded-3xl border-2 shadow-2xl p-5 max-h-[90dvh] flex flex-col ${
           isStarry
-            ? 'bg-[#172247] border-[#F4C95D]/30 text-[#F8F4EC]'
-            : 'bg-[#FFFBF4] border-[#7A3E22]/25 text-[#2B1810]'
+            ? 'bg-[#172247] border-[#F4C95D]/35 text-[#FAF3E8]'
+            : 'bg-[#FFFBF4] border-[#4A2511]/30 text-[#3B2114]'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
@@ -129,7 +129,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
             <h3 className="font-display text-lg font-bold tracking-tight">
               {year}年{month}月{day}日 · {WEEK_NAMES[dayOfWeek]}
             </h3>
-            <p className={`text-xs mt-0.5 tabular-nums ${isStarry ? 'text-[#B8C4E0]' : 'text-[#6E4D36]'}`}>
+            <p className={`text-xs mt-0.5 tabular-nums ${isStarry ? 'text-[#C4CEE3]' : 'text-[#6E4D36]'}`}>
               民國 {rocYear} 年 · {lunar.fullText}
               {holiday.solarTerm ? ` · 節氣 ${holiday.solarTerm}` : ''}
             </p>
@@ -140,8 +140,8 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
               onClick={handleCopy}
               className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
                 isStarry
-                  ? 'border-[#F4C95D]/30 text-[#F4C95D] hover:bg-[#233368]'
-                  : 'border-[#7A3E22]/20 text-[#7A3E22] hover:bg-[#EFE3D0]'
+                  ? 'border-[#F4C95D]/35 text-[#F4C95D] hover:bg-[#1F2D59]'
+                  : 'border-[#4A2511]/25 text-[#7A3E22] hover:bg-[#F5EBD9]'
               }`}
             >
               <Copy className="w-3.5 h-3.5" />
@@ -165,15 +165,15 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
             className={`p-3 rounded-2xl border text-xs ${
               holiday.isNationalHoliday
                 ? isStarry
-                  ? 'bg-[#612124] border-[#F28C7D]/60 text-[#FFE8E3]'
-                  : 'bg-[#F7D3CC] border-[#B83A2D]/60 text-[#6E140B]'
+                  ? 'bg-[#612124]/90 border-[#F28C7D]/65 text-[#FFE8E3]'
+                  : 'bg-[#F7D3CC] border-[#B83A2D]/65 text-[#6E140B]'
                 : holiday.isOff
                   ? isStarry
-                    ? 'bg-[#B83A2D]/20 border-[#E06D53]/40 text-[#FFD9D2]'
-                    : 'bg-[#FCEAE6] border-[#B83A2D]/25 text-[#8E251A]'
+                    ? 'bg-[#B83A2D]/22 border-[#E06D53]/42 text-[#FFD9D2]'
+                    : 'bg-[#FCEAE6] border-[#B83A2D]/28 text-[#8E251A]'
                   : isStarry
-                    ? 'bg-[#1D2A54] border-[#F4C95D]/15 text-[#D8DEC8]'
-                    : 'bg-[#F5EBD9] border-[#7A3E22]/15 text-[#5C3A1E]'
+                    ? 'bg-[#1F2D59] border-[#F4C95D]/20 text-[#D8DEC8]'
+                    : 'bg-[#F5EBD9] border-[#4A2511]/20 text-[#5C3A1E]'
             }`}
           >
             <span className="font-bold">
@@ -202,8 +202,8 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                   hasStar
                     ? 'bg-[#D99B26] border-[#B87D14] text-[#FFFBF4]'
                     : isStarry
-                      ? 'bg-[#1D2A54] border-[#F4C95D]/20 text-[#F8F4EC] hover:bg-[#253568]'
-                      : 'bg-white border-[#7A3E22]/20 text-[#2B1810] hover:bg-[#F5EBD9]'
+                      ? 'bg-[#1F2D59] border-[#F4C95D]/25 text-[#FAF3E8] hover:bg-[#283970]'
+                      : 'bg-[#FFFBF4] border-[#4A2511]/22 text-[#3B2114] hover:bg-[#FBF0D9]'
                 }`}
               >
                 <Star className="w-3.5 h-3.5" />
@@ -217,8 +217,8 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                   hasCake
                     ? 'bg-[#B83A2D] border-[#962C21] text-[#FFFBF4]'
                     : isStarry
-                      ? 'bg-[#1D2A54] border-[#F4C95D]/20 text-[#F8F4EC] hover:bg-[#253568]'
-                      : 'bg-white border-[#7A3E22]/20 text-[#2B1810] hover:bg-[#F5EBD9]'
+                      ? 'bg-[#1F2D59] border-[#F4C95D]/25 text-[#FAF3E8] hover:bg-[#283970]'
+                      : 'bg-[#FFFBF4] border-[#4A2511]/22 text-[#3B2114] hover:bg-[#FCEAE6]'
                 }`}
               >
                 <Cake className="w-3.5 h-3.5" />
@@ -258,8 +258,8 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                           ? 'bg-[#F4C95D]/25 border-[#F4C95D] ring-1 ring-[#F4C95D]'
                           : 'bg-[#FCEAE6] border-[#B83A2D] ring-1 ring-[#B83A2D]'
                         : isStarry
-                          ? 'bg-[#1D2A54] border-[#F4C95D]/15 hover:bg-[#253568]'
-                          : 'bg-white border-[#7A3E22]/15 hover:bg-[#F5EBD9]'
+                          ? 'bg-[#1F2D59] border-[#F4C95D]/18 hover:bg-[#283970]'
+                          : 'bg-[#FFFBF4] border-[#4A2511]/18 hover:bg-[#F5EBD9]'
                     }`}
                   >
                     <span>{emoji}</span>
@@ -295,11 +295,11 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                     className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
                       active
                         ? isStarry
-                          ? 'bg-[#F4C95D] border-[#F4C95D] text-[#111936]'
-                          : 'bg-[#B83A2D] border-[#B83A2D] text-[#FFFBF4]'
+                          ? 'bg-[#F4C95D] border-[#F4C95D] text-[#2B1810]'
+                          : 'bg-[#B83A2D] border-[#4A2511]/50 text-[#FFFBF4]'
                         : isStarry
-                          ? 'bg-[#1D2A54] border-[#F4C95D]/15 text-[#D8DEC8]'
-                          : 'bg-white border-[#7A3E22]/15 text-[#5C3A1E]'
+                          ? 'bg-[#1F2D59] border-[#F4C95D]/20 text-[#E5E9F4]'
+                          : 'bg-[#FFFBF4] border-[#4A2511]/20 text-[#5C3A1E]'
                     }`}
                   >
                     <span className="mr-1">{t.badge}</span>
@@ -325,8 +325,8 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                           ? 'bg-[#F4C95D]/25 border-[#F4C95D] ring-1 ring-[#F4C95D]'
                           : 'bg-[#FCEAE6] border-[#B83A2D] ring-1 ring-[#B83A2D]'
                         : isStarry
-                          ? 'bg-[#1D2A54] border-[#F4C95D]/15 hover:bg-[#253568]'
-                          : 'bg-white border-[#7A3E22]/15 hover:bg-[#F5EBD9]'
+                          ? 'bg-[#1F2D59] border-[#F4C95D]/18 hover:bg-[#283970]'
+                          : 'bg-[#FFFBF4] border-[#4A2511]/18 hover:bg-[#F5EBD9]'
                     }`}
                   >
                     <StickerSvg stickerId={sticker.id} className="w-7 h-7" />
@@ -357,8 +357,8 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
               ref={listRef}
               className={`rounded-2xl border p-3 h-44 overflow-y-auto space-y-2.5 flex flex-col ${
                 isStarry
-                  ? 'bg-[#121B3A] border-[#F4C95D]/15'
-                  : 'bg-[#F5EBD9]/75 border-[#7A3E22]/15'
+                  ? 'bg-[#121B3A] border-[#F4C95D]/20'
+                  : 'bg-[#F5EBD9]/78 border-[#4A2511]/18'
               }`}
             >
               {memos.length === 0 ? (
@@ -385,10 +385,10 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                   const catLabel = cat === 'idea' ? '點子' : cat === 'work' ? '工作' : '備忘錄';
                   const bubbleClass = isStarry
                     ? cat === 'idea'
-                      ? 'bg-[#362C17] border-[#F4C95D]/45 text-[#FDF3D7]'
+                      ? 'bg-[#3A2E16] border-[#F4C95D]/45 text-[#FDF3D7]'
                       : cat === 'work'
-                        ? 'bg-[#17324D] border-[#60A5FA]/45 text-[#E8F2FC]'
-                        : 'bg-[#3B1E2E] border-[#E06D53]/45 text-[#FFE8E3]'
+                        ? 'bg-[#1B382C] border-[#86DFB2]/45 text-[#E3F5EB]'
+                        : 'bg-[#3F1F24] border-[#F28C7D]/45 text-[#FFE8E3]'
                     : cat === 'idea'
                       ? 'bg-[#FBF0D4] border-[#D99B26]/50 text-[#452B08]'
                       : cat === 'work'
@@ -398,7 +398,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                     ? cat === 'idea'
                       ? 'text-[#F4C95D]'
                       : cat === 'work'
-                        ? 'text-[#7CC4FA]'
+                        ? 'text-[#86DFB2]'
                         : 'text-[#F49B88]'
                     : cat === 'idea'
                       ? 'text-[#9C650C]'
@@ -451,7 +451,9 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
             </div>
 
             {editingId && (
-              <div className="mt-2 px-3 py-1.5 rounded-xl bg-amber-500/15 flex items-center justify-between text-xs font-bold">
+              <div className={`mt-2 px-3 py-1.5 rounded-xl flex items-center justify-between text-xs font-bold ${
+                isStarry ? 'bg-[#3A2E16] text-[#F4C95D]' : 'bg-[#FBF0D4] text-[#8C580A]'
+              }`}>
                 <span>正在編輯訊息...</span>
                 <button
                   type="button"
@@ -473,8 +475,8 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                 onChange={(e) => setCategory(e.target.value as MemoCategory)}
                 className={`h-10 px-2 rounded-xl border text-xs font-bold focus:outline-none cursor-pointer ${
                   isStarry
-                    ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F8F4EC]'
-                    : 'bg-white border-[#7A3E22]/20 text-[#2B1810]'
+                    ? 'bg-[#1F2D59] border-[#F4C95D]/28 text-[#FAF3E8]'
+                    : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#3B2114]'
                 }`}
               >
                 <option value="idea">點子</option>
@@ -495,8 +497,8 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                 placeholder="輸入當日備忘事項..."
                 className={`flex-1 h-10 px-3 rounded-xl border text-xs focus:outline-none ${
                   isStarry
-                    ? 'bg-[#121B3A] border-[#F4C95D]/25 text-[#F8F4EC] placeholder:text-[#8E9DC4]'
-                    : 'bg-white border-[#7A3E22]/20 text-[#2B1810] placeholder:text-[#9A7B63]'
+                    ? 'bg-[#121B3A] border-[#F4C95D]/28 text-[#FAF3E8] placeholder:text-[#8E9DC4]'
+                    : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#3B2114] placeholder:text-[#9A7B63]'
                 }`}
               />
 
@@ -506,8 +508,8 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                 aria-label="送出"
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 cursor-pointer transition-transform active:scale-95 ${
                   isStarry
-                    ? 'bg-[#F4C95D] text-[#111936]'
-                    : 'bg-[#B83A2D] text-[#FFFBF4]'
+                    ? 'bg-[#F4C95D] text-[#2B1810] hover:bg-[#F7D77E]'
+                    : 'bg-[#B83A2D] text-[#FFFBF4] hover:bg-[#9E2F23]'
                 }`}
               >
                 {editingId ? <Check className="w-4 h-4" /> : <Send className="w-4 h-4" />}

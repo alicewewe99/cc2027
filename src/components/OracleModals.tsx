@@ -66,10 +66,10 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
   const isStarry = theme === 'starry';
   const rocYear = currentYear - 1911;
 
-  const modalBoxClass = `w-full max-w-md rounded-3xl border shadow-2xl p-5 max-h-[88dvh] flex flex-col ${
+  const modalBoxClass = `w-full max-w-md rounded-3xl border-2 shadow-2xl p-5 max-h-[88dvh] flex flex-col ${
     isStarry
-      ? 'bg-[#172247] border-[#F4C95D]/30 text-[#F8F4EC]'
-      : 'bg-[#FFFBF4] border-[#7A3E22]/25 text-[#2B1810]'
+      ? 'bg-[#172247] border-[#F4C95D]/35 text-[#FAF3E8]'
+      : 'bg-[#FFFBF4] border-[#4A2511]/30 text-[#3B2114]'
   }`;
 
   const yearHolidays = Object.entries(TAIWAN_HOLIDAYS)
@@ -104,8 +104,8 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
                   }}
                   className={`w-full text-left p-3 rounded-2xl border flex items-center justify-between transition-colors cursor-pointer ${
                     isStarry
-                      ? 'bg-[#1D2A54] border-[#F4C95D]/15 hover:bg-[#253568]'
-                      : 'bg-[#F5EBD9]/70 border-[#7A3E22]/15 hover:bg-[#EFE3D0]'
+                      ? 'bg-[#1F2D59] border-[#F4C95D]/18 hover:bg-[#283970]'
+                      : 'bg-[#F5EBD9]/75 border-[#4A2511]/20 hover:bg-[#EFE3D0]'
                   }`}
                 >
                   <div>
@@ -147,7 +147,7 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
               type="button"
               onClick={onRedrawRainbow}
               className={`w-full py-3 rounded-xl text-xs font-bold cursor-pointer transition-transform active:scale-95 ${
-                isStarry ? 'bg-[#F4C95D] text-[#111936]' : 'bg-[#B83A2D] text-[#FFFBF4]'
+                isStarry ? 'bg-[#F4C95D] text-[#2B1810] hover:bg-[#F7D77E]' : 'bg-[#B83A2D] text-[#FFFBF4] hover:bg-[#9E2F23]'
               }`}
             >
               再抽一張彩虹卡
@@ -165,8 +165,8 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
                   onClick={onCopyZhenhai}
                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                     isStarry
-                      ? 'border-[#F4C95D]/30 text-[#F4C95D]'
-                      : 'border-[#B83A2D]/30 text-[#B83A2D]'
+                      ? 'border-[#F4C95D]/35 text-[#F4C95D] hover:bg-[#1F2D59]'
+                      : 'border-[#B83A2D]/35 text-[#B83A2D] hover:bg-[#FCEAE6]'
                   }`}
                 >
                   <Copy className="w-3.5 h-3.5" />
@@ -181,8 +181,8 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
               <div
                 className={`p-3.5 rounded-2xl border ${
                   isStarry
-                    ? 'bg-[#B83A2D]/20 border-[#E06D53]/30'
-                    : 'bg-[#FCEAE6] border-[#B83A2D]/25'
+                    ? 'bg-[#612124]/55 border-[#F28C7D]/35 text-[#FFE8E3]'
+                    : 'bg-[#FCEAE6] border-[#B83A2D]/30 text-[#6E140B]'
                 }`}
               >
                 <div className="font-display text-base font-bold">{zhenhaiStick.num}</div>
@@ -191,8 +191,8 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
               <div
                 className={`p-4 rounded-2xl border font-bold leading-relaxed text-sm ${
                   isStarry
-                    ? 'bg-[#1D2A54] border-[#F4C95D]/20 text-[#F4C95D]'
-                    : 'bg-[#F5EBD9] border-[#7A3E22]/20 text-[#7A3E22]'
+                    ? 'bg-[#1F2D59] border-[#F4C95D]/25 text-[#F4C95D]'
+                    : 'bg-[#F5EBD9] border-[#4A2511]/25 text-[#7A3E22]'
                 }`}
               >
                 {zhenhaiStick.poem}
@@ -213,7 +213,9 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
             <button
               type="button"
               onClick={onRedrawZhenhai}
-              className="w-full py-3 rounded-xl text-xs font-bold bg-[#B83A2D] text-[#FFFBF4] cursor-pointer transition-transform active:scale-95 shrink-0"
+              className={`w-full py-3 rounded-xl text-xs font-bold cursor-pointer transition-transform active:scale-95 shrink-0 ${
+                isStarry ? 'bg-[#F4C95D] text-[#2B1810] hover:bg-[#F7D77E]' : 'bg-[#B83A2D] text-[#FFFBF4] hover:bg-[#9E2F23]'
+              }`}
             >
               誠心再求一籤
             </button>
@@ -236,8 +238,8 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
                   title="瀏覽全部 44 張牌"
                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                     isStarry
-                      ? 'border-[#F4C95D]/30 text-[#F4C95D] hover:bg-[#233368]'
-                      : 'border-[#7A3E22]/25 text-[#7A3E22] hover:bg-[#EFE3D0]'
+                      ? 'border-[#F4C95D]/35 text-[#F4C95D] hover:bg-[#1F2D59]'
+                      : 'border-[#4A2511]/25 text-[#7A3E22] hover:bg-[#EFE3D0]'
                   }`}
                 >
                   <List className="w-3.5 h-3.5" />
@@ -249,7 +251,7 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
                   title="複製牌卡指引"
                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                     isStarry
-                      ? 'border-[#F4C95D]/30 text-[#F4C95D] hover:bg-[#233368]'
+                      ? 'border-[#F4C95D]/35 text-[#F4C95D] hover:bg-[#1F2D59]'
                       : 'border-[#B83A2D]/30 text-[#B83A2D] hover:bg-[#FCEAE6]'
                   }`}
                 >
@@ -284,11 +286,11 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
                       className={`w-full text-left px-3 py-2.5 rounded-2xl border text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                         isCurrent
                           ? isStarry
-                            ? 'bg-[#283B73] border-[#F4C95D] text-[#F8F4EC]'
-                            : 'bg-[#FCEAE6] border-[#B83A2D] text-[#2B1810]'
+                            ? 'bg-[#283970] border-[#F4C95D] text-[#FAF3E8]'
+                            : 'bg-[#FCEAE6] border-[#B83A2D] text-[#3B2114]'
                           : isStarry
-                            ? 'bg-[#1D2A54] border-[#F4C95D]/15 hover:bg-[#243466]'
-                            : 'bg-[#F5EBD9]/70 border-[#7A3E22]/15 hover:bg-[#EFE3D0]'
+                            ? 'bg-[#1F2D59] border-[#F4C95D]/18 hover:bg-[#283970]'
+                            : 'bg-[#F5EBD9]/75 border-[#4A2511]/18 hover:bg-[#EFE3D0]'
                       }`}
                     >
                       <span className="font-bold">
@@ -307,17 +309,17 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
             ) : (
               <>
                 <div
-                  className={`my-4 p-6 rounded-2xl border text-center shadow-sm ${
+                  className={`my-4 p-6 rounded-2xl border-2 text-center shadow-sm ${
                     isStarry
-                      ? 'bg-gradient-to-b from-[#1D2A54] to-[#141D3D] border-[#F4C95D]/35'
-                      : 'bg-gradient-to-b from-[#FFFDF8] to-[#F5EBD9] border-[#D99B26]/40'
+                      ? 'bg-gradient-to-b from-[#1F2D59] to-[#121B3A] border-[#F4C95D]/35'
+                      : 'bg-gradient-to-b from-[#FFFDF8] via-[#FAF3E8] to-[#F5EBD9] border-[#D99B26]/45'
                   }`}
                 >
                   <div
                     className={`inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold tracking-widest tabular-nums mb-2 ${
                       isStarry
                         ? 'bg-[#F4C95D]/20 text-[#F4C95D]'
-                        : 'bg-[#D99B26]/20 text-[#8C580A]'
+                        : 'bg-[#D99B26]/22 text-[#8C580A]'
                     }`}
                   >
                     CARD {guardianCard.num} / 44
@@ -330,7 +332,7 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
                   type="button"
                   onClick={onRedrawGuardian}
                   className={`w-full py-3 rounded-xl text-xs font-bold cursor-pointer transition-transform active:scale-95 shrink-0 ${
-                    isStarry ? 'bg-[#F4C95D] text-[#111936]' : 'bg-[#B83A2D] text-[#FFFBF4]'
+                    isStarry ? 'bg-[#86DFB2] text-[#173324] hover:bg-[#9BE6C0]' : 'bg-[#3D6B52] text-[#FFFBF4] hover:bg-[#2F5540]'
                   }`}
                 >
                   再抽一張守護天使指引
@@ -356,7 +358,7 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
                 type="button"
                 onClick={onExportICS}
                 className={`w-full py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer ${
-                  isStarry ? 'bg-[#F4C95D] text-[#111936]' : 'bg-[#B83A2D] text-[#FFFBF4]'
+                  isStarry ? 'bg-[#F4C95D] text-[#2B1810] hover:bg-[#F7D77E]' : 'bg-[#B83A2D] text-[#FFFBF4] hover:bg-[#9E2F23]'
                 }`}
               >
                 <CalendarPlus className="w-4 h-4" />
@@ -367,8 +369,8 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
                 onClick={onExportJSON}
                 className={`w-full py-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-2 cursor-pointer ${
                   isStarry
-                    ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F8F4EC]'
-                    : 'bg-[#F5EBD9] border-[#7A3E22]/20 text-[#2B1810]'
+                    ? 'bg-[#1F2D59] border-[#F4C95D]/25 text-[#FAF3E8] hover:bg-[#283970]'
+                    : 'bg-[#F5EBD9] border-[#4A2511]/22 text-[#3B2114] hover:bg-[#EADBC3]'
                 }`}
               >
                 <Download className="w-4 h-4" />
@@ -377,8 +379,8 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
               <label
                 className={`w-full py-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-2 cursor-pointer ${
                   isStarry
-                    ? 'bg-[#1D2A54] border-[#6B9AC4]/40 text-[#9AD1B4]'
-                    : 'bg-[#E5EFE9] border-[#3D6B52]/30 text-[#264736]'
+                    ? 'bg-[#1B382C] border-[#86DFB2]/40 text-[#86DFB2] hover:bg-[#224738]'
+                    : 'bg-[#E5EFE9] border-[#3D6B52]/32 text-[#244734] hover:bg-[#D5E6DC]'
                 }`}
               >
                 <Upload className="w-4 h-4" />
@@ -398,7 +400,7 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
               </button>
             </div>
             <div className="my-4 flex flex-col items-center text-center">
-              <div className="w-36 h-36 rounded-[28px] overflow-hidden shadow-xl border-2 border-[#4A2511]/40 dark:border-[#F4C95D]/50">
+              <div className="w-36 h-36 rounded-[28px] overflow-hidden shadow-xl border-2 border-[#4A2511]/55 dark:border-[#F4C95D]/55">
                 <ArtworkImage
                   src={ASSET_PATHS.desktopIcon}
                   alt="溫暖復古水粉童話風 花栗鼠和男生帥氣貓熊一起跨年看煙花桌面圖示"
@@ -419,7 +421,7 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
                     onClose();
                   }}
                   className={`w-full py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer ${
-                    isStarry ? 'bg-[#F4C95D] text-[#111936]' : 'bg-[#B83A2D] text-[#FFFBF4]'
+                    isStarry ? 'bg-[#F4C95D] text-[#2B1810] hover:bg-[#F7D77E]' : 'bg-[#B83A2D] text-[#FFFBF4] hover:bg-[#9E2F23]'
                   }`}
                 >
                   <Smartphone className="w-4 h-4" />
@@ -429,8 +431,8 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
                 <div
                   className={`p-3 rounded-xl text-xs leading-relaxed border ${
                     isStarry
-                      ? 'bg-[#1D2A54] border-[#F4C95D]/20 text-[#D8DEC8]'
-                      : 'bg-[#F5EBD9] border-[#7A3E22]/15 text-[#5C3A1E]'
+                      ? 'bg-[#1F2D59] border-[#F4C95D]/20 text-[#D8DEC8]'
+                      : 'bg-[#F5EBD9] border-[#4A2511]/20 text-[#5C3A1E]'
                   }`}
                 >
                   {isIOS
@@ -444,8 +446,8 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
                 download="panda_chipmunk_calendar_icon.png"
                 className={`w-full py-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-2 cursor-pointer ${
                   isStarry
-                    ? 'bg-[#1D2A54] border-[#F4C95D]/25 text-[#F8F4EC]'
-                    : 'bg-white border-[#7A3E22]/20 text-[#2B1810]'
+                    ? 'bg-[#1F2D59] border-[#F4C95D]/25 text-[#FAF3E8] hover:bg-[#283970]'
+                    : 'bg-[#FFFBF4] border-[#4A2511]/22 text-[#3B2114] hover:bg-[#F5EBD9]'
                 }`}
               >
                 <Download className="w-4 h-4" />
