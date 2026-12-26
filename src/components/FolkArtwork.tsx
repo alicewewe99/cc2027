@@ -4,9 +4,9 @@ import type { ThemeMode } from '../types/calendar';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 export const ASSET_PATHS = {
-  desktopIcon: '/assets/aistudio/A0923AAD-3491-4D83-8B81-3295D20E89BE_a81f3582.png',
-  folkDayBanner: '/src/assets/images/vintage_kawaii_gouache_day_1797430486673.jpg',
-  folkNightBanner: '/src/assets/images/vintage_kawaii_gouache_night_1797430486868.jpg',
+  desktopIcon: '/src/assets/images/newyear_fireworks_icon_1798247034336.jpg',
+  folkDayBanner: '/src/assets/images/newyear_vangogh_day_1798247035616.jpg',
+  folkNightBanner: '/src/assets/images/newyear_vangogh_night_1798247035290.jpg',
 } as const;
 
 export const ArtworkImage: React.FC<{
@@ -18,7 +18,7 @@ export const ArtworkImage: React.FC<{
   src,
   alt,
   className = '',
-  fallbackLabel = '溫暖復古水粉童話風 · 花栗鼠與貓熊聖誕月曆',
+  fallbackLabel = '溫暖復古水粉童話風 · 貓熊花栗鼠梵谷名畫跨年',
 }) => {
   const [failed, setFailed] = useState(false);
 
@@ -159,12 +159,12 @@ export const PWAInstallButton: React.FC<{
             <div className="mt-4 flex items-center gap-3">
               <img
                 src="/pwa-192x192.png"
-                alt="溫暖復古水粉童話風 Q版貓熊與花栗鼠捧月曆桌面圖示"
+                alt="溫暖復古水粉童話風 Q版花栗鼠與貓熊一起跨年看煙花桌面圖示"
                 className="w-16 h-16 rounded-2xl object-cover shadow-md border border-black/10 shrink-0"
               />
               <p className="text-xs leading-relaxed opacity-85">
                 {isIOS
-                  ? '在 Safari 瀏覽器底部點選「分享」按鈕，再選擇「加入主畫面」，即可擁有溫暖復古水粉童話風的 Q 版貓熊花栗鼠聖誕桌面圖示並支援離線瀏覽。'
+                  ? '在 Safari 瀏覽器底部點選「分享」按鈕，再選擇「加入主畫面」，即可擁有溫暖復古水粉童話風的花栗鼠貓熊跨年看煙花桌面圖示並支援離線瀏覽。'
                   : '在 Chrome / Edge 網址列右側點選「安裝應用程式」圖示，或透過瀏覽器選單選擇「將此頁面安裝為應用程式」。'}
               </p>
             </div>

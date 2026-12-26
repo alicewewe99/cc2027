@@ -23,7 +23,7 @@ export default defineConfig(() => {
           id: '/',
           name: '花栗鼠貓熊月曆 — 溫暖復古水粉童話風',
           short_name: '栗熊月曆',
-          description: '溫暖復古水粉童話風（Vintage Kawaii Gouache Watercolor）雙主題台灣辦公日曆（115–118年）',
+          description: '溫暖復古水粉童話風（Vintage Kawaii Gouache Watercolor）花栗鼠貓熊梵谷名畫跨年雙主題台灣辦公日曆（115–118年）',
           theme_color: '#FAF3E8',
           background_color: '#FAF3E8',
           display: 'standalone',
