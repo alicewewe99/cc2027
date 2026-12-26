@@ -4,7 +4,7 @@ import type { ThemeMode } from '../types/calendar';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 export const ASSET_PATHS = {
-  desktopIcon: '/src/assets/images/newyear_fireworks_icon_1798247034336.jpg',
+  desktopIcon: '/src/assets/images/newyear_boy_panda_icon_1798247819883.jpg',
   folkDayBanner: '/src/assets/images/newyear_vangogh_day_1798247035616.jpg',
   folkNightBanner: '/src/assets/images/newyear_vangogh_night_1798247035290.jpg',
 } as const;
@@ -159,12 +159,12 @@ export const PWAInstallButton: React.FC<{
             <div className="mt-4 flex items-center gap-3">
               <img
                 src="/pwa-192x192.png"
-                alt="溫暖復古水粉童話風 Q版花栗鼠與貓熊一起跨年看煙花桌面圖示"
+                alt="溫暖復古水粉童話風 花栗鼠和男生帥氣貓熊一起跨年看煙花桌面圖示"
                 className="w-16 h-16 rounded-2xl object-cover shadow-md border border-black/10 shrink-0"
               />
               <p className="text-xs leading-relaxed opacity-85">
                 {isIOS
-                  ? '在 Safari 瀏覽器底部點選「分享」按鈕，再選擇「加入主畫面」，即可擁有溫暖復古水粉童話風的花栗鼠貓熊跨年看煙花桌面圖示並支援離線瀏覽。'
+                  ? '在 Safari 瀏覽器底部點選「分享」按鈕，再選擇「加入主畫面」，即可擁有溫暖復古水粉童話風的花栗鼠與帥氣男貓熊跨年看煙花桌面圖示並支援離線瀏覽。'
                   : '在 Chrome / Edge 網址列右側點選「安裝應用程式」圖示，或透過瀏覽器選單選擇「將此頁面安裝為應用程式」。'}
               </p>
             </div>

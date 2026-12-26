@@ -401,13 +401,13 @@ export const OracleModals: React.FC<OracleModalsProps> = ({
               <div className="w-36 h-36 rounded-[28px] overflow-hidden shadow-xl border-2 border-[#4A2511]/40 dark:border-[#F4C95D]/50">
                 <ArtworkImage
                   src={ASSET_PATHS.desktopIcon}
-                  alt="溫暖復古水粉童話風 Q版花栗鼠與貓熊一起跨年看煙花桌面圖示"
+                  alt="溫暖復古水粉童話風 花栗鼠和男生帥氣貓熊一起跨年看煙花桌面圖示"
                   className="w-full h-full object-cover"
                 />
               </div>
               <p className="font-display text-sm font-bold mt-3">栗熊月曆 · 跨年看煙花圖示</p>
               <p className="text-xs opacity-80 mt-1 leading-relaxed">
-                溫暖復古水粉童話風（Vintage Kawaii Gouache Watercolor），粗咖啡色繪本描邊的 Q 版花栗鼠與貓熊一起跨年看煙花，搭配燈籠與暖金星火光影，支援 PWA 離線使用。
+                溫暖復古水粉童話風（Vintage Kawaii Gouache Watercolor），粗咖啡色繪本描邊的花栗鼠與身穿森林綠背心、磚紅領結的帥氣男貓熊一起跨年看煙花，支援 PWA 離線使用。
               </p>
             </div>
             <div className="space-y-2.5">

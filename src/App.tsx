@@ -1275,14 +1275,14 @@ export default function App() {
               >
                 <ArtworkImage
                   src={ASSET_PATHS.desktopIcon}
-                  alt="溫暖復古水粉童話風 Q版花栗鼠與貓熊一起跨年看煙花桌面圖示"
+                  alt="溫暖復古水粉童話風 花栗鼠和男生帥氣貓熊一起跨年看煙花桌面圖示"
                   className="w-full h-full object-cover"
                 />
               </button>
               <div className="min-w-0 flex-1">
                 <h2 className="font-display text-sm font-bold truncate">桌面圖示 · 跨年看煙花</h2>
                 <p className="text-[11px] opacity-75 mt-0.5 leading-snug">
-                  Q 版花栗鼠與貓熊粗咖啡色繪本描邊水粉圖示，暖金煙火與燈籠節慶光影氛圍。
+                  花栗鼠與帥氣男貓熊粗咖啡色繪本描邊水粉圖示，暖金煙火與燈籠節慶光影氛圍。
                 </p>
                 <div className="mt-2 flex items-center gap-2">
                   <button
