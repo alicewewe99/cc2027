@@ -58,6 +58,14 @@ export const STICKER_LIST: StickerDef[] = [
   { id: 'xmas_deer', theme: 'christmas', label: '小馴鹿' },
   { id: 'xmas_wreath', theme: 'christmas', label: '聖誕花環' },
   { id: 'xmas_pinecone', theme: 'christmas', label: '松果' },
+  { id: 'xmas_snowman', theme: 'christmas', label: '雪人' },
+  { id: 'xmas_mittens', theme: 'christmas', label: '雪花手套' },
+  { id: 'xmas_knit_hat', theme: 'christmas', label: '毛帽' },
+  { id: 'xmas_santa_hat', theme: 'christmas', label: '聖誕帽' },
+  { id: 'xmas_music_box', theme: 'christmas', label: '音樂盒' },
+  { id: 'xmas_carousel', theme: 'christmas', label: '旋轉木馬' },
+  { id: 'xmas_star', theme: 'christmas', label: '聖誕星星' },
+  { id: 'xmas_snow_globe', theme: 'christmas', label: '水晶球' },
 
   // 新年主題
   { id: 'ny_red_env', theme: 'newyear', label: '紅包' },
@@ -86,7 +94,6 @@ const STICKER_IMAGE_MAP: Record<string, string> = Object.fromEntries(
 const LEGACY_STICKER_IMAGE_MAP: Record<string, string> = {
   daily_soda: '/stickers/daily_books.png',
   val_heart: '/stickers/val_double_heart.png',
-  xmas_snowman: '/stickers/xmas_snowflake.png',
   xmas_sock: '/stickers/xmas_wreath.png',
   xmas_gift: '/stickers/xmas_pinecone.png',
   ny_firework: '/stickers/val_firework.png',
