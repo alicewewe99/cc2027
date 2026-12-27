@@ -1141,7 +1141,7 @@ export default function App() {
                             <StickerSvg
                               key={sid}
                               stickerId={sid}
-                              className="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0"
+                              className="w-5 h-4 sm:w-[22px] sm:h-[18px] shrink-0"
                             />
                           ))}
                           {extraStickerCount > 0 && (

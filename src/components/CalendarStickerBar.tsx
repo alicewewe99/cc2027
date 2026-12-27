@@ -130,7 +130,7 @@ export const CalendarStickerBar: React.FC<CalendarStickerBarProps> = ({
                         : 'bg-[#FFFBF4] border-[#4A2511]/20 hover:bg-[#FBF0D9]'
                   }`}
                 >
-                  <StickerSvg stickerId={sticker.id} className="w-8 h-8 sm:w-9 sm:h-9" />
+                  <StickerSvg stickerId={sticker.id} className="w-11 h-9 sm:w-12 sm:h-10" />
                   <span className="text-[10px] font-bold leading-tight truncate max-w-full">
                     {sticker.label}
                   </span>

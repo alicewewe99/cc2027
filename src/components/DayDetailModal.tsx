@@ -332,7 +332,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                           : 'bg-[#FFFBF4] border-[#4A2511]/18 hover:bg-[#F5EBD9]'
                     }`}
                   >
-                    <StickerSvg stickerId={sticker.id} className="w-7 h-7" />
+                    <StickerSvg stickerId={sticker.id} className="w-10 h-8" />
                     <span className="text-[10px] font-bold truncate max-w-full">{sticker.label}</span>
                   </button>
                 );
