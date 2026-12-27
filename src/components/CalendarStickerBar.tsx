@@ -120,20 +120,18 @@ export const CalendarStickerBar: React.FC<CalendarStickerBarProps> = ({
                   onClick={() => onSelectSticker(isSelected ? null : sticker.id)}
                   aria-pressed={isSelected}
                   title={`選擇「${sticker.label}」貼紙`}
-                  className={`py-1.5 px-1 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition-transform active:scale-95 cursor-pointer ${
+                  aria-label={`${sticker.label}貼紙`}
+                  className={`p-1 rounded-xl border flex items-center justify-center transition-transform active:scale-95 cursor-pointer ${
                     isSelected
                       ? isStarry
                         ? 'bg-[#283970] border-[#F4C95D] ring-2 ring-[#F4C95D]/60 scale-[1.03]'
                         : 'bg-[#FCEAE6] border-[#B83A2D] ring-2 ring-[#B83A2D]/40 scale-[1.03]'
                       : isStarry
                         ? 'bg-[#1F2D59]/85 border-[#F4C95D]/20 hover:bg-[#283970]'
-                        : 'bg-[#FFFBF4] border-[#4A2511]/20 hover:bg-[#FBF0D9]'
+                        : 'bg-[#FFFBF4]/70 border-[#4A2511]/18 hover:bg-[#FBF0D9]'
                   }`}
                 >
-                  <StickerSvg stickerId={sticker.id} className="w-11 h-9 sm:w-12 sm:h-10" />
-                  <span className="text-[10px] font-bold leading-tight truncate max-w-full">
-                    {sticker.label}
-                  </span>
+                  <StickerSvg stickerId={sticker.id} className="w-full h-14 sm:h-16" />
                 </button>
               );
             })}

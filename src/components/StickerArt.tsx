@@ -68,7 +68,7 @@ const LEGACY_STICKER_IMAGE_MAP: Record<string, string> = {
 export const StickerSvg: React.FC<{
   stickerId: string;
   className?: string;
-}> = ({ stickerId, className = 'w-8 h-7' }) => {
+}> = ({ stickerId, className = 'w-12 h-11' }) => {
   const def = STICKER_MAP[stickerId];
   const label = def?.label || '貼紙';
   const imgSrc = STICKER_IMAGE_MAP[stickerId] || LEGACY_STICKER_IMAGE_MAP[stickerId] || '/stickers/daily_panda.png';
@@ -81,7 +81,7 @@ export const StickerSvg: React.FC<{
       draggable={false}
       loading="lazy"
       decoding="async"
-      className={`select-none object-contain drop-shadow-[0_1.5px_2px_rgba(43,24,16,0.28)] ${className}`}
+      className={`select-none object-contain bg-transparent drop-shadow-[0_1.5px_2px_rgba(43,24,16,0.28)] ${className}`}
     />
   );
 };

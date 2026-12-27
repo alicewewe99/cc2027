@@ -322,18 +322,17 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                     aria-label={`${sticker.label}貼紙`}
                     aria-pressed={active}
                     onClick={() => onToggleSticker(dateKey, sticker.id)}
-                    className={`py-1.5 px-1 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition-transform active:scale-90 cursor-pointer ${
+                    className={`p-1 rounded-xl border flex items-center justify-center transition-transform active:scale-90 cursor-pointer ${
                       active
                         ? isStarry
                           ? 'bg-[#F4C95D]/25 border-[#F4C95D] ring-1 ring-[#F4C95D]'
                           : 'bg-[#FCEAE6] border-[#B83A2D] ring-1 ring-[#B83A2D]'
                         : isStarry
                           ? 'bg-[#1F2D59] border-[#F4C95D]/18 hover:bg-[#283970]'
-                          : 'bg-[#FFFBF4] border-[#4A2511]/18 hover:bg-[#F5EBD9]'
+                          : 'bg-[#FFFBF4]/75 border-[#4A2511]/18 hover:bg-[#F5EBD9]'
                     }`}
                   >
-                    <StickerSvg stickerId={sticker.id} className="w-10 h-8" />
-                    <span className="text-[10px] font-bold truncate max-w-full">{sticker.label}</span>
+                    <StickerSvg stickerId={sticker.id} className="w-full h-12 sm:h-14" />
                   </button>
                 );
                   })}
