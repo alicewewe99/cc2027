@@ -4,7 +4,7 @@ import type { ThemeMode } from '../types/calendar';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 export const ASSET_PATHS = {
-  desktopIcon: '/src/assets/images/newyear_boy_panda_icon_1798247819883.jpg',
+  desktopIcon: '/pwa-512x512.png',
   folkDayBanner: '/src/assets/images/romantic_ny_day_banner_1798291185254.jpg',
   folkNightBanner: '/src/assets/images/romantic_ny_night_banner_1798291185143.jpg',
 } as const;
