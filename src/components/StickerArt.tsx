@@ -14,39 +14,39 @@ export const STICKER_LIST: StickerDef[] = [
   { id: 'daily_chipmunk', theme: 'daily', label: '花栗鼠' },
   { id: 'daily_sun', theme: 'daily', label: '太陽' },
   { id: 'daily_heart', theme: 'daily', label: '愛心' },
-  { id: 'daily_clover', theme: 'daily', label: '四葉幸運草' },
   { id: 'daily_smile', theme: 'daily', label: '笑臉' },
-  { id: 'daily_soda', theme: 'daily', label: '可樂汽水' },
+  { id: 'daily_clover', theme: 'daily', label: '四葉幸運草' },
   { id: 'daily_briefcase', theme: 'daily', label: '公事包' },
+  { id: 'daily_books', theme: 'daily', label: '書本' },
 
   // 情人節主題
-  { id: 'val_chocolate', theme: 'valentine', label: '巧克力' },
-  { id: 'val_heart', theme: 'valentine', label: '愛心' },
   { id: 'val_firework', theme: 'valentine', label: '煙花' },
-  { id: 'val_peach_blossom', theme: 'valentine', label: '桃花' },
-  { id: 'val_rose', theme: 'valentine', label: '玫瑰' },
-  { id: 'val_lips', theme: 'valentine', label: '嘴唇' },
   { id: 'val_gift', theme: 'valentine', label: '情人禮物' },
+  { id: 'val_rose', theme: 'valentine', label: '玫瑰' },
+  { id: 'val_peach_blossom', theme: 'valentine', label: '桃花' },
+  { id: 'val_chocolate', theme: 'valentine', label: '巧克力' },
   { id: 'val_double_heart', theme: 'valentine', label: '雙愛心' },
+  { id: 'val_cupid', theme: 'valentine', label: '邱比特' },
+  { id: 'val_lips', theme: 'valentine', label: '嘴唇' },
 
   // 聖誕主題
-  { id: 'xmas_tree', theme: 'christmas', label: '聖誕樹' },
-  { id: 'xmas_santa', theme: 'christmas', label: '聖誕帽' },
-  { id: 'xmas_gift', theme: 'christmas', label: '聖誕禮盒' },
-  { id: 'xmas_snowman', theme: 'christmas', label: '雪人' },
+  { id: 'xmas_santa', theme: 'christmas', label: '聖誕老人' },
   { id: 'xmas_bell', theme: 'christmas', label: '金色鈴鐺' },
-  { id: 'xmas_sock', theme: 'christmas', label: '聖誕襪' },
-  { id: 'xmas_deer', theme: 'christmas', label: '小馴鹿' },
   { id: 'xmas_cookie', theme: 'christmas', label: '薑餅人' },
+  { id: 'xmas_tree', theme: 'christmas', label: '聖誕樹' },
+  { id: 'xmas_snowflake', theme: 'christmas', label: '雪花' },
+  { id: 'xmas_deer', theme: 'christmas', label: '小馴鹿' },
+  { id: 'xmas_wreath', theme: 'christmas', label: '聖誕花環' },
+  { id: 'xmas_pinecone', theme: 'christmas', label: '松果' },
 
   // 新年主題
   { id: 'ny_red_env', theme: 'newyear', label: '紅包' },
-  { id: 'ny_couplet', theme: 'newyear', label: '春聯' },
   { id: 'ny_ingot', theme: 'newyear', label: '金元寶' },
   { id: 'ny_firecracker', theme: 'newyear', label: '鞭炮' },
-  { id: 'ny_orange', theme: 'newyear', label: '橘子' },
   { id: 'ny_lantern', theme: 'newyear', label: '燈籠' },
+  { id: 'ny_orange', theme: 'newyear', label: '橘子' },
   { id: 'ny_fish', theme: 'newyear', label: '魚' },
+  { id: 'ny_couplet', theme: 'newyear', label: '春聯' },
   { id: 'ny_niangao', theme: 'newyear', label: '年糕' },
 ];
 
@@ -60,6 +60,11 @@ const STICKER_IMAGE_MAP: Record<string, string> = Object.fromEntries(
 
 // Legacy sticker ID fallbacks for previously saved calendar records
 const LEGACY_STICKER_IMAGE_MAP: Record<string, string> = {
+  daily_soda: '/stickers/daily_books.png',
+  val_heart: '/stickers/val_double_heart.png',
+  xmas_snowman: '/stickers/xmas_snowflake.png',
+  xmas_sock: '/stickers/xmas_wreath.png',
+  xmas_gift: '/stickers/xmas_pinecone.png',
   ny_firework: '/stickers/val_firework.png',
   ny_lion: '/stickers/ny_lantern.png',
   ny_tea: '/stickers/ny_niangao.png',
