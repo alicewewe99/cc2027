@@ -34,6 +34,9 @@ export const STICKER_LIST: StickerDef[] = [
   { id: 'daily_workout', theme: 'daily', label: '運動健身' },
   { id: 'daily_douhua', theme: 'daily', label: '豆花' },
   { id: 'daily_letter', theme: 'daily', label: '信封' },
+  { id: 'daily_tour_bus', theme: 'daily', label: '觀光巴士' },
+  { id: 'daily_grandparents', theme: 'daily', label: '爺爺奶奶' },
+  { id: 'daily_birthday_cake', theme: 'daily', label: '生日蛋糕' },
 
   // 情人節主題
   { id: 'val_firework', theme: 'valentine', label: '煙花' },
@@ -44,6 +47,7 @@ export const STICKER_LIST: StickerDef[] = [
   { id: 'val_double_heart', theme: 'valentine', label: '雙愛心' },
   { id: 'val_cupid', theme: 'valentine', label: '邱比特' },
   { id: 'val_lips', theme: 'valentine', label: '嘴唇' },
+  { id: 'val_balloons', theme: 'valentine', label: '愛心氣球' },
 
   // 聖誕主題
   { id: 'xmas_santa', theme: 'christmas', label: '聖誕老人' },
@@ -64,6 +68,10 @@ export const STICKER_LIST: StickerDef[] = [
   { id: 'ny_fish', theme: 'newyear', label: '魚' },
   { id: 'ny_couplet', theme: 'newyear', label: '春聯' },
   { id: 'ny_niangao', theme: 'newyear', label: '年糕' },
+  { id: 'ny_daruma', theme: 'newyear', label: '花栗鼠達摩' },
+  { id: 'ny_blossom_lantern', theme: 'newyear', label: '花燈籠' },
+  { id: 'ny_persimmon_peanut', theme: 'newyear', label: '好事發生' },
+  { id: 'ny_gift_basket', theme: 'newyear', label: '年貨禮籃' },
 ];
 
 export const STICKER_MAP: Record<string, StickerDef> = Object.fromEntries(
