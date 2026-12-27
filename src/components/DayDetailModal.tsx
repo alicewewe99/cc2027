@@ -265,10 +265,8 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                     <span>{emoji}</span>
                   </button>
                 );
-                  })}
-                </div>
-              );
-            })()}
+              })}
+            </div>
           </div>
 
           {/* 4-Theme Sticker Series */}
