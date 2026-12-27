@@ -6,7 +6,7 @@ export type MemoCategory = 'idea' | 'work' | 'memo' | 'todo' | 'none';
 
 export type CustomEventMark = 'star' | 'cake';
 
-export type StickerThemeId = 'christmas' | 'newyear' | 'daily';
+export type StickerThemeId = 'daily' | 'valentine' | 'christmas' | 'newyear';
 
 export interface StickerDef {
   id: string;

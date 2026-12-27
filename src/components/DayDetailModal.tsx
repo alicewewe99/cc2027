@@ -269,7 +269,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
             </div>
           </div>
 
-          {/* 3-Theme Sticker Series */}
+          {/* 4-Theme Sticker Series */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <p className="text-xs font-bold">貼紙系列</p>
@@ -309,8 +309,11 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
               })}
             </div>
 
-            <div className="grid grid-cols-4 gap-1.5">
-              {STICKER_LIST.filter((s) => s.theme === stickerTab).map((sticker) => {
+            {(() => {
+              const filteredStickers = STICKER_LIST.filter((s) => s.theme === stickerTab);
+              return (
+                <div className={`grid gap-1.5 ${filteredStickers.length === 6 ? 'grid-cols-3' : 'grid-cols-4'}`}>
+                  {filteredStickers.map((sticker) => {
                 const active = stickers.includes(sticker.id);
                 return (
                   <button
@@ -333,8 +336,10 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                     <span className="text-[10px] font-bold truncate max-w-full">{sticker.label}</span>
                   </button>
                 );
-              })}
-            </div>
+                  })}
+                </div>
+              );
+            })()}
           </div>
 
           {/* Daily Chat Memos */}
