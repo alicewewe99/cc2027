@@ -18,6 +18,14 @@ export const STICKER_LIST: StickerDef[] = [
   { id: 'daily_clover', theme: 'daily', label: '四葉幸運草' },
   { id: 'daily_briefcase', theme: 'daily', label: '公事包' },
   { id: 'daily_books', theme: 'daily', label: '書本' },
+  { id: 'daily_rice_bowl', theme: 'daily', label: '便當飯' },
+  { id: 'daily_veggies', theme: 'daily', label: '蔬菜籃' },
+  { id: 'daily_bread', theme: 'daily', label: '麵包' },
+  { id: 'daily_mic', theme: 'daily', label: '唱歌麥克風' },
+  { id: 'daily_makeup', theme: 'daily', label: '化妝' },
+  { id: 'daily_dumpling', theme: 'daily', label: '水餃' },
+  { id: 'daily_market', theme: 'daily', label: '市集攤位' },
+  { id: 'daily_bbq', theme: 'daily', label: '烤肉' },
 
   // 情人節主題
   { id: 'val_firework', theme: 'valentine', label: '煙花' },
