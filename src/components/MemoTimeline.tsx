@@ -1,14 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUp, Briefcase, Check, Lightbulb, ListFilter, NotebookPen } from 'lucide-react';
+import { ArrowUp, Briefcase, Check, Lightbulb, ListFilter, NotebookPen, Sticker, X } from 'lucide-react';
 import type { MemoCategory, MemoItem, ThemeMode } from '../types/calendar';
 import { formatDatePillLabel } from '../data/calendarData';
+import { MemoText } from './MemoContent';
+import { MemoStickerPicker } from './MemoStickerPicker';
+import { STICKER_MAP, StickerSvg } from './StickerArt';
 
 interface MemoTimelineProps {
   theme: ThemeMode;
   notesMap: Record<string, MemoItem[]>;
   referenceYear: number;
-  onAddMemo: (text: string, category: MemoCategory) => void;
-  onUpdateMemo: (dateKey: string, id: string, text: string, category?: MemoCategory) => void;
+  onAddMemo: (text: string, category: MemoCategory, stickerId?: string) => void;
+  onUpdateMemo: (
+    dateKey: string,
+    id: string,
+    text: string,
+    category?: MemoCategory,
+    stickerId?: string | null
+  ) => void;
   onRecallMemo: (dateKey: string, id: string) => void;
   onDeleteMemo: (dateKey: string, id: string) => void;
 }
@@ -114,6 +123,8 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
   const [filter, setFilter] = useState<FilterTab>('all');
   const [composeCategory, setComposeCategory] = useState<PrimaryCategory>('idea');
   const [inputText, setInputText] = useState('');
+  const [selectedStickerId, setSelectedStickerId] = useState<string | null>(null);
+  const [stickerOpen, setStickerOpen] = useState(false);
   const [editingTarget, setEditingTarget] = useState<{ dateKey: string; id: string } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -145,15 +156,25 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
 
   const handleSubmit = () => {
     const trimmed = inputText.trim();
-    if (!trimmed) return;
+    if (!trimmed && !selectedStickerId) return;
     if (editingTarget) {
-      onUpdateMemo(editingTarget.dateKey, editingTarget.id, trimmed, composeCategory);
+      onUpdateMemo(
+        editingTarget.dateKey,
+        editingTarget.id,
+        trimmed,
+        composeCategory,
+        selectedStickerId
+      );
       setEditingTarget(null);
       setInputText('');
+      setSelectedStickerId(null);
+      setStickerOpen(false);
       return;
     }
-    onAddMemo(trimmed, composeCategory);
+    onAddMemo(trimmed, composeCategory, selectedStickerId || undefined);
     setInputText('');
+    setSelectedStickerId(null);
+    setStickerOpen(false);
   };
 
   const startEdit = (dateKey: string, item: MemoItem) => {
@@ -161,13 +182,14 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
     setEditingTarget({ dateKey, id: item.id });
     setComposeCategory(normalizePrimaryCategory(item.category));
     setInputText(item.text);
+    setSelectedStickerId(item.stickerId || null);
     inputRef.current?.focus();
   };
 
   const isStarry = theme === 'starry';
 
   return (
-    <div className="flex flex-col h-full min-h-0">
+    <div className="flex flex-col h-full min-h-0 min-w-0 overflow-hidden">
       {/* Category Segmented Tabs (全部 / 點子 / 工作 / 備忘錄) */}
       <div
         className={`flex items-center gap-1.5 overflow-x-auto pb-2.5 border-b ${
@@ -279,7 +301,15 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
                           </>
                         )}
                       </div>
-                      <div>{item.text}</div>
+                      {item.stickerId && (
+                        <div className={`${item.text ? 'mb-1.5' : ''} flex justify-start`}>
+                          <StickerSvg
+                            stickerId={item.stickerId}
+                            className={item.text ? 'w-16 h-16' : 'w-20 h-20'}
+                          />
+                        </div>
+                      )}
+                      {item.text && <MemoText text={item.text} theme={theme} />}
                     </div>
 
                     <div
@@ -320,7 +350,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
       {/* Editing Banner */}
       {editingTarget && (
         <div
-          className={`mb-2 px-3 py-1.5 rounded-xl flex items-center justify-between text-xs font-bold ${
+          className={`mb-2 px-3 py-1.5 rounded-xl flex items-center justify-between text-xs font-bold shrink-0 ${
             isStarry ? 'bg-[#3A2E16] text-[#F4C95D]' : 'bg-[#FBF0D4] text-[#8C580A]'
           }`}
         >
@@ -330,6 +360,8 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
             onClick={() => {
               setEditingTarget(null);
               setInputText('');
+              setSelectedStickerId(null);
+              setStickerOpen(false);
             }}
             className="underline cursor-pointer"
           >
@@ -338,13 +370,47 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
         </div>
       )}
 
-      {/* Input Dock with Category Color Selector */}
+      {/* Selected Sticker Preview Chip */}
+      {selectedStickerId && (
+        <div
+          className={`mb-2 px-2.5 py-1.5 rounded-xl border flex items-center gap-2 shrink-0 ${
+            isStarry
+              ? 'bg-[#1F2D59] border-[#F4C95D]/35 text-[#FAF3E8]'
+              : 'bg-[#FCEAE6] border-[#B83A2D]/35 text-[#4A1812]'
+          }`}
+        >
+          <StickerSvg stickerId={selectedStickerId} className="w-10 h-10 shrink-0" />
+          <span className="text-[11px] font-bold truncate">
+            已附加貼紙「{STICKER_MAP[selectedStickerId]?.label || '貼紙'}」
+          </span>
+          <button
+            type="button"
+            onClick={() => setSelectedStickerId(null)}
+            aria-label="移除已附加的貼紙"
+            className="ml-auto p-1 rounded-lg hover:bg-black/10 cursor-pointer shrink-0"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Collapsible Sticker Picker */}
+      {stickerOpen && (
+        <MemoStickerPicker
+          theme={theme}
+          selectedStickerId={selectedStickerId}
+          onSelectSticker={setSelectedStickerId}
+          onClose={() => setStickerOpen(false)}
+        />
+      )}
+
+      {/* Input Dock with Category Color Selector & Sticker Button */}
       <div className="pt-2 border-t border-current/10 flex items-center gap-1.5 shrink-0">
         <select
           aria-label="選擇備忘錄泡泡分類"
           value={composeCategory}
           onChange={(e) => setComposeCategory(e.target.value as PrimaryCategory)}
-          className={`h-10 px-2 rounded-xl border text-xs font-bold focus:outline-none cursor-pointer shrink-0 ${
+          className={`h-10 px-2 rounded-xl border text-base sm:text-xs font-bold focus:outline-none cursor-pointer shrink-0 ${
             isStarry
               ? 'bg-[#1F2D59] border-[#F4C95D]/28 text-[#FAF3E8]'
               : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#3B2114]'
@@ -355,7 +421,26 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
           <option value="memo">備忘錄</option>
         </select>
 
-        <div className="flex-1 relative">
+        <button
+          type="button"
+          onClick={() => setStickerOpen((prev) => !prev)}
+          aria-label="開啟貼紙選擇器"
+          aria-pressed={stickerOpen}
+          title="附加貼紙"
+          className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+            stickerOpen || selectedStickerId
+              ? isStarry
+                ? 'bg-[#F4C95D]/25 border-[#F4C95D] text-[#F4C95D]'
+                : 'bg-[#FCEAE6] border-[#B83A2D] text-[#B83A2D]'
+              : isStarry
+                ? 'bg-[#1F2D59] border-[#F4C95D]/28 text-[#FAF3E8] hover:bg-[#283970]'
+                : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#7A3E22] hover:bg-[#FBF0D9]'
+          }`}
+        >
+          <Sticker className="w-4 h-4" />
+        </button>
+
+        <div className="flex-1 relative min-w-0">
           <input
             ref={inputRef}
             type="text"
@@ -367,8 +452,12 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
                 handleSubmit();
               }
             }}
-            placeholder={`輸入「${BUBBLE_STYLES[composeCategory].label}」內容...`}
-            className={`w-full h-10 px-3 text-xs rounded-xl border focus:outline-none ${
+            placeholder={
+              selectedStickerId
+                ? '可輸入說明或網址，或直接送出貼紙...'
+                : `輸入「${BUBBLE_STYLES[composeCategory].label}」內容或網址...`
+            }
+            className={`w-full h-10 px-3 text-base sm:text-xs rounded-xl border focus:outline-none ${
               isStarry
                 ? 'bg-[#121B3A] border-[#F4C95D]/28 text-[#FAF3E8] placeholder:text-[#8E9DC4] focus:border-[#F4C95D]'
                 : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#3B2114] placeholder:text-[#9A7B63] focus:border-[#B83A2D]'

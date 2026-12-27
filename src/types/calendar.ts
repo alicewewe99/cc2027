@@ -37,6 +37,7 @@ export interface MemoItem {
   category: MemoCategory;
   recalled: boolean;
   edited: boolean;
+  stickerId?: string;
 }
 
 export interface HolidayEntry {

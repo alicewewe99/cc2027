@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Cake, Check, Copy, Send, Star, Trash2, X } from 'lucide-react';
+import { Cake, Check, Copy, Send, Star, Sticker, Trash2, X } from 'lucide-react';
 import type {
   CustomEventMark,
   HolidayInfo,
@@ -11,7 +11,9 @@ import type {
 } from '../types/calendar';
 import { STAMP_LIST } from '../types/calendar';
 import { formatCopyDateText } from '../data/calendarData';
-import { STICKER_LIST, STICKER_THEMES, StickerSvg } from './StickerArt';
+import { STICKER_LIST, STICKER_MAP, STICKER_THEMES, StickerSvg } from './StickerArt';
+import { MemoText } from './MemoContent';
+import { MemoStickerPicker } from './MemoStickerPicker';
 
 interface DayDetailModalProps {
   isOpen: boolean;
@@ -34,8 +36,8 @@ interface DayDetailModalProps {
   onClearStamps: (dateKey: string) => void;
   onToggleSticker: (dateKey: string, stickerId: string) => void;
   onClearStickers: (dateKey: string) => void;
-  onAddMemo: (dateKey: string, text: string, category: MemoCategory) => void;
-  onUpdateMemo: (dateKey: string, id: string, text: string) => void;
+  onAddMemo: (dateKey: string, text: string, category: MemoCategory, stickerId?: string) => void;
+  onUpdateMemo: (dateKey: string, id: string, text: string, stickerId?: string | null) => void;
   onRecallMemo: (dateKey: string, id: string) => void;
   onDeleteMemo: (dateKey: string, id: string) => void;
   onClearAllMemos: (dateKey: string) => void;
@@ -68,12 +70,16 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
   const [inputText, setInputText] = useState('');
   const [category, setCategory] = useState<MemoCategory>('idea');
   const [stickerTab, setStickerTab] = useState<StickerThemeId>('daily');
+  const [memoStickerId, setMemoStickerId] = useState<string | null>(null);
+  const [memoStickerOpen, setMemoStickerOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setEditingId(null);
     setInputText('');
+    setMemoStickerId(null);
+    setMemoStickerOpen(false);
   }, [dateInfo?.dateKey, isOpen]);
 
   useEffect(() => {
@@ -96,15 +102,19 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
 
   const handleSend = () => {
     const trimmed = inputText.trim();
-    if (!trimmed) return;
+    if (!trimmed && !memoStickerId) return;
     if (editingId) {
-      onUpdateMemo(dateKey, editingId, trimmed);
+      onUpdateMemo(dateKey, editingId, trimmed, memoStickerId);
       setEditingId(null);
       setInputText('');
+      setMemoStickerId(null);
+      setMemoStickerOpen(false);
       return;
     }
-    onAddMemo(dateKey, trimmed, category);
+    onAddMemo(dateKey, trimmed, category, memoStickerId || undefined);
     setInputText('');
+    setMemoStickerId(null);
+    setMemoStickerOpen(false);
   };
 
   const hasStar = marks.includes('star');
@@ -418,7 +428,15 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                         <div className={`text-[10px] font-bold mb-0.5 ${catTitleClass}`}>
                           {catLabel}
                         </div>
-                        <div>{item.text}</div>
+                        {item.stickerId && (
+                          <div className={`${item.text ? 'mb-1' : ''} flex justify-end`}>
+                            <StickerSvg
+                              stickerId={item.stickerId}
+                              className={item.text ? 'w-14 h-14' : 'w-18 h-18'}
+                            />
+                          </div>
+                        )}
+                        {item.text && <MemoText text={item.text} theme={theme} />}
                       </div>
                       <div className="flex items-center gap-2 mt-1 text-[10px] opacity-75 tabular-nums">
                         {item.edited && <span>已編輯</span>}
@@ -428,6 +446,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                           onClick={() => {
                             setEditingId(item.id);
                             setInputText(item.text);
+                            setMemoStickerId(item.stickerId || null);
                           }}
                           className="font-bold hover:underline cursor-pointer"
                         >
@@ -464,6 +483,8 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                   onClick={() => {
                     setEditingId(null);
                     setInputText('');
+                    setMemoStickerId(null);
+                    setMemoStickerOpen(false);
                   }}
                   className="underline cursor-pointer"
                 >
@@ -472,12 +493,46 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
               </div>
             )}
 
+            {memoStickerId && (
+              <div
+                className={`mt-2 px-2.5 py-1.5 rounded-xl border flex items-center gap-2 ${
+                  isStarry
+                    ? 'bg-[#1F2D59] border-[#F4C95D]/35 text-[#FAF3E8]'
+                    : 'bg-[#FCEAE6] border-[#B83A2D]/35 text-[#4A1812]'
+                }`}
+              >
+                <StickerSvg stickerId={memoStickerId} className="w-9 h-9 shrink-0" />
+                <span className="text-[11px] font-bold truncate">
+                  已附加貼紙「{STICKER_MAP[memoStickerId]?.label || '貼紙'}」
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMemoStickerId(null)}
+                  aria-label="移除已附加的貼紙"
+                  className="ml-auto p-1 rounded-lg hover:bg-black/10 cursor-pointer shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
+            {memoStickerOpen && (
+              <div className="mt-2">
+                <MemoStickerPicker
+                  theme={theme}
+                  selectedStickerId={memoStickerId}
+                  onSelectSticker={setMemoStickerId}
+                  onClose={() => setMemoStickerOpen(false)}
+                />
+              </div>
+            )}
+
             <div className="mt-2.5 flex items-center gap-1.5">
               <select
                 aria-label="備忘錄分類"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as MemoCategory)}
-                className={`h-10 px-2 rounded-xl border text-xs font-bold focus:outline-none cursor-pointer ${
+                className={`h-10 px-2 rounded-xl border text-base sm:text-xs font-bold focus:outline-none cursor-pointer shrink-0 ${
                   isStarry
                     ? 'bg-[#1F2D59] border-[#F4C95D]/28 text-[#FAF3E8]'
                     : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#3B2114]'
@@ -487,6 +542,25 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                 <option value="work">工作</option>
                 <option value="memo">備忘錄</option>
               </select>
+
+              <button
+                type="button"
+                onClick={() => setMemoStickerOpen((prev) => !prev)}
+                aria-label="開啟備忘錄貼紙選擇器"
+                aria-pressed={memoStickerOpen}
+                title="附加貼紙"
+                className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                  memoStickerOpen || memoStickerId
+                    ? isStarry
+                      ? 'bg-[#F4C95D]/25 border-[#F4C95D] text-[#F4C95D]'
+                      : 'bg-[#FCEAE6] border-[#B83A2D] text-[#B83A2D]'
+                    : isStarry
+                      ? 'bg-[#1F2D59] border-[#F4C95D]/28 text-[#FAF3E8] hover:bg-[#283970]'
+                      : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#7A3E22] hover:bg-[#FBF0D9]'
+                }`}
+              >
+                <Sticker className="w-4 h-4" />
+              </button>
 
               <input
                 type="text"
@@ -498,8 +572,8 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                     handleSend();
                   }
                 }}
-                placeholder="輸入當日備忘事項..."
-                className={`flex-1 h-10 px-3 rounded-xl border text-xs focus:outline-none ${
+                placeholder={memoStickerId ? '可輸入說明或網址，或直接送出...' : '輸入備忘事項或網址...'}
+                className={`flex-1 min-w-0 h-10 px-3 rounded-xl border text-base sm:text-xs focus:outline-none ${
                   isStarry
                     ? 'bg-[#121B3A] border-[#F4C95D]/28 text-[#FAF3E8] placeholder:text-[#8E9DC4]'
                     : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#3B2114] placeholder:text-[#9A7B63]'

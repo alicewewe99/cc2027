@@ -336,7 +336,7 @@ export default function App() {
     copyTextToClipboard(todayText, `已複製當天：${todayText}`);
   };
 
-  const handleAddMemo = (dateKey: string, text: string, category: MemoCategory) => {
+  const handleAddMemo = (dateKey: string, text: string, category: MemoCategory, stickerId?: string) => {
     playCuteSound(soundEnabled, 'pop');
     const newItem: MemoItem = {
       id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -345,6 +345,7 @@ export default function App() {
       category,
       recalled: false,
       edited: false,
+      ...(stickerId ? { stickerId } : {}),
     };
     setCustomNotes((prev) => ({
       ...prev,
@@ -352,35 +353,37 @@ export default function App() {
     }));
   };
 
-  const handleAddGlobalMemo = (text: string, category: MemoCategory) => {
+  const handleAddGlobalMemo = (text: string, category: MemoCategory, stickerId?: string) => {
     const now = new Date();
     const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
       now.getDate()
     ).padStart(2, '0')}`;
-    handleAddMemo(todayKey, text, category);
+    handleAddMemo(todayKey, text, category, stickerId);
   };
 
   const handleUpdateMemo = (
     dateKey: string,
     id: string,
     text: string,
-    category?: MemoCategory
+    category?: MemoCategory,
+    stickerId?: string | null
   ) => {
     playCuteSound(soundEnabled, 'pop');
     setCustomNotes((prev) => {
       const list = prev[dateKey] || [];
       return {
         ...prev,
-        [dateKey]: list.map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                text,
-                edited: true,
-                category: category ?? item.category,
-              }
-            : item
-        ),
+        [dateKey]: list.map((item) => {
+          if (item.id !== id) return item;
+          const nextStickerId = stickerId === undefined ? item.stickerId : stickerId || undefined;
+          return {
+            ...item,
+            text,
+            edited: true,
+            category: category ?? item.category,
+            stickerId: nextStickerId,
+          };
+        }),
       };
     });
     showToast('已更新備忘錄');
@@ -393,7 +396,7 @@ export default function App() {
       return {
         ...prev,
         [dateKey]: list.map((item) =>
-          item.id === id ? { ...item, recalled: true, text: '' } : item
+          item.id === id ? { ...item, recalled: true, text: '', stickerId: undefined } : item
         ),
       };
     });
@@ -455,10 +458,16 @@ export default function App() {
       }
     }
     for (const [dateStr, memos] of Object.entries(customNotes)) {
-      const activeMemos = memos.filter((m) => !m.recalled && m.text);
+      const activeMemos = memos.filter((m) => !m.recalled && (m.text || m.stickerId));
       if (activeMemos.length > 0) {
         const cleanDate = dateStr.replace(/-/g, '');
-        const summaryText = activeMemos.map((m) => `${m.time} ${m.text}`).join(' | ');
+        const summaryText = activeMemos
+          .map((m) => {
+            const stickerTag = m.stickerId ? `[貼紙:${STICKER_MAP[m.stickerId]?.label || m.stickerId}]` : '';
+            const body = [stickerTag, m.text].filter(Boolean).join(' ');
+            return `${m.time} ${body}`;
+          })
+          .join(' | ');
         ics += `BEGIN:VEVENT\nSUMMARY:${summaryText}\nDTSTART;VALUE=DATE:${cleanDate}\nEND:VEVENT\n`;
       }
     }
@@ -1350,7 +1359,7 @@ export default function App() {
             {/* Memo Timeline Panel (Desktop memo tab or Mobile 'chat' view) */}
             {(desktopSideTab === 'memo' || mobileView === 'chat') && (
               <div
-                className={`rounded-3xl border-2 p-4 shadow-sm h-[520px] flex flex-col ${
+                className={`rounded-3xl border-2 p-4 shadow-sm h-[520px] max-h-[520px] min-w-0 overflow-hidden flex flex-col ${
                   mobileView === 'oracles' ? 'hidden lg:flex' : 'flex'
                 } ${
                   isStarry
@@ -1465,7 +1474,7 @@ export default function App() {
         onToggleSticker={handleToggleSticker}
         onClearStickers={handleClearStickers}
         onAddMemo={handleAddMemo}
-        onUpdateMemo={(dk, id, text) => handleUpdateMemo(dk, id, text)}
+        onUpdateMemo={(dk, id, text, stickerId) => handleUpdateMemo(dk, id, text, undefined, stickerId)}
         onRecallMemo={handleRecallMemo}
         onDeleteMemo={handleDeleteMemo}
         onClearAllMemos={handleClearAllDayMemos}
