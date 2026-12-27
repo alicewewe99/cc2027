@@ -26,6 +26,8 @@ export const STICKER_LIST: StickerDef[] = [
   { id: 'val_peach_blossom', theme: 'valentine', label: '桃花' },
   { id: 'val_rose', theme: 'valentine', label: '玫瑰' },
   { id: 'val_lips', theme: 'valentine', label: '嘴唇' },
+  { id: 'val_gift', theme: 'valentine', label: '情人禮物' },
+  { id: 'val_double_heart', theme: 'valentine', label: '雙愛心' },
 
   // 聖誕主題
   { id: 'xmas_tree', theme: 'christmas', label: '聖誕樹' },
@@ -37,13 +39,15 @@ export const STICKER_LIST: StickerDef[] = [
   { id: 'xmas_deer', theme: 'christmas', label: '小馴鹿' },
   { id: 'xmas_cookie', theme: 'christmas', label: '薑餅人' },
 
-  // 新年主題（紅包、春聯、金元寶、鞭炮、橘子、燈籠）
+  // 新年主題（紅包、春聯、金元寶、鞭炮、橘子、燈籠、魚、年糕）
   { id: 'ny_red_env', theme: 'newyear', label: '紅包' },
   { id: 'ny_couplet', theme: 'newyear', label: '春聯' },
   { id: 'ny_ingot', theme: 'newyear', label: '金元寶' },
   { id: 'ny_firecracker', theme: 'newyear', label: '鞭炮' },
   { id: 'ny_orange', theme: 'newyear', label: '橘子' },
   { id: 'ny_lantern', theme: 'newyear', label: '燈籠' },
+  { id: 'ny_fish', theme: 'newyear', label: '魚' },
+  { id: 'ny_niangao', theme: 'newyear', label: '年糕' },
 ];
 
 export const STICKER_MAP: Record<string, StickerDef> = Object.fromEntries(
@@ -353,6 +357,75 @@ export const StickerSvg: React.FC<{
             <circle cx="13.5" cy="13.5" r="1.4" fill="#F4C95D" strokeWidth="0.9" />
           </g>
         );
+      case 'val_gift':
+        return (
+          <g stroke={INK} strokeLinecap="round" strokeLinejoin="round">
+            {/* Golden bow sparkle accents */}
+            <circle cx="12.5" cy="12" r="1.2" fill="#F4C95D" stroke="none" />
+            <circle cx="35.5" cy="12.5" r="1.2" fill="#F4C95D" stroke="none" />
+            {/* Plump cream & blush gift box body */}
+            <rect x="11.5" y="20" width="25" height="17.5" rx="3" fill="#F7C9CE" strokeWidth="1.9" />
+            {/* Cozy gift box lid */}
+            <rect x="9.5" y="15.8" width="29" height="6.2" rx="2.2" fill="#FFF7EC" strokeWidth="1.8" />
+            {/* Golden vertical ribbon & bow */}
+            <rect x="21.4" y="15.8" width="5.2" height="21.7" fill="#B83A2D" strokeWidth="1.4" />
+            <rect x="11.5" y="27" width="25" height="3.8" fill="#B83A2D" strokeWidth="1.3" />
+            {/* Big vintage brick-red ribbon loops */}
+            <path d="M24 15.8 C17 7.8, 11.2 11.4, 15.8 15.8 Z" fill="#C9413A" strokeWidth="1.6" />
+            <path d="M24 15.8 C31 7.8, 36.8 11.4, 32.2 15.8 Z" fill="#C9413A" strokeWidth="1.6" />
+            <circle cx="24" cy="15.8" r="2.7" fill="#F4C95D" strokeWidth="1.4" />
+            {/* Mini heart seal on box front */}
+            <path
+              d="M24 31.8 C24 31.8 20.4 29.4 20.4 27 C20.4 25.7 21.4 24.8 22.6 24.8 C23.3 24.8 23.8 25.2 24 25.8 C24.2 25.2 24.7 24.8 25.4 24.8 C26.6 24.8 27.6 25.7 27.6 27 C27.6 29.4 24 31.8 24 31.8 Z"
+              fill="#F4C95D"
+              strokeWidth="1.2"
+            />
+            {/* Soft watercolor highlight */}
+            <ellipse cx="15.8" cy="23.5" rx="2.4" ry="1.1" fill="#FFF9EE" stroke="none" opacity="0.7" />
+          </g>
+        );
+      case 'val_double_heart':
+        return (
+          <g stroke={INK} strokeLinecap="round" strokeLinejoin="round">
+            {/* Soft warm golden sparkle dots */}
+            <path d="M35.5 11.5 V14.5 M34 13 H37" stroke="#D99B26" strokeWidth="1.6" />
+            <circle cx="11.8" cy="14.2" r="1.3" fill="#F4C95D" stroke="none" />
+            <circle cx="22.8" cy="38.2" r="1.2" fill="#F4C95D" stroke="none" />
+            {/* Back plump blush-rose heart (tilted left) */}
+            <g transform="translate(17.5, 22) rotate(-14)">
+              <path
+                d="M0 10.2 C0 10.2 -9.8 3.8 -9.8 -3.2 C-9.8 -6.9 -7 -9.4 -3.8 -9.4 C-1.9 -9.4 -0.6 -8.4 0 -7 C0.6 -8.4 1.9 -9.4 3.8 -9.4 C7 -9.4 9.8 -6.9 9.8 -3.2 C9.8 3.8 0 10.2 0 10.2 Z"
+                fill="#F29B9F"
+                strokeWidth="1.8"
+              />
+              <ellipse cx="-4.6" cy="-5.2" rx="2" ry="1" transform="rotate(-30 -4.6 -5.2)" fill="#FFF9EE" stroke="none" opacity="0.75" />
+              <path d="M-4 -1.2 Q-2.8 -2.6 -1.6 -1.2" fill="none" stroke={INK} strokeWidth="1.3" />
+              <path d="M1.6 -1.2 Q2.8 -2.6 4 -1.2" fill="none" stroke={INK} strokeWidth="1.3" />
+              <circle cx="-5.2" cy="0.8" r="1.4" fill="#D95B66" stroke="none" opacity="0.5" />
+              <circle cx="5.2" cy="0.8" r="1.4" fill="#D95B66" stroke="none" opacity="0.5" />
+            </g>
+            {/* Front plump brick-red heart (tilted right) */}
+            <g transform="translate(29.8, 25.5) rotate(12)">
+              <path
+                d="M0 11 C0 11 -10.5 4.2 -10.5 -3.4 C-10.5 -7.4 -7.5 -10 -4.1 -10 C-2.1 -10 -0.7 -8.9 0 -7.4 C0.7 -8.9 2.1 -10 4.1 -10 C7.5 -10 10.5 -7.4 10.5 -3.4 C10.5 4.2 0 11 0 11 Z"
+                fill="#C9413A"
+                strokeWidth="1.9"
+              />
+              <ellipse cx="-5" cy="-5.4" rx="2.2" ry="1.1" transform="rotate(-32 -5 -5.4)" fill="#FFF9EE" stroke="none" opacity="0.72" />
+              <path d="M-4.3 -1.2 Q-3 -2.7 -1.7 -1.2" fill="none" stroke="#FFF9EE" strokeWidth="1.4" />
+              <path d="M1.7 -1.2 Q3 -2.7 4.3 -1.2" fill="none" stroke="#FFF9EE" strokeWidth="1.4" />
+              <circle cx="-5.6" cy="1" r="1.6" fill="#F29B8E" stroke="none" opacity="0.88" />
+              <circle cx="5.6" cy="1" r="1.6" fill="#F29B8E" stroke="none" opacity="0.88" />
+              <path d="M-1.5 1.8 Q0 3.6 1.5 1.8" fill="none" stroke="#FFF9EE" strokeWidth="1.3" />
+            </g>
+            {/* Tiny floating golden heart above */}
+            <path
+              d="M24 14.5 C24 14.5 21 12.4 21 10.5 C21 9.4 21.8 8.7 22.8 8.7 C23.4 8.7 23.8 9 24 9.6 C24.2 9 24.6 8.7 25.2 8.7 C26.2 8.7 27 9.4 27 10.5 C27 12.4 24 14.5 24 14.5 Z"
+              fill="#F4C95D"
+              strokeWidth="1.2"
+            />
+          </g>
+        );
 
       // === 聖誕主題（溫暖復古水粉童話） ===
       case 'xmas_tree':
@@ -621,6 +694,61 @@ export const StickerSvg: React.FC<{
             {/* Sparkles */}
             <circle cx="10.5" cy="18.2" r="1.1" fill="#F4C95D" stroke="none" />
             <circle cx="37.5" cy="25.8" r="1.1" fill="#F4C95D" stroke="none" />
+          </g>
+        );
+      case 'ny_fish':
+        return (
+          <g stroke={INK} strokeLinecap="round" strokeLinejoin="round">
+            {/* Soft watercolor water ripple & tiny bubbles */}
+            <circle cx="13" cy="14" r="1.8" fill="#FFF9EE" stroke="#3D6B52" strokeWidth="1.1" />
+            <circle cx="16.2" cy="10.8" r="1.2" fill="#F4C95D" stroke="none" />
+            <path d="M11 36 Q18 33.5 24 36 T37 36" fill="none" stroke="#3D6B52" strokeWidth="1.4" opacity="0.6" />
+            {/* Flowing golden-edged tail fin */}
+            <path d="M29 24 C34.5 19.5, 39.5 16.5, 38.5 21 C38 23.2, 36.2 24, 34.8 24 C36.2 24, 38 24.8, 38.5 27 C39.5 31.5, 34.5 28.5, 29 24 Z" fill="#F4C95D" strokeWidth="1.7" />
+            {/* Dorsal & bottom rounded fins */}
+            <path d="M19.5 16.5 C21 11.2, 27.5 11.5, 28.5 17.5 Z" fill="#F4C95D" strokeWidth="1.6" />
+            <path d="M21.5 31 C22.5 34.8, 27.2 34.5, 27.5 30.2 Z" fill="#E8B243" strokeWidth="1.5" />
+            {/* Plump lucky brick-red carp body */}
+            <ellipse cx="21.8" cy="24" rx="11.2" ry="8.4" fill="#D14938" strokeWidth="1.9" />
+            {/* Cream watercolor belly glow */}
+            <path d="M12.2 25.5 Q21.5 32 31.2 25.8 Q22 29 12.2 25.5 Z" fill="#FFF9EE" stroke="none" opacity="0.72" />
+            {/* Golden decorative scales */}
+            <path d="M21.8 20 Q24 21.8 21.8 23.6 M25.2 21.2 Q27.4 23 25.2 24.8 M21.8 24.4 Q24 26.2 21.8 28" fill="none" stroke="#F4C95D" strokeWidth="1.2" />
+            {/* Cute side fin */}
+            <ellipse cx="20.4" cy="27.2" rx="3.2" ry="1.8" transform="rotate(-18 20.4 27.2)" fill="#F4C95D" strokeWidth="1.3" />
+            {/* Cute kawaii eye, rosy cheek & happy smile */}
+            <path d="M15.2 22.4 Q16.6 20.8 18 22.4" fill="none" stroke="#FFF9EE" strokeWidth="1.5" />
+            <circle cx="15.2" cy="25.2" r="2" fill="#F29B8E" stroke="none" opacity="0.88" />
+            <circle cx="11.4" cy="24.2" r="1.4" fill="#F4C95D" strokeWidth="1" />
+            {/* Golden head highlight */}
+            <ellipse cx="16.5" cy="18.6" rx="3.2" ry="1.2" transform="rotate(-15 16.5 18.6)" fill="#FFF9EE" stroke="none" opacity="0.65" />
+          </g>
+        );
+      case 'ny_niangao':
+        return (
+          <g stroke={INK} strokeLinecap="round" strokeLinejoin="round">
+            {/* Warm curling steam wisps */}
+            <path d="M18.2 14.5 Q19.8 11.2 18.2 9" fill="none" stroke="#E8B243" strokeWidth="1.7" />
+            <path d="M29.8 14.5 Q31.4 11.2 29.8 9" fill="none" stroke="#E8B243" strokeWidth="1.7" />
+            {/* Cozy cream porcelain plate */}
+            <ellipse cx="24" cy="34.2" rx="14.5" ry="4.2" fill="#FFF9EE" strokeWidth="1.8" />
+            {/* Forest-green bamboo/lotus leaf under cake */}
+            <path d="M11.5 32.5 Q24 37.2 36.5 32.5 Q24 28.5 11.5 32.5 Z" fill="#2E5E44" strokeWidth="1.5" />
+            {/* Plump golden-amber steamed niangao cake */}
+            <path d="M13 21.8 V30.5 C13 34.2, 35 34.2, 35 30.5 V21.8 Z" fill="#D99B26" strokeWidth="1.9" />
+            <ellipse cx="24" cy="21.8" rx="11" ry="4.8" fill="#F4C95D" strokeWidth="1.8" />
+            {/* Glossy watercolor top highlight */}
+            <ellipse cx="19.2" cy="20.6" rx="3.6" ry="1.4" transform="rotate(-12 19.2 20.6)" fill="#FFF9EE" stroke="none" opacity="0.7" />
+            {/* Lucky brick-red jujube (紅棗) crown & tiny leaf */}
+            <ellipse cx="26.8" cy="17.2" rx="2.8" ry="1.3" transform="rotate(-24 26.8 17.2)" fill="#3D6B52" strokeWidth="1.2" />
+            <ellipse cx="23.4" cy="18.2" rx="3.5" ry="2.4" fill="#B83A2D" strokeWidth="1.4" />
+            <ellipse cx="22.4" cy="17.2" rx="1.2" ry="0.6" fill="#FFF9EE" stroke="none" opacity="0.65" />
+            {/* Cute kawaii happy face on side of niangao */}
+            <path d="M19.2 28.2 Q20.4 26.8 21.6 28.2" fill="none" stroke={INK} strokeWidth="1.4" />
+            <path d="M26.4 28.2 Q27.6 26.8 28.8 28.2" fill="none" stroke={INK} strokeWidth="1.4" />
+            <circle cx="17.2" cy="30" r="1.8" fill="#F29B8E" stroke="none" opacity="0.86" />
+            <circle cx="30.8" cy="30" r="1.8" fill="#F29B8E" stroke="none" opacity="0.86" />
+            <path d="M22.4 29.8 Q24 31.6 25.6 29.8" fill="none" stroke={INK} strokeWidth="1.3" />
           </g>
         );
 
