@@ -26,6 +26,14 @@ export const STICKER_LIST: StickerDef[] = [
   { id: 'daily_dumpling', theme: 'daily', label: '水餃' },
   { id: 'daily_market', theme: 'daily', label: '市集攤位' },
   { id: 'daily_bbq', theme: 'daily', label: '烤肉' },
+  { id: 'daily_blackboard', theme: 'daily', label: '黑板' },
+  { id: 'daily_banquet', theme: 'daily', label: '圓桌聚餐' },
+  { id: 'daily_tooth', theme: 'daily', label: '刷牙看牙' },
+  { id: 'daily_herbal', theme: 'daily', label: '中藥養生' },
+  { id: 'daily_shopping', theme: 'daily', label: '購物車' },
+  { id: 'daily_workout', theme: 'daily', label: '運動健身' },
+  { id: 'daily_douhua', theme: 'daily', label: '豆花' },
+  { id: 'daily_letter', theme: 'daily', label: '信封' },
 
   // 情人節主題
   { id: 'val_firework', theme: 'valentine', label: '煙花' },

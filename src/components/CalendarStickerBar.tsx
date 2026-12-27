@@ -105,7 +105,7 @@ export const CalendarStickerBar: React.FC<CalendarStickerBarProps> = ({
       {expanded && (
         <div className="mt-2.5">
           <div
-            className={`grid gap-1.5 ${
+            className={`grid gap-1.5 max-h-44 sm:max-h-40 overflow-y-auto overscroll-contain pr-1 ${
               currentStickers.length === 6
                 ? 'grid-cols-3 sm:grid-cols-6'
                 : 'grid-cols-4 sm:grid-cols-8'

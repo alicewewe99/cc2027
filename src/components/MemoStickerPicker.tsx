@@ -29,7 +29,7 @@ export const MemoStickerPicker: React.FC<MemoStickerPickerProps> = ({
 
   return (
     <div
-      className={`mb-2 rounded-2xl border-2 p-2.5 shadow-sm shrink-0 max-h-[190px] overflow-y-auto ${
+      className={`mb-2 rounded-2xl border-2 p-2.5 pr-2 shadow-sm shrink-0 max-h-[190px] overflow-y-auto overscroll-contain ${
         isStarry
           ? 'bg-[#121B3A] border-[#F4C95D]/30 text-[#FAF3E8]'
           : 'bg-[#FBF3E4] border-[#4A2511]/25 text-[#3B2114]'
