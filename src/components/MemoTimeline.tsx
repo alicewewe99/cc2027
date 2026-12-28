@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowUp,
+  Bell,
+  BellRing,
   Briefcase,
   Check,
   CheckSquare,
@@ -13,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { MemoCategory, MemoItem, ThemeMode } from '../types/calendar';
 import { formatDatePillLabel } from '../data/calendarData';
+import { formatReminderLabel } from '../utils/reminder';
 import { MemoText } from './MemoContent';
 import { MemoStickerPicker } from './MemoStickerPicker';
 import { STICKER_MAP, StickerSvg } from './StickerArt';
@@ -33,6 +36,7 @@ interface MemoTimelineProps {
   onTogglePinMemo: (dateKey: string, id: string) => void;
   onToggleShowCheckboxMemo: (dateKey: string, id: string) => void;
   onToggleCompleteMemo: (dateKey: string, id: string) => void;
+  onOpenReminder: (dateKey: string, item: MemoItem) => void;
   onRecallMemo: (dateKey: string, id: string) => void;
   onDeleteMemo: (dateKey: string, id: string) => void;
 }
@@ -144,6 +148,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
   onTogglePinMemo,
   onToggleShowCheckboxMemo,
   onToggleCompleteMemo,
+  onOpenReminder,
   onRecallMemo,
   onDeleteMemo,
 }) => {
@@ -353,6 +358,19 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
                           <span className={isStarry ? 'text-[#86DFB2]' : 'text-[#28543C]'}>已完成</span>
                         </>
                       )}
+                      {item.reminderAt && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span
+                            className={`inline-flex items-center gap-0.5 tabular-nums ${
+                              isStarry ? 'text-[#F4C95D]' : 'text-[#B83A2D]'
+                            }`}
+                          >
+                            <BellRing className="w-2.5 h-2.5 shrink-0" />
+                            <span>{formatReminderLabel(item.reminderAt)}</span>
+                          </span>
+                        </>
+                      )}
                     </div>
                     {item.stickerId && (
                       <div className={`${item.text ? 'mb-1' : ''} flex justify-start ${done ? 'opacity-65' : ''}`}>
@@ -400,6 +418,24 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
                   >
                     <CheckSquare className="w-3 h-3" />
                     <span>{hasCheckbox ? '移除框框' : '加框框'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenReminder(dateKey, item)}
+                    className={`inline-flex items-center gap-0.5 hover:underline cursor-pointer ${
+                      item.reminderAt
+                        ? isStarry
+                          ? 'text-[#F4C95D] font-bold'
+                          : 'text-[#B83A2D] font-bold'
+                        : ''
+                    }`}
+                  >
+                    {item.reminderAt ? (
+                      <BellRing className="w-3 h-3" />
+                    ) : (
+                      <Bell className="w-3 h-3" />
+                    )}
+                    <span>{item.reminderAt ? '改提醒' : '提醒'}</span>
                   </button>
                   <button
                     type="button"
@@ -537,6 +573,19 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
                               <span className={isStarry ? 'text-[#86DFB2]' : 'text-[#28543C]'}>已完成</span>
                             </>
                           )}
+                          {item.reminderAt && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span
+                                className={`inline-flex items-center gap-0.5 tabular-nums ${
+                                  isStarry ? 'text-[#F4C95D]' : 'text-[#B83A2D]'
+                                }`}
+                              >
+                                <BellRing className="w-2.5 h-2.5 shrink-0" />
+                                <span>{formatReminderLabel(item.reminderAt)}</span>
+                              </span>
+                            </>
+                          )}
                         </div>
                         {item.stickerId && (
                           <div className={`${item.text ? 'mb-1.5' : ''} flex justify-start ${done ? 'opacity-65' : ''}`}>
@@ -582,6 +631,24 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
                       >
                         <CheckSquare className="w-3 h-3" />
                         <span>{hasCheckbox ? '移除框框' : '加框框'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenReminder(dateKey, item)}
+                        className={`inline-flex items-center gap-0.5 hover:underline cursor-pointer ${
+                          item.reminderAt
+                            ? isStarry
+                              ? 'text-[#F4C95D] font-bold'
+                              : 'text-[#B83A2D] font-bold'
+                            : ''
+                        }`}
+                      >
+                        {item.reminderAt ? (
+                          <BellRing className="w-3 h-3" />
+                        ) : (
+                          <Bell className="w-3 h-3" />
+                        )}
+                        <span>{item.reminderAt ? '改提醒' : '提醒'}</span>
                       </button>
                       <button
                         type="button"

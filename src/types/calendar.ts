@@ -41,6 +41,8 @@ export interface MemoItem {
   pinned?: boolean;
   completed?: boolean;
   showCheckbox?: boolean;
+  reminderAt?: string;
+  reminderOffsetMinutes?: number;
 }
 
 export interface HolidayEntry {

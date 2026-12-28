@@ -48,9 +48,11 @@ import {
 } from './components/FolkArtwork';
 import { MemoTimeline } from './components/MemoTimeline';
 import { DayDetailModal } from './components/DayDetailModal';
+import { MemoReminderModal } from './components/MemoReminderModal';
 import { OracleModals, type ActiveModalType } from './components/OracleModals';
 import { CalendarStickerBar } from './components/CalendarStickerBar';
 import { STICKER_MAP, StickerSvg } from './components/StickerArt';
+import { buildMemoEventBlock } from './utils/reminder';
 
 const WEEK_HEADERS = ['日', '一', '二', '三', '四', '五', '六'];
 
@@ -122,6 +124,9 @@ export default function App() {
   } | null>(null);
 
   const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
+  const [reminderTarget, setReminderTarget] = useState<{ dateKey: string; item: MemoItem } | null>(
+    null
+  );
   const [rainbowCard, setRainbowCard] = useState(() => pickRandom(RAINBOW_CARDS));
   const [zhenhaiStick, setZhenhaiStick] = useState(() => pickRandom(ZHENHAI_STICKS));
   const [guardianCard, setGuardianCard] = useState(() => pickRandom(GUARDIAN_ANGEL_CARDS));
@@ -421,12 +426,52 @@ export default function App() {
                 pinned: false,
                 completed: false,
                 showCheckbox: false,
+                reminderAt: undefined,
+                reminderOffsetMinutes: undefined,
               }
             : item
         ),
       };
     });
     showToast('已收回一則訊息');
+  };
+
+  const handleSaveMemoReminder = (
+    dateKey: string,
+    id: string,
+    reminderAt: string | null,
+    offsetMinutes = 0,
+    exported = false
+  ) => {
+    setCustomNotes((prev) => {
+      const list = prev[dateKey] || [];
+      return {
+        ...prev,
+        [dateKey]: list.map((item) => {
+          if (item.id !== id || item.recalled) return item;
+          if (!reminderAt) {
+            return {
+              ...item,
+              reminderAt: undefined,
+              reminderOffsetMinutes: undefined,
+            };
+          }
+          return {
+            ...item,
+            reminderAt,
+            reminderOffsetMinutes: offsetMinutes,
+          };
+        }),
+      };
+    });
+    playCuteSound(soundEnabled, reminderAt ? 'chime' : 'pop');
+    if (!reminderAt) {
+      showToast('已移除備忘錄提醒');
+    } else if (exported) {
+      showToast('已下載手機提醒檔 (.ics)，點開即可加入通知');
+    } else {
+      showToast('已記錄提醒時間');
+    }
   };
 
   const handleTogglePinMemo = (dateKey: string, id: string) => {
@@ -553,6 +598,12 @@ export default function App() {
           })
           .join(' | ');
         ics += `BEGIN:VEVENT\nSUMMARY:${summaryText}\nDTSTART;VALUE=DATE:${cleanDate}\nEND:VEVENT\n`;
+      }
+      for (const m of activeMemos) {
+        if (m.reminderAt) {
+          const alarmBlock = buildMemoEventBlock(m, m.reminderAt, m.reminderOffsetMinutes ?? 0);
+          if (alarmBlock) ics += `${alarmBlock}\n`;
+        }
       }
     }
     for (const [dateStr, stamps] of Object.entries(customStamps)) {
@@ -1460,6 +1511,10 @@ export default function App() {
                   onTogglePinMemo={handleTogglePinMemo}
                   onToggleShowCheckboxMemo={handleToggleShowCheckboxMemo}
                   onToggleCompleteMemo={handleToggleCompleteMemo}
+                  onOpenReminder={(dateKey, item) => {
+                    playCuteSound(soundEnabled, 'pop');
+                    setReminderTarget({ dateKey, item });
+                  }}
                   onRecallMemo={handleRecallMemo}
                   onDeleteMemo={handleDeleteMemo}
                 />
@@ -1567,10 +1622,21 @@ export default function App() {
         onTogglePinMemo={handleTogglePinMemo}
         onToggleShowCheckboxMemo={handleToggleShowCheckboxMemo}
         onToggleCompleteMemo={handleToggleCompleteMemo}
+        onOpenReminder={(dateKey, item) => {
+          playCuteSound(soundEnabled, 'pop');
+          setReminderTarget({ dateKey, item });
+        }}
         onRecallMemo={handleRecallMemo}
         onDeleteMemo={handleDeleteMemo}
         onClearAllMemos={handleClearAllDayMemos}
         onCopyDate={(txt) => copyTextToClipboard(txt, `已複製：${txt}`)}
+      />
+
+      <MemoReminderModal
+        theme={theme}
+        target={reminderTarget}
+        onClose={() => setReminderTarget(null)}
+        onSaveReminder={handleSaveMemoReminder}
       />
 
       <OracleModals

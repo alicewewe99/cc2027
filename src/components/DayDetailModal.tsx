@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Cake, Check, CheckSquare, Copy, Pin, Send, Star, Sticker, Trash2, X } from 'lucide-react';
+import { Bell, BellRing, Cake, Check, CheckSquare, Copy, Pin, Send, Star, Sticker, Trash2, X } from 'lucide-react';
 import type {
   CustomEventMark,
   HolidayInfo,
@@ -11,6 +11,7 @@ import type {
 } from '../types/calendar';
 import { STAMP_LIST } from '../types/calendar';
 import { formatCopyDateText } from '../data/calendarData';
+import { formatReminderLabel } from '../utils/reminder';
 import { STICKER_LIST, STICKER_MAP, STICKER_THEMES, StickerSvg } from './StickerArt';
 import { MemoText } from './MemoContent';
 import { MemoStickerPicker } from './MemoStickerPicker';
@@ -53,6 +54,7 @@ interface DayDetailModalProps {
   onTogglePinMemo: (dateKey: string, id: string) => void;
   onToggleShowCheckboxMemo: (dateKey: string, id: string) => void;
   onToggleCompleteMemo: (dateKey: string, id: string) => void;
+  onOpenReminder: (dateKey: string, item: MemoItem) => void;
   onRecallMemo: (dateKey: string, id: string) => void;
   onDeleteMemo: (dateKey: string, id: string) => void;
   onClearAllMemos: (dateKey: string) => void;
@@ -80,6 +82,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
   onTogglePinMemo,
   onToggleShowCheckboxMemo,
   onToggleCompleteMemo,
+  onOpenReminder,
   onRecallMemo,
   onDeleteMemo,
   onClearAllMemos,
@@ -491,6 +494,17 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                             {done && (
                               <span className={isStarry ? 'text-[#86DFB2]' : 'text-[#28543C]'}>· 已完成</span>
                             )}
+                            {item.reminderAt && (
+                              <span
+                                className={`inline-flex items-center gap-0.5 tabular-nums ${
+                                  isStarry ? 'text-[#F4C95D]' : 'text-[#B83A2D]'
+                                }`}
+                              >
+                                <span>·</span>
+                                <BellRing className="w-2.5 h-2.5 shrink-0" />
+                                <span>{formatReminderLabel(item.reminderAt)}</span>
+                              </span>
+                            )}
                           </div>
                           {item.stickerId && (
                             <div className={`${item.text ? 'mb-1' : ''} flex justify-end ${done ? 'opacity-65' : ''}`}>
@@ -531,6 +545,20 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                         >
                           <CheckSquare className="w-2.5 h-2.5" />
                           <span>{hasCheckbox ? '移除框框' : '加框框'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenReminder(dateKey, item)}
+                          className={`font-bold inline-flex items-center gap-0.5 hover:underline cursor-pointer ${
+                            item.reminderAt ? (isStarry ? 'text-[#F4C95D]' : 'text-[#B83A2D]') : ''
+                          }`}
+                        >
+                          {item.reminderAt ? (
+                            <BellRing className="w-2.5 h-2.5" />
+                          ) : (
+                            <Bell className="w-2.5 h-2.5" />
+                          )}
+                          <span>{item.reminderAt ? '改提醒' : '提醒'}</span>
                         </button>
                         <button
                           type="button"
