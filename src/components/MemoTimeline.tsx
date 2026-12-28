@@ -1,5 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUp, Briefcase, Check, Lightbulb, ListFilter, NotebookPen, Sticker, X } from 'lucide-react';
+import {
+  ArrowUp,
+  Briefcase,
+  Check,
+  CheckSquare,
+  Lightbulb,
+  ListFilter,
+  NotebookPen,
+  Pin,
+  Sticker,
+  X,
+} from 'lucide-react';
 import type { MemoCategory, MemoItem, ThemeMode } from '../types/calendar';
 import { formatDatePillLabel } from '../data/calendarData';
 import { MemoText } from './MemoContent';
@@ -10,14 +21,18 @@ interface MemoTimelineProps {
   theme: ThemeMode;
   notesMap: Record<string, MemoItem[]>;
   referenceYear: number;
-  onAddMemo: (text: string, category: MemoCategory, stickerId?: string) => void;
+  onAddMemo: (text: string, category: MemoCategory, stickerId?: string, showCheckbox?: boolean) => void;
   onUpdateMemo: (
     dateKey: string,
     id: string,
     text: string,
     category?: MemoCategory,
-    stickerId?: string | null
+    stickerId?: string | null,
+    showCheckbox?: boolean
   ) => void;
+  onTogglePinMemo: (dateKey: string, id: string) => void;
+  onToggleShowCheckboxMemo: (dateKey: string, id: string) => void;
+  onToggleCompleteMemo: (dateKey: string, id: string) => void;
   onRecallMemo: (dateKey: string, id: string) => void;
   onDeleteMemo: (dateKey: string, id: string) => void;
 }
@@ -117,6 +132,9 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
   referenceYear,
   onAddMemo,
   onUpdateMemo,
+  onTogglePinMemo,
+  onToggleShowCheckboxMemo,
+  onToggleCompleteMemo,
   onRecallMemo,
   onDeleteMemo,
 }) => {
@@ -124,28 +142,46 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
   const [composeCategory, setComposeCategory] = useState<PrimaryCategory>('idea');
   const [inputText, setInputText] = useState('');
   const [selectedStickerId, setSelectedStickerId] = useState<string | null>(null);
+  const [composeShowCheckbox, setComposeShowCheckbox] = useState(false);
   const [stickerOpen, setStickerOpen] = useState(false);
   const [editingTarget, setEditingTarget] = useState<{ dateKey: string; id: string } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const prevTotalCountRef = useRef(0);
 
   const sortedDates = Object.keys(notesMap).sort();
 
+  const matchesFilter = (item: MemoItem) => {
+    if (filter === 'all') return true;
+    return normalizePrimaryCategory(item.category) === filter;
+  };
+
+  const pinnedItems: { dateKey: string; item: MemoItem }[] = [];
+  for (const dateKey of sortedDates) {
+    for (const item of notesMap[dateKey] || []) {
+      if (!item.recalled && item.pinned && matchesFilter(item)) {
+        pinnedItems.push({ dateKey, item });
+      }
+    }
+  }
+
   const groupedDates = sortedDates
     .map((dateKey) => {
-      const items = (notesMap[dateKey] || []).filter((item) => {
-        if (filter === 'all') return true;
-        return normalizePrimaryCategory(item.category) === filter;
-      });
+      const items = (notesMap[dateKey] || []).filter(
+        (item) => matchesFilter(item) && !(item.pinned && !item.recalled)
+      );
       return { dateKey, items };
     })
     .filter((group) => group.items.length > 0);
 
+  const totalMemoCount = Object.values(notesMap).reduce((sum, list) => sum + list.length, 0);
+
   useEffect(() => {
-    if (scrollRef.current && !editingTarget) {
+    if (scrollRef.current && !editingTarget && totalMemoCount > prevTotalCountRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [notesMap, filter, editingTarget]);
+    prevTotalCountRef.current = totalMemoCount;
+  }, [totalMemoCount, editingTarget]);
 
   const handleSelectFilter = (nextFilter: FilterTab) => {
     setFilter(nextFilter);
@@ -163,17 +199,20 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
         editingTarget.id,
         trimmed,
         composeCategory,
-        selectedStickerId
+        selectedStickerId,
+        composeShowCheckbox
       );
       setEditingTarget(null);
       setInputText('');
       setSelectedStickerId(null);
+      setComposeShowCheckbox(false);
       setStickerOpen(false);
       return;
     }
-    onAddMemo(trimmed, composeCategory, selectedStickerId || undefined);
+    onAddMemo(trimmed, composeCategory, selectedStickerId || undefined, composeShowCheckbox);
     setInputText('');
     setSelectedStickerId(null);
+    setComposeShowCheckbox(false);
     setStickerOpen(false);
   };
 
@@ -183,6 +222,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
     setComposeCategory(normalizePrimaryCategory(item.category));
     setInputText(item.text);
     setSelectedStickerId(item.stickerId || null);
+    setComposeShowCheckbox(Boolean(item.showCheckbox || item.completed));
     inputRef.current?.focus();
   };
 
@@ -228,9 +268,155 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
         })}
       </div>
 
+      {/* Sticky Pinned Memos Section */}
+      {pinnedItems.length > 0 && (
+        <div
+          className={`pt-2 pb-2.5 border-b max-h-[168px] overflow-y-auto overscroll-contain shrink-0 space-y-2 pr-1 ${
+            isStarry ? 'border-[#F4C95D]/28 bg-[#121B3A]/45' : 'border-[#D99B26]/35 bg-[#FBF3E4]/65'
+          } rounded-b-xl px-1.5`}
+        >
+          <div
+            className={`flex items-center gap-1 text-[10px] font-bold tracking-wide ${
+              isStarry ? 'text-[#F4C95D]' : 'text-[#9C650C]'
+            }`}
+          >
+            <Pin className="w-3 h-3 fill-current" />
+            <span>置頂備忘錄 ({pinnedItems.length})</span>
+          </div>
+
+          {pinnedItems.map(({ dateKey, item }) => {
+            const primaryCat = normalizePrimaryCategory(item.category);
+            const bubble = BUBBLE_STYLES[primaryCat];
+            const hasCheckbox = Boolean(item.showCheckbox || item.completed);
+            const done = hasCheckbox && !!item.completed;
+
+            return (
+              <div key={`pin_${item.id}`} className="flex flex-col items-start">
+                <div
+                  className={`w-full rounded-2xl px-3 py-2 text-xs leading-relaxed break-words whitespace-pre-line border-2 shadow-2xs flex items-start gap-2.5 ${
+                    isStarry
+                      ? `${bubble.starryBox} border-[#F4C95D]/65`
+                      : `${bubble.folkBox} border-[#D99B26]/70`
+                  }`}
+                >
+                  {hasCheckbox && (
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={done}
+                      aria-label={done ? '取消完成' : '標記完成'}
+                      onClick={() => onToggleCompleteMemo(dateKey, item.id)}
+                      className={`mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                        done
+                          ? isStarry
+                            ? 'bg-[#4E9A74] border-[#86DFB2] text-[#FFFBF4]'
+                            : 'bg-[#3D6B52] border-[#2C503C] text-[#FFFBF4]'
+                          : isStarry
+                            ? 'bg-[#121B3A]/70 border-[#F4C95D]/55 hover:border-[#F4C95D]'
+                            : 'bg-[#FFFBF4]/85 border-[#7A3E22]/45 hover:border-[#3D6B52]'
+                      }`}
+                    >
+                      {done && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                    </button>
+                  )}
+
+                  <div className="flex-1 min-w-0">
+                    <div
+                      className={`text-[10px] font-bold mb-0.5 flex flex-wrap items-center gap-1 ${
+                        isStarry ? bubble.starryHeader : bubble.folkHeader
+                      }`}
+                    >
+                      <Pin className="w-2.5 h-2.5 fill-current shrink-0" />
+                      <span>{bubble.label}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="tabular-nums opacity-85">
+                        {formatDatePillLabel(dateKey, referenceYear)} {item.time}
+                      </span>
+                      {done && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className={isStarry ? 'text-[#86DFB2]' : 'text-[#28543C]'}>已完成</span>
+                        </>
+                      )}
+                    </div>
+                    {item.stickerId && (
+                      <div className={`${item.text ? 'mb-1' : ''} flex justify-start ${done ? 'opacity-65' : ''}`}>
+                        <StickerSvg
+                          stickerId={item.stickerId}
+                          className={item.text ? 'w-12 h-12' : 'w-16 h-16'}
+                        />
+                      </div>
+                    )}
+                    {item.text && (
+                      <MemoText
+                        text={item.text}
+                        theme={theme}
+                        className={done ? 'line-through opacity-55' : ''}
+                      />
+                    )}
+                  </div>
+                </div>
+
+                <div
+                  className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-1 ml-1 text-[11px] font-medium ${
+                    isStarry ? 'text-[#C4CEE3]' : 'text-[#6E4D36]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => onTogglePinMemo(dateKey, item.id)}
+                    className={`inline-flex items-center gap-0.5 font-bold hover:underline cursor-pointer ${
+                      isStarry ? 'text-[#F4C95D]' : 'text-[#9C650C]'
+                    }`}
+                  >
+                    <Pin className="w-3 h-3 fill-current" />
+                    <span>取消置頂</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onToggleShowCheckboxMemo(dateKey, item.id)}
+                    className={`inline-flex items-center gap-0.5 hover:underline cursor-pointer ${
+                      hasCheckbox
+                        ? isStarry
+                          ? 'text-[#86DFB2] font-bold'
+                          : 'text-[#28543C] font-bold'
+                        : ''
+                    }`}
+                  >
+                    <CheckSquare className="w-3 h-3" />
+                    <span>{hasCheckbox ? '移除框框' : '加框框'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => startEdit(dateKey, item)}
+                    className="hover:underline cursor-pointer"
+                  >
+                    編輯
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onRecallMemo(dateKey, item.id)}
+                    className="hover:underline cursor-pointer"
+                  >
+                    收回
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteMemo(dateKey, item.id)}
+                    className="hover:text-red-500 hover:underline cursor-pointer"
+                  >
+                    刪除
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {/* Messages Feed */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto py-3 space-y-4 min-h-0 pr-1">
-        {groupedDates.length === 0 ? (
+      <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain py-3 space-y-4 min-h-0 pr-1">
+        {groupedDates.length === 0 && pinnedItems.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center py-8 px-4">
             <p className={`font-display text-sm font-bold ${isStarry ? 'text-[#F4C95D]' : 'text-[#7A3E22]'}`}>
               尚無即時備忘錄
@@ -238,6 +424,10 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
             <p className={`text-xs mt-1.5 leading-relaxed ${isStarry ? 'text-[#C4CEE3]' : 'text-[#6E4D36]'}`}>
               選擇「點子」、「工作」或「備忘錄」分類後輸入內容，會以不同色塊泡泡呈現。
             </p>
+          </div>
+        ) : groupedDates.length === 0 ? (
+          <div className="text-center text-[11px] opacity-65 py-6">
+            所有備忘錄皆已置頂於上方。
           </div>
         ) : (
           groupedDates.map(({ dateKey, items }) => (
@@ -278,45 +468,104 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
 
                 const primaryCat = normalizePrimaryCategory(item.category);
                 const bubble = BUBBLE_STYLES[primaryCat];
+                const hasCheckbox = Boolean(item.showCheckbox || item.completed);
+                const done = hasCheckbox && !!item.completed;
 
                 return (
                   <div key={item.id} className="flex flex-col items-start">
                     <div
-                      className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed break-words whitespace-pre-line border shadow-2xs ${
+                      className={`max-w-[94%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed break-words whitespace-pre-line border shadow-2xs flex items-start gap-2.5 ${
                         isStarry ? bubble.starryBox : bubble.folkBox
                       }`}
                     >
-                      <div
-                        className={`text-[10px] font-bold mb-1 flex items-center gap-1.5 ${
-                          isStarry ? bubble.starryHeader : bubble.folkHeader
-                        }`}
-                      >
-                        <span>{bubble.label}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="tabular-nums opacity-85">{item.time}</span>
-                        {item.edited && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span className="opacity-80">已編輯</span>
-                          </>
+                      {hasCheckbox && (
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={done}
+                          aria-label={done ? '取消完成' : '標記完成'}
+                          onClick={() => onToggleCompleteMemo(dateKey, item.id)}
+                          className={`mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                            done
+                              ? isStarry
+                                ? 'bg-[#4E9A74] border-[#86DFB2] text-[#FFFBF4]'
+                                : 'bg-[#3D6B52] border-[#2C503C] text-[#FFFBF4]'
+                              : isStarry
+                                ? 'bg-[#121B3A]/70 border-[#F4C95D]/50 hover:border-[#F4C95D]'
+                                : 'bg-[#FFFBF4]/85 border-[#7A3E22]/45 hover:border-[#3D6B52]'
+                          }`}
+                        >
+                          {done && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                        </button>
+                      )}
+
+                      <div className="flex-1 min-w-0">
+                        <div
+                          className={`text-[10px] font-bold mb-1 flex flex-wrap items-center gap-1.5 ${
+                            isStarry ? bubble.starryHeader : bubble.folkHeader
+                          }`}
+                        >
+                          <span>{bubble.label}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="tabular-nums opacity-85">{item.time}</span>
+                          {item.edited && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="opacity-80">已編輯</span>
+                            </>
+                          )}
+                          {done && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className={isStarry ? 'text-[#86DFB2]' : 'text-[#28543C]'}>已完成</span>
+                            </>
+                          )}
+                        </div>
+                        {item.stickerId && (
+                          <div className={`${item.text ? 'mb-1.5' : ''} flex justify-start ${done ? 'opacity-65' : ''}`}>
+                            <StickerSvg
+                              stickerId={item.stickerId}
+                              className={item.text ? 'w-16 h-16' : 'w-20 h-20'}
+                            />
+                          </div>
+                        )}
+                        {item.text && (
+                          <MemoText
+                            text={item.text}
+                            theme={theme}
+                            className={done ? 'line-through opacity-55' : ''}
+                          />
                         )}
                       </div>
-                      {item.stickerId && (
-                        <div className={`${item.text ? 'mb-1.5' : ''} flex justify-start`}>
-                          <StickerSvg
-                            stickerId={item.stickerId}
-                            className={item.text ? 'w-16 h-16' : 'w-20 h-20'}
-                          />
-                        </div>
-                      )}
-                      {item.text && <MemoText text={item.text} theme={theme} />}
                     </div>
 
                     <div
-                      className={`flex items-center gap-3 mt-1 ml-1 text-[11px] font-medium ${
+                      className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-1 ml-1 text-[11px] font-medium ${
                         isStarry ? 'text-[#C4CEE3]' : 'text-[#6E4D36]'
                       }`}
                     >
+                      <button
+                        type="button"
+                        onClick={() => onTogglePinMemo(dateKey, item.id)}
+                        className="inline-flex items-center gap-0.5 hover:underline cursor-pointer"
+                      >
+                        <Pin className="w-3 h-3" />
+                        <span>置頂</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onToggleShowCheckboxMemo(dateKey, item.id)}
+                        className={`inline-flex items-center gap-0.5 hover:underline cursor-pointer ${
+                          hasCheckbox
+                            ? isStarry
+                              ? 'text-[#86DFB2] font-bold'
+                              : 'text-[#28543C] font-bold'
+                            : ''
+                        }`}
+                      >
+                        <CheckSquare className="w-3 h-3" />
+                        <span>{hasCheckbox ? '移除框框' : '加框框'}</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => startEdit(dateKey, item)}
@@ -361,6 +610,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
               setEditingTarget(null);
               setInputText('');
               setSelectedStickerId(null);
+              setComposeShowCheckbox(false);
               setStickerOpen(false);
             }}
             className="underline cursor-pointer"
@@ -404,13 +654,13 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
         />
       )}
 
-      {/* Input Dock with Category Color Selector & Sticker Button */}
-      <div className="pt-2 border-t border-current/10 flex items-center gap-1.5 shrink-0">
+      {/* Input Dock with Category Color Selector, Sticker & Checkbox Toggles */}
+      <div className="pt-2 border-t border-current/10 flex items-center gap-1 sm:gap-1.5 shrink-0">
         <select
           aria-label="選擇備忘錄泡泡分類"
           value={composeCategory}
           onChange={(e) => setComposeCategory(e.target.value as PrimaryCategory)}
-          className={`h-10 px-2 rounded-xl border text-base sm:text-xs font-bold focus:outline-none cursor-pointer shrink-0 ${
+          className={`h-10 px-1.5 sm:px-2 rounded-xl border text-base sm:text-xs font-bold focus:outline-none cursor-pointer shrink-0 ${
             isStarry
               ? 'bg-[#1F2D59] border-[#F4C95D]/28 text-[#FAF3E8]'
               : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#3B2114]'
@@ -427,7 +677,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
           aria-label="開啟貼紙選擇器"
           aria-pressed={stickerOpen}
           title="附加貼紙"
-          className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+          className={`w-9 sm:w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
             stickerOpen || selectedStickerId
               ? isStarry
                 ? 'bg-[#F4C95D]/25 border-[#F4C95D] text-[#F4C95D]'
@@ -438,6 +688,25 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
           }`}
         >
           <Sticker className="w-4 h-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setComposeShowCheckbox((prev) => !prev)}
+          aria-label="附加完成勾勾框"
+          aria-pressed={composeShowCheckbox}
+          title={composeShowCheckbox ? '將顯示勾勾框框（點擊取消）' : '為這則備忘錄加上勾勾框框'}
+          className={`w-9 sm:w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+            composeShowCheckbox
+              ? isStarry
+                ? 'bg-[#4E9A74]/30 border-[#86DFB2] text-[#86DFB2]'
+                : 'bg-[#E3EFE9] border-[#3D6B52] text-[#28543C]'
+              : isStarry
+                ? 'bg-[#1F2D59] border-[#F4C95D]/28 text-[#FAF3E8] hover:bg-[#283970]'
+                : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#7A3E22] hover:bg-[#FBF0D9]'
+          }`}
+        >
+          <CheckSquare className="w-4 h-4" />
         </button>
 
         <div className="flex-1 relative min-w-0">

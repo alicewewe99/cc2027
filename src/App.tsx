@@ -336,7 +336,13 @@ export default function App() {
     copyTextToClipboard(todayText, `已複製當天：${todayText}`);
   };
 
-  const handleAddMemo = (dateKey: string, text: string, category: MemoCategory, stickerId?: string) => {
+  const handleAddMemo = (
+    dateKey: string,
+    text: string,
+    category: MemoCategory,
+    stickerId?: string,
+    showCheckbox?: boolean
+  ) => {
     playCuteSound(soundEnabled, 'pop');
     const newItem: MemoItem = {
       id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -346,6 +352,7 @@ export default function App() {
       recalled: false,
       edited: false,
       ...(stickerId ? { stickerId } : {}),
+      ...(showCheckbox ? { showCheckbox: true } : {}),
     };
     setCustomNotes((prev) => ({
       ...prev,
@@ -353,12 +360,17 @@ export default function App() {
     }));
   };
 
-  const handleAddGlobalMemo = (text: string, category: MemoCategory, stickerId?: string) => {
+  const handleAddGlobalMemo = (
+    text: string,
+    category: MemoCategory,
+    stickerId?: string,
+    showCheckbox?: boolean
+  ) => {
     const now = new Date();
     const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
       now.getDate()
     ).padStart(2, '0')}`;
-    handleAddMemo(todayKey, text, category, stickerId);
+    handleAddMemo(todayKey, text, category, stickerId, showCheckbox);
   };
 
   const handleUpdateMemo = (
@@ -366,7 +378,8 @@ export default function App() {
     id: string,
     text: string,
     category?: MemoCategory,
-    stickerId?: string | null
+    stickerId?: string | null,
+    showCheckbox?: boolean
   ) => {
     playCuteSound(soundEnabled, 'pop');
     setCustomNotes((prev) => {
@@ -376,12 +389,15 @@ export default function App() {
         [dateKey]: list.map((item) => {
           if (item.id !== id) return item;
           const nextStickerId = stickerId === undefined ? item.stickerId : stickerId || undefined;
+          const nextShowCheckbox = showCheckbox === undefined ? item.showCheckbox : showCheckbox;
           return {
             ...item,
             text,
             edited: true,
             category: category ?? item.category,
             stickerId: nextStickerId,
+            showCheckbox: nextShowCheckbox,
+            completed: nextShowCheckbox === false ? false : item.completed,
           };
         }),
       };
@@ -396,11 +412,76 @@ export default function App() {
       return {
         ...prev,
         [dateKey]: list.map((item) =>
-          item.id === id ? { ...item, recalled: true, text: '', stickerId: undefined } : item
+          item.id === id
+            ? {
+                ...item,
+                recalled: true,
+                text: '',
+                stickerId: undefined,
+                pinned: false,
+                completed: false,
+                showCheckbox: false,
+              }
+            : item
         ),
       };
     });
     showToast('已收回一則訊息');
+  };
+
+  const handleTogglePinMemo = (dateKey: string, id: string) => {
+    let nextPinned = false;
+    setCustomNotes((prev) => {
+      const list = prev[dateKey] || [];
+      return {
+        ...prev,
+        [dateKey]: list.map((item) => {
+          if (item.id !== id || item.recalled) return item;
+          nextPinned = !item.pinned;
+          return { ...item, pinned: nextPinned };
+        }),
+      };
+    });
+    playCuteSound(soundEnabled, 'pop');
+    showToast(nextPinned ? '已置頂備忘錄' : '已取消置頂');
+  };
+
+  const handleToggleShowCheckboxMemo = (dateKey: string, id: string) => {
+    const target = (customNotes[dateKey] || []).find((item) => item.id === id && !item.recalled);
+    if (!target) return;
+    const nextShow = !(target.showCheckbox || target.completed);
+    setCustomNotes((prev) => {
+      const list = prev[dateKey] || [];
+      return {
+        ...prev,
+        [dateKey]: list.map((item) => {
+          if (item.id !== id || item.recalled) return item;
+          return {
+            ...item,
+            showCheckbox: nextShow,
+            completed: nextShow ? item.completed : false,
+          };
+        }),
+      };
+    });
+    playCuteSound(soundEnabled, 'pop');
+    showToast(nextShow ? '已顯示勾勾框框' : '已移除勾勾框框');
+  };
+
+  const handleToggleCompleteMemo = (dateKey: string, id: string) => {
+    let nextCompleted = false;
+    setCustomNotes((prev) => {
+      const list = prev[dateKey] || [];
+      return {
+        ...prev,
+        [dateKey]: list.map((item) => {
+          if (item.id !== id || item.recalled) return item;
+          nextCompleted = !item.completed;
+          return { ...item, completed: nextCompleted };
+        }),
+      };
+    });
+    playCuteSound(soundEnabled, nextCompleted ? 'chime' : 'pop');
   };
 
   const handleDeleteMemo = (dateKey: string, id: string) => {
@@ -463,8 +544,11 @@ export default function App() {
         const cleanDate = dateStr.replace(/-/g, '');
         const summaryText = activeMemos
           .map((m) => {
+            const flags = [m.pinned ? '[置頂]' : '', m.completed ? '[已完成]' : '']
+              .filter(Boolean)
+              .join('');
             const stickerTag = m.stickerId ? `[貼紙:${STICKER_MAP[m.stickerId]?.label || m.stickerId}]` : '';
-            const body = [stickerTag, m.text].filter(Boolean).join(' ');
+            const body = [flags, stickerTag, m.text].filter(Boolean).join(' ');
             return `${m.time} ${body}`;
           })
           .join(' | ');
@@ -1373,6 +1457,9 @@ export default function App() {
                   referenceYear={today.getFullYear()}
                   onAddMemo={handleAddGlobalMemo}
                   onUpdateMemo={handleUpdateMemo}
+                  onTogglePinMemo={handleTogglePinMemo}
+                  onToggleShowCheckboxMemo={handleToggleShowCheckboxMemo}
+                  onToggleCompleteMemo={handleToggleCompleteMemo}
                   onRecallMemo={handleRecallMemo}
                   onDeleteMemo={handleDeleteMemo}
                 />
@@ -1474,7 +1561,12 @@ export default function App() {
         onToggleSticker={handleToggleSticker}
         onClearStickers={handleClearStickers}
         onAddMemo={handleAddMemo}
-        onUpdateMemo={(dk, id, text, stickerId) => handleUpdateMemo(dk, id, text, undefined, stickerId)}
+        onUpdateMemo={(dk, id, text, stickerId, showCheckbox) =>
+          handleUpdateMemo(dk, id, text, undefined, stickerId, showCheckbox)
+        }
+        onTogglePinMemo={handleTogglePinMemo}
+        onToggleShowCheckboxMemo={handleToggleShowCheckboxMemo}
+        onToggleCompleteMemo={handleToggleCompleteMemo}
         onRecallMemo={handleRecallMemo}
         onDeleteMemo={handleDeleteMemo}
         onClearAllMemos={handleClearAllDayMemos}

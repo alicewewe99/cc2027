@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Cake, Check, Copy, Send, Star, Sticker, Trash2, X } from 'lucide-react';
+import { Cake, Check, CheckSquare, Copy, Pin, Send, Star, Sticker, Trash2, X } from 'lucide-react';
 import type {
   CustomEventMark,
   HolidayInfo,
@@ -36,8 +36,23 @@ interface DayDetailModalProps {
   onClearStamps: (dateKey: string) => void;
   onToggleSticker: (dateKey: string, stickerId: string) => void;
   onClearStickers: (dateKey: string) => void;
-  onAddMemo: (dateKey: string, text: string, category: MemoCategory, stickerId?: string) => void;
-  onUpdateMemo: (dateKey: string, id: string, text: string, stickerId?: string | null) => void;
+  onAddMemo: (
+    dateKey: string,
+    text: string,
+    category: MemoCategory,
+    stickerId?: string,
+    showCheckbox?: boolean
+  ) => void;
+  onUpdateMemo: (
+    dateKey: string,
+    id: string,
+    text: string,
+    stickerId?: string | null,
+    showCheckbox?: boolean
+  ) => void;
+  onTogglePinMemo: (dateKey: string, id: string) => void;
+  onToggleShowCheckboxMemo: (dateKey: string, id: string) => void;
+  onToggleCompleteMemo: (dateKey: string, id: string) => void;
   onRecallMemo: (dateKey: string, id: string) => void;
   onDeleteMemo: (dateKey: string, id: string) => void;
   onClearAllMemos: (dateKey: string) => void;
@@ -62,6 +77,9 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
   onClearStickers,
   onAddMemo,
   onUpdateMemo,
+  onTogglePinMemo,
+  onToggleShowCheckboxMemo,
+  onToggleCompleteMemo,
   onRecallMemo,
   onDeleteMemo,
   onClearAllMemos,
@@ -71,6 +89,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
   const [category, setCategory] = useState<MemoCategory>('idea');
   const [stickerTab, setStickerTab] = useState<StickerThemeId>('daily');
   const [memoStickerId, setMemoStickerId] = useState<string | null>(null);
+  const [memoShowCheckbox, setMemoShowCheckbox] = useState(false);
   const [memoStickerOpen, setMemoStickerOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -79,6 +98,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
     setEditingId(null);
     setInputText('');
     setMemoStickerId(null);
+    setMemoShowCheckbox(false);
     setMemoStickerOpen(false);
   }, [dateInfo?.dateKey, isOpen]);
 
@@ -104,16 +124,18 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
     const trimmed = inputText.trim();
     if (!trimmed && !memoStickerId) return;
     if (editingId) {
-      onUpdateMemo(dateKey, editingId, trimmed, memoStickerId);
+      onUpdateMemo(dateKey, editingId, trimmed, memoStickerId, memoShowCheckbox);
       setEditingId(null);
       setInputText('');
       setMemoStickerId(null);
+      setMemoShowCheckbox(false);
       setMemoStickerOpen(false);
       return;
     }
-    onAddMemo(dateKey, trimmed, category, memoStickerId || undefined);
+    onAddMemo(dateKey, trimmed, category, memoStickerId || undefined, memoShowCheckbox);
     setInputText('');
     setMemoStickerId(null);
+    setMemoShowCheckbox(false);
     setMemoStickerOpen(false);
   };
 
@@ -380,7 +402,13 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                   還沒有任何即時備忘，在下方輸入並送出吧。
                 </div>
               ) : (
-                memos.map((item) => {
+                [...memos]
+                  .sort((a, b) => {
+                    const ap = !a.recalled && a.pinned ? 1 : 0;
+                    const bp = !b.recalled && b.pinned ? 1 : 0;
+                    return bp - ap;
+                  })
+                  .map((item) => {
                   if (item.recalled) {
                     return (
                       <div key={item.id} className="flex items-center justify-center gap-2 text-[11px] opacity-70">
@@ -397,6 +425,9 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                   }
                   const cat = item.category === 'idea' ? 'idea' : item.category === 'work' ? 'work' : 'memo';
                   const catLabel = cat === 'idea' ? '點子' : cat === 'work' ? '工作' : '備忘錄';
+                  const hasCheckbox = Boolean(item.showCheckbox || item.completed);
+                  const done = hasCheckbox && !!item.completed;
+                  const pinned = !!item.pinned;
                   const bubbleClass = isStarry
                     ? cat === 'idea'
                       ? 'bg-[#3A2E16] border-[#F4C95D]/45 text-[#FDF3D7]'
@@ -423,30 +454,91 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                   return (
                     <div key={item.id} className="flex flex-col items-end">
                       <div
-                        className={`max-w-[88%] rounded-2xl border px-3 py-2 text-xs leading-snug break-words ${bubbleClass}`}
+                        className={`max-w-[92%] rounded-2xl px-3 py-2 text-xs leading-snug break-words flex items-start gap-2 ${bubbleClass} ${
+                          pinned
+                            ? isStarry
+                              ? 'border-2 border-[#F4C95D]/70'
+                              : 'border-2 border-[#D99B26]/75'
+                            : 'border'
+                        }`}
                       >
-                        <div className={`text-[10px] font-bold mb-0.5 ${catTitleClass}`}>
-                          {catLabel}
-                        </div>
-                        {item.stickerId && (
-                          <div className={`${item.text ? 'mb-1' : ''} flex justify-end`}>
-                            <StickerSvg
-                              stickerId={item.stickerId}
-                              className={item.text ? 'w-14 h-14' : 'w-18 h-18'}
-                            />
-                          </div>
+                        {hasCheckbox && (
+                          <button
+                            type="button"
+                            role="checkbox"
+                            aria-checked={done}
+                            aria-label={done ? '取消完成' : '標記完成'}
+                            onClick={() => onToggleCompleteMemo(dateKey, item.id)}
+                            className={`mt-0.5 w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                              done
+                                ? isStarry
+                                  ? 'bg-[#4E9A74] border-[#86DFB2] text-[#FFFBF4]'
+                                  : 'bg-[#3D6B52] border-[#2C503C] text-[#FFFBF4]'
+                                : isStarry
+                                  ? 'bg-[#121B3A]/70 border-[#F4C95D]/50 hover:border-[#F4C95D]'
+                                  : 'bg-[#FFFBF4]/85 border-[#7A3E22]/45 hover:border-[#3D6B52]'
+                            }`}
+                          >
+                            {done && <Check className="w-3 h-3 stroke-[3]" />}
+                          </button>
                         )}
-                        {item.text && <MemoText text={item.text} theme={theme} />}
+
+                        <div className="flex-1 min-w-0">
+                          <div className={`text-[10px] font-bold mb-0.5 flex items-center gap-1 flex-wrap ${catTitleClass}`}>
+                            {pinned && <Pin className="w-2.5 h-2.5 fill-current shrink-0" />}
+                            <span>{catLabel}</span>
+                            {pinned && <span>· 置頂</span>}
+                            {done && (
+                              <span className={isStarry ? 'text-[#86DFB2]' : 'text-[#28543C]'}>· 已完成</span>
+                            )}
+                          </div>
+                          {item.stickerId && (
+                            <div className={`${item.text ? 'mb-1' : ''} flex justify-end ${done ? 'opacity-65' : ''}`}>
+                              <StickerSvg
+                                stickerId={item.stickerId}
+                                className={item.text ? 'w-14 h-14' : 'w-18 h-18'}
+                              />
+                            </div>
+                          )}
+                          {item.text && (
+                            <MemoText
+                              text={item.text}
+                              theme={theme}
+                              className={done ? 'line-through opacity-55' : ''}
+                            />
+                          )}
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2 mt-1 text-[10px] opacity-75 tabular-nums">
+                      <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-0.5 mt-1 text-[10px] opacity-75 tabular-nums">
                         {item.edited && <span>已編輯</span>}
                         <span>{item.time}</span>
+                        <button
+                          type="button"
+                          onClick={() => onTogglePinMemo(dateKey, item.id)}
+                          className={`font-bold inline-flex items-center gap-0.5 hover:underline cursor-pointer ${
+                            pinned ? (isStarry ? 'text-[#F4C95D]' : 'text-[#9C650C]') : ''
+                          }`}
+                        >
+                          <Pin className={`w-2.5 h-2.5 ${pinned ? 'fill-current' : ''}`} />
+                          <span>{pinned ? '取消置頂' : '置頂'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onToggleShowCheckboxMemo(dateKey, item.id)}
+                          className={`font-bold inline-flex items-center gap-0.5 hover:underline cursor-pointer ${
+                            hasCheckbox ? (isStarry ? 'text-[#86DFB2]' : 'text-[#28543C]') : ''
+                          }`}
+                        >
+                          <CheckSquare className="w-2.5 h-2.5" />
+                          <span>{hasCheckbox ? '移除框框' : '加框框'}</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => {
                             setEditingId(item.id);
                             setInputText(item.text);
                             setMemoStickerId(item.stickerId || null);
+                            setMemoShowCheckbox(hasCheckbox);
                           }}
                           className="font-bold hover:underline cursor-pointer"
                         >
@@ -484,6 +576,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                     setEditingId(null);
                     setInputText('');
                     setMemoStickerId(null);
+                    setMemoShowCheckbox(false);
                     setMemoStickerOpen(false);
                   }}
                   className="underline cursor-pointer"
@@ -527,12 +620,12 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
               </div>
             )}
 
-            <div className="mt-2.5 flex items-center gap-1.5">
+            <div className="mt-2.5 flex items-center gap-1 sm:gap-1.5">
               <select
                 aria-label="備忘錄分類"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as MemoCategory)}
-                className={`h-10 px-2 rounded-xl border text-base sm:text-xs font-bold focus:outline-none cursor-pointer shrink-0 ${
+                className={`h-10 px-1.5 sm:px-2 rounded-xl border text-base sm:text-xs font-bold focus:outline-none cursor-pointer shrink-0 ${
                   isStarry
                     ? 'bg-[#1F2D59] border-[#F4C95D]/28 text-[#FAF3E8]'
                     : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#3B2114]'
@@ -549,7 +642,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                 aria-label="開啟備忘錄貼紙選擇器"
                 aria-pressed={memoStickerOpen}
                 title="附加貼紙"
-                className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                className={`w-9 sm:w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                   memoStickerOpen || memoStickerId
                     ? isStarry
                       ? 'bg-[#F4C95D]/25 border-[#F4C95D] text-[#F4C95D]'
@@ -560,6 +653,25 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                 }`}
               >
                 <Sticker className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMemoShowCheckbox((prev) => !prev)}
+                aria-label="附加完成勾勾框"
+                aria-pressed={memoShowCheckbox}
+                title={memoShowCheckbox ? '將顯示勾勾框框（點擊取消）' : '為這則備忘錄加上勾勾框框'}
+                className={`w-9 sm:w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                  memoShowCheckbox
+                    ? isStarry
+                      ? 'bg-[#4E9A74]/30 border-[#86DFB2] text-[#86DFB2]'
+                      : 'bg-[#E3EFE9] border-[#3D6B52] text-[#28543C]'
+                    : isStarry
+                      ? 'bg-[#1F2D59] border-[#F4C95D]/28 text-[#FAF3E8] hover:bg-[#283970]'
+                      : 'bg-[#FFFBF4] border-[#4A2511]/25 text-[#7A3E22] hover:bg-[#FBF0D9]'
+                }`}
+              >
+                <CheckSquare className="w-4 h-4" />
               </button>
 
               <input

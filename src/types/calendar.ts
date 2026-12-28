@@ -38,6 +38,9 @@ export interface MemoItem {
   recalled: boolean;
   edited: boolean;
   stickerId?: string;
+  pinned?: boolean;
+  completed?: boolean;
+  showCheckbox?: boolean;
 }
 
 export interface HolidayEntry {
