@@ -38,7 +38,7 @@ interface MemoTimelineProps {
 }
 
 type PrimaryCategory = 'idea' | 'work' | 'memo';
-type FilterTab = 'all' | PrimaryCategory;
+type FilterTab = 'all' | PrimaryCategory | 'checkbox';
 
 function normalizePrimaryCategory(cat?: MemoCategory): PrimaryCategory {
   if (cat === 'idea') return 'idea';
@@ -90,6 +90,15 @@ const FILTER_TABS: {
     swatchStarry: 'bg-[#F28C7D]',
     activeFolk: 'bg-[#B83A2D] text-[#FFFBF4]',
     activeStarry: 'bg-[#B83A2D] text-[#FAF3E8]',
+  },
+  {
+    id: 'checkbox',
+    label: '框框',
+    icon: <CheckSquare className="w-3.5 h-3.5" />,
+    swatchFolk: 'bg-[#4A6B82]',
+    swatchStarry: 'bg-[#7FB3D5]',
+    activeFolk: 'bg-[#4A6B82] text-[#FFFBF4]',
+    activeStarry: 'bg-[#7FB3D5] text-[#111936]',
   },
 ];
 
@@ -153,6 +162,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
 
   const matchesFilter = (item: MemoItem) => {
     if (filter === 'all') return true;
+    if (filter === 'checkbox') return !item.recalled && Boolean(item.showCheckbox || item.completed);
     return normalizePrimaryCategory(item.category) === filter;
   };
 
@@ -185,8 +195,13 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
 
   const handleSelectFilter = (nextFilter: FilterTab) => {
     setFilter(nextFilter);
-    if (nextFilter !== 'all') {
-      setComposeCategory(nextFilter);
+    if (nextFilter === 'checkbox') {
+      setComposeShowCheckbox(true);
+    } else {
+      if (!editingTarget) setComposeShowCheckbox(false);
+      if (nextFilter !== 'all') {
+        setComposeCategory(nextFilter);
+      }
     }
   };
 
@@ -205,14 +220,14 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
       setEditingTarget(null);
       setInputText('');
       setSelectedStickerId(null);
-      setComposeShowCheckbox(false);
+      setComposeShowCheckbox(filter === 'checkbox');
       setStickerOpen(false);
       return;
     }
     onAddMemo(trimmed, composeCategory, selectedStickerId || undefined, composeShowCheckbox);
     setInputText('');
     setSelectedStickerId(null);
-    setComposeShowCheckbox(false);
+    setComposeShowCheckbox(filter === 'checkbox');
     setStickerOpen(false);
   };
 
@@ -230,9 +245,9 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
 
   return (
     <div className="flex flex-col h-full min-h-0 min-w-0 overflow-hidden">
-      {/* Category Segmented Tabs (全部 / 點子 / 工作 / 備忘錄) */}
+      {/* Category Segmented Tabs (全部 / 點子 / 工作 / 備忘錄 / 框框) */}
       <div
-        className={`flex items-center gap-1.5 overflow-x-auto pb-2.5 border-b ${
+        className={`flex items-center gap-1 overflow-x-auto pb-2.5 border-b ${
           isStarry ? 'border-[#F4C95D]/20' : 'border-[#4A2511]/18'
         }`}
       >
@@ -243,7 +258,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
               key={tab.id}
               type="button"
               onClick={() => handleSelectFilter(tab.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 active
                   ? isStarry
                     ? tab.activeStarry
@@ -419,10 +434,12 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
         {groupedDates.length === 0 && pinnedItems.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center py-8 px-4">
             <p className={`font-display text-sm font-bold ${isStarry ? 'text-[#F4C95D]' : 'text-[#7A3E22]'}`}>
-              尚無即時備忘錄
+              {filter === 'checkbox' ? '尚無勾勾框框備忘錄' : '尚無即時備忘錄'}
             </p>
             <p className={`text-xs mt-1.5 leading-relaxed ${isStarry ? 'text-[#C4CEE3]' : 'text-[#6E4D36]'}`}>
-              選擇「點子」、「工作」或「備忘錄」分類後輸入內容，會以不同色塊泡泡呈現。
+              {filter === 'checkbox'
+                ? '在此分類直接輸入內容會自動附加勾勾框框，也可在既有備忘錄點「加框框」。'
+                : '選擇「點子」、「工作」、「備忘錄」或「框框」分類後輸入內容，可快速篩選管理。'}
             </p>
           </div>
         ) : groupedDates.length === 0 ? (
@@ -610,7 +627,7 @@ export const MemoTimeline: React.FC<MemoTimelineProps> = ({
               setEditingTarget(null);
               setInputText('');
               setSelectedStickerId(null);
-              setComposeShowCheckbox(false);
+              setComposeShowCheckbox(filter === 'checkbox');
               setStickerOpen(false);
             }}
             className="underline cursor-pointer"
