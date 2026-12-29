@@ -45,6 +45,13 @@ export const STICKER_LIST: StickerDef[] = [
   { id: 'daily_concert', theme: 'daily', label: '貓熊駐唱' },
   { id: 'daily_cottage', theme: 'daily', label: '溫馨小屋' },
   { id: 'daily_cloud', theme: 'daily', label: '微笑雲朵' },
+  { id: 'daily_haircut', theme: 'daily', label: '剪髮美髮' },
+  { id: 'daily_skincare', theme: 'daily', label: '修眉保養' },
+  { id: 'daily_dessert', theme: 'daily', label: '下午茶甜點' },
+  { id: 'daily_phone', theme: 'daily', label: '愛心手機' },
+  { id: 'daily_scooter', theme: 'daily', label: '粉紅機車' },
+  { id: 'daily_car', theme: 'daily', label: '出遊小車' },
+  { id: 'daily_fountain_pen', theme: 'daily', label: '鋼筆墨水' },
 
   // 情人節主題
   { id: 'val_firework', theme: 'valentine', label: '煙花' },
@@ -74,6 +81,7 @@ export const STICKER_LIST: StickerDef[] = [
   { id: 'xmas_carousel', theme: 'christmas', label: '旋轉木馬' },
   { id: 'xmas_star', theme: 'christmas', label: '聖誕星星' },
   { id: 'xmas_snow_globe', theme: 'christmas', label: '水晶球' },
+  { id: 'xmas_scarf', theme: 'christmas', label: '雪花圍巾' },
 
   // 新年主題
   { id: 'ny_red_env', theme: 'newyear', label: '紅包' },
