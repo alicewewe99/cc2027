@@ -37,6 +37,14 @@ export const STICKER_LIST: StickerDef[] = [
   { id: 'daily_tour_bus', theme: 'daily', label: '觀光巴士' },
   { id: 'daily_grandparents', theme: 'daily', label: '爺爺奶奶' },
   { id: 'daily_birthday_cake', theme: 'daily', label: '生日蛋糕' },
+  { id: 'daily_hotpot', theme: 'daily', label: '火鍋' },
+  { id: 'daily_clinic', theme: 'daily', label: '門診看診' },
+  { id: 'daily_notebook', theme: 'daily', label: '手帳筆記' },
+  { id: 'daily_apple', theme: 'daily', label: '蝴蝶結蘋果' },
+  { id: 'daily_teacher', theme: 'daily', label: '上課教學' },
+  { id: 'daily_concert', theme: 'daily', label: '貓熊駐唱' },
+  { id: 'daily_cottage', theme: 'daily', label: '溫馨小屋' },
+  { id: 'daily_cloud', theme: 'daily', label: '微笑雲朵' },
 
   // 情人節主題
   { id: 'val_firework', theme: 'valentine', label: '煙花' },
